@@ -527,6 +527,25 @@ details.fold[open]>summary{margin-bottom:14px}
 .qi-prices-g input{font-weight:700;min-height:40px}
 .qi-prices-g .changed input{border-color:var(--warn);background:var(--warn-soft)}
 .qi-prices-g small{color:var(--warn);font-size:11px}
+
+/* القواعد العامة */
+.rule{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--surface-2)}
+.rule.on{border-color:var(--accent);background:var(--accent-soft)}
+.rule-b{display:grid;gap:6px;min-width:0}
+.rule-t{font-size:14px}
+.rule-t input{width:80px;min-height:34px;padding:4px 8px;display:inline-block;margin:0 4px;font-weight:700}
+.rule-ex{font-size:13px;color:var(--ink-2)}
+.rule-sw{position:relative;flex:none;width:44px;height:26px;margin-top:2px}
+.rule-sw input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0;z-index:1}
+.rule-sw span{position:absolute;inset:0;background:var(--line-2);border-radius:999px;transition:background-color .15s}
+.rule-sw span::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .15s}
+.rule-sw input:checked+span{background:var(--accent)}
+.rule-sw input:checked+span::after{inset-inline-start:21px}
+.rule-sw input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.rnotes{display:grid;gap:8px}
+.rnote{display:flex;gap:10px;align-items:center}
+.rnote input[type=text]{flex:1}
+.doc-rules{margin:0;padding-inline-start:18px}
 </style>
 </head>
 <body>
@@ -720,10 +739,13 @@ details.fold[open]>summary{margin-bottom:14px}
     const apply = !opts || opts.applyMin !== false;
     const wMm = toMm(w), hMm = toMm(h), minMm = toMm(min);
     const q = Number(qty);
-    const cwMm = apply ? Math.max(wMm, minMm) : wMm;
-    const chMm = apply ? Math.max(hMm, minMm) : hMm;
+    const dimOn = apply && !(opts && opts.minDimOn === false);
+    const cwMm = dimOn ? Math.max(wMm, minMm) : wMm;
+    const chMm = dimOn ? Math.max(hMm, minMm) : hMm;
     const actualPiece = area(wMm, hMm);
-    const billedPiece = area(cwMm, chMm);
+    // قاعدة عامة اختيارية: أي قطعة مساحتها أقل من الحد تُحسب بالحد (مثل: أقل من متر مربع تُحسب مترًا)
+    const minArea = apply && opts && Number(opts.minArea) > 0 ? Number(opts.minArea) : 0;
+    const billedPiece = Math.max(area(cwMm, chMm), minArea);
     return {
       width: wMm / 1000, height: hMm / 1000,
       calcWidth: cwMm / 1000, calcHeight: chMm / 1000,
@@ -731,7 +753,8 @@ details.fold[open]>summary{margin-bottom:14px}
       actualPiece, billedPiece,
       actualLine: round(actualPiece * q, 4),
       billedLine: round(billedPiece * q, 4),
-      minApplied: apply && (cwMm !== wMm || chMm !== hMm),
+      minApplied: apply && (cwMm !== wMm || chMm !== hMm || billedPiece > area(cwMm, chMm)),
+      areaMinApplied: billedPiece > area(cwMm, chMm),
     };
   }
 
@@ -803,7 +826,8 @@ details.fold[open]>summary{margin-bottom:14px}
   function calcOpening(db, o) {
     const pt = byId(db.productTypes, o.productTypeId);
     const d = pricingDims(o);
-    const dims = calcDims(d.width, d.height, o.qty, { minDimension: db.settings.minDimension, applyMin: pt ? pt.minRule !== false : true });
+    const st = db.settings;
+    const dims = calcDims(d.width, d.height, o.qty, { minDimension: st.minDimension, minDimOn: st.minDimOn !== false, minArea: st.minAreaOn ? st.minArea : 0, applyMin: pt ? pt.minRule !== false : true });
     const price = Number(o.pricePerM2 || 0);
     const productTotal = money(dims.billedLine * price);
     const glassExtra = o.glass && o.glass.pricing === 'extra'
@@ -1269,9 +1293,13 @@ details.fold[open]>summary{margin-bottom:14px}
       // ----- الإعدادات والكتالوج -----
       'settings.update': { perm: 'catalog.manage', run: (u, p) => {
         const allowed = ['companyName', 'companyTagline', 'currency', 'taxRate', 'minDimension', 'shutterDefaultBasis', 'defaultTerms', 'publicUrl',
-          'logo', 'brandColor', 'accentColor', 'docFont', 'wmType', 'wmText', 'wmOpacity', 'companyPhone', 'companyAddress', 'companyTaxId', 'companyReg'];
+          'logo', 'brandColor', 'accentColor', 'docFont', 'wmType', 'wmText', 'wmOpacity', 'companyPhone', 'companyAddress', 'companyTaxId', 'companyReg',
+          'minDimOn', 'minArea', 'minAreaOn', 'ruleNotes'];
+        if (p.minArea !== undefined && !(Number(p.minArea) >= 0)) fail('INVALID', 'الحد الأدنى للمساحة غير صالح');
+        if (p.minDimension !== undefined && !(Number(p.minDimension) >= 0)) fail('INVALID', 'الحد الأدنى للبعد غير صالح');
+        if (p.ruleNotes !== undefined) p.ruleNotes = (Array.isArray(p.ruleNotes) ? p.ruleNotes : []).map((r) => ({ text: String(r.text || '').trim(), print: !!r.print })).filter((r) => r.text);
         if (p.logo && String(p.logo).length > 600000) fail('INVALID', 'الشعار كبير جدًا. استخدم صورة أصغر.');
-        allowed.forEach((k) => { if (p[k] !== undefined) db.settings[k] = ['taxRate', 'minDimension'].includes(k) ? Number(p[k]) : p[k]; });
+        allowed.forEach((k) => { if (p[k] !== undefined) db.settings[k] = ['taxRate', 'minDimension', 'minArea'].includes(k) ? Number(p[k]) : ['minDimOn', 'minAreaOn'].includes(k) ? !!p[k] : p[k]; });
         audit(u, 'تعديل الإعدادات', '', JSON.stringify(p));
         return clone(db.settings);
       } },
@@ -4066,9 +4094,9 @@ var qrcode = function() {
   // وضع العرض للعميل: حساب مدير مبيعات، بلا كتالوج أو أسعار أو صلاحيات أو تدقيق أو تبديل مستخدم
   const CUSTOMER = !!window.ALEMAD_CUSTOMER;
   const NAV = [['#/quick', 'فاتورة سريعة', 'sales.view'], ['#/invoices', 'الفواتير التفصيلية', 'sales.view'], ['#/quotes', 'العروض', 'sales.view'], ['#/settings', 'الإعدادات', null]];
-  const SETTINGS_PAGES = ['settings', 'quickprices', 'catalog', 'users', 'audit'];
+  const SETTINGS_PAGES = ['settings', 'rules', 'quickprices', 'catalog', 'users', 'audit'];
   function settingsTabs(active) {
-    const t = [['#/settings', 'هوية الفاتورة'], ['#/quickprices', 'أسعار الفاتورة السريعة'], ['#/catalog', 'الكتالوج والأسعار'], ['#/users', 'الصلاحيات'], ['#/audit', 'سجل التدقيق', 'audit.view']];
+    const t = [['#/settings', 'هوية الفاتورة'], ['#/rules', 'القواعد العامة'], ['#/quickprices', 'أسعار الفاتورة السريعة'], ['#/catalog', 'الكتالوج والأسعار'], ['#/users', 'الصلاحيات'], ['#/audit', 'سجل التدقيق', 'audit.view']];
     return `<nav class="tabs" aria-label="أقسام الإعدادات">${t.filter((x) => !x[2] || can(x[2])).map((x) => `<a href="${x[0]}" class="${x[0] === active ? 'on' : ''}">${x[1]}</a>`).join('')}</nav>`;
   }
   function frame() {
@@ -4106,7 +4134,7 @@ var qrcode = function() {
     document.body.classList.toggle('viewer', page === 'v');
     if (page === 'v') { setNav(''); pageView(h.slice(4)); return; }
     if (!CAT && page !== 'users' && page !== 'catalog') { setNav(''); main.innerHTML = noAccess(); return; }
-    const map = { quotes: pageQuotes, quote: () => (sub === 'print' ? pageQuotePrint(id) : pageQuote(id)), invoices: pageInvoices, invoice: () => pageInvoice(id), catalog: pageCatalog, users: pageUsers, audit: pageAudit, settings: pageSettings, quickprices: pageQuickPrices, quick: () => (id ? pageQuick(id) : pageQuickList()) };
+    const map = { quotes: pageQuotes, quote: () => (sub === 'print' ? pageQuotePrint(id) : pageQuote(id)), invoices: pageInvoices, invoice: () => pageInvoice(id), catalog: pageCatalog, users: pageUsers, audit: pageAudit, settings: pageSettings, rules: pageRules, quickprices: pageQuickPrices, quick: () => (id ? pageQuick(id) : pageQuickList()) };
     setNav('#/' + (page === 'quote' ? 'quotes' : page === 'invoice' ? 'invoices' : SETTINGS_PAGES.includes(page) ? 'settings' : page));
     (map[page] || pageQuickList)(id);
   }
@@ -5273,7 +5301,7 @@ var qrcode = function() {
       </tbody></table></div>
       <div class="totals"><div class="line"><span>الإجمالي</span><b>${money(total)}</b></div><div class="line"><span>المدفوع</span><b>${money(paid)}</b></div><div class="line grand"><span>الباقي</span><b>${money(total - paid)}</b></div></div>
       <p class="words"><span>المبلغ بالحروف:</span> ${esc(amountWords(total))}</p>
-      ${QI.notes ? `<h4>ملاحظات</h4><div class="small" style="white-space:pre-line">${esc(QI.notes)}</div>` : ''}${sig}</div>`;
+      ${QI.notes ? `<h4>ملاحظات</h4><div class="small" style="white-space:pre-line">${esc(QI.notes)}</div>` : ''}${printedRules()}${sig}</div>`;
   }
   function renderQuick() {
     const ed = qiEditable(), ro = ed ? '' : 'disabled';
@@ -5452,6 +5480,50 @@ var qrcode = function() {
     if ($('#qp-save')) $('#qp-save').onclick = () => { const r = api('quickpricing.set', { quickPricing: QPE }); if (r) { CAT = api('catalog.get'); toast('حُفظت أسعار الفاتورة السريعة'); pageQuickPrices(); } };
   }
 
+  // ---------- القواعد العامة: يحددها المالك وتنطبق على الحساب، والمكتوبة منها تُطبع في الفاتورة إن أراد ----------
+  function printedRules() {
+    const r = (CAT.settings.ruleNotes || []).filter((x) => x.print && x.text);
+    return r.length ? `<h4>قواعد عامة</h4><ul class="small doc-rules">${r.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>` : '';
+  }
+  let RN = null;
+  function pageRules() {
+    if (!CAT) { $('#main').innerHTML = noAccess(); return; }
+    const s = CAT.settings, mc = can('catalog.manage'), dis = mc ? '' : 'disabled';
+    const md = Number(s.minDimension) || 1, ma = Number(s.minArea) || 1;
+    RN = RN || JSON.parse(JSON.stringify(s.ruleNotes || []));
+    const ex = (w, h) => C.calcDims(w, h, 1, { minDimension: md, minDimOn: s.minDimOn !== false, minArea: s.minAreaOn ? ma : 0 });
+    const exLine = (w, h) => { const d = ex(w, h); return `<span class="num">${w.toFixed(2)} × ${h.toFixed(2)}</span> = <span class="num">${d.actualPiece.toFixed(2)}</span> م² فعلي ← تُحسب <b class="num">${d.billedPiece.toFixed(2)}</b> م²`; };
+    $('#main').innerHTML = `<div class="page-head"><h1>القواعد العامة</h1><span class="muted small">قواعد تنطبق على كل الفواتير. يغيّرها المالك هنا دون برمجة، وكل تغيير يُسجَّل في سجل التدقيق.</span></div>
+      ${!mc ? '<div class="demo-banner">عرض فقط: تعديل القواعد لمن يملك صلاحية الكتالوج.</div>' : ''}
+      <section class="card"><h2>قواعد حساب المساحة</h2>
+        <div class="rule ${s.minDimOn !== false ? 'on' : ''}">
+          <label class="rule-sw"><input type="checkbox" data-rs="minDimOn" ${s.minDimOn !== false ? 'checked' : ''} ${dis}><span></span></label>
+          <div class="rule-b"><b>الحد الأدنى لكل بُعد</b>
+            <div class="rule-t">كل بُعد (طول أو عرض) أقل من <input type="number" min="0" step="0.05" data-rv="minDimension" value="${md}" ${dis}> م يُحسب بهذا الحد قبل الضرب.</div>
+            <div class="rule-ex">مثال: ${exLine(0.8, 1.4)}</div></div></div>
+        <div class="rule ${s.minAreaOn ? 'on' : ''}">
+          <label class="rule-sw"><input type="checkbox" data-rs="minAreaOn" ${s.minAreaOn ? 'checked' : ''} ${dis}><span></span></label>
+          <div class="rule-b"><b>الحد الأدنى لمساحة القطعة</b>
+            <div class="rule-t">أي قطعة مساحتها أقل من <input type="number" min="0" step="0.05" data-rv="minArea" value="${ma}" ${dis}> م² تُحسب بسعر هذه المساحة.</div>
+            <div class="rule-ex">مثال: ${exLine(0.6, 0.5)}</div></div></div>
+        <p class="tiny muted" style="margin:10px 0 0">القاعدتان تنطبقان على كل قطعة لها طول وعرض. يمكن تشغيل إحداهما أو كلتيهما. استثناء نوع منتج معيّن من الحد الأدنى من «الكتالوج والأسعار».</p>
+      </section>
+      <section class="card"><h2>قواعد مكتوبة</h2>
+        <p class="small muted" style="margin-top:0">قواعد العمل التي يلتزم بها الجميع، مثل مدة صلاحية العرض أو العربون. علّم «تُطبع» لتظهر في أسفل الفاتورة.</p>
+        <div class="rnotes">${RN.map((r, i) => `<div class="rnote"><span class="num muted">${i + 1}</span><input type="text" data-rn="${i}" value="${esc(r.text)}" placeholder="اكتب القاعدة" ${dis}>
+          <label class="row small nowrap"><input type="checkbox" data-rnp="${i}" ${r.print ? 'checked' : ''} ${dis}> تُطبع</label>${mc ? `<button class="btn sm ghost" data-rnd="${i}" aria-label="حذف">✕</button>` : ''}</div>`).join('') || '<div class="small muted">لا توجد قواعد مكتوبة بعد.</div>'}</div>
+        ${mc ? '<div class="row" style="margin-top:10px"><button class="btn sm" id="rn-add">+ قاعدة</button><span class="spacer"></span><button class="btn primary" id="rn-save">حفظ القواعد المكتوبة</button></div>' : ''}
+      </section>`;
+    const set = (patch) => { if (api('settings.update', patch)) { CAT = api('catalog.get'); toast('حُفظت القاعدة'); pageRules(); } };
+    $$('[data-rs]').forEach((el) => (el.onchange = () => set({ [el.dataset.rs]: el.checked })));
+    $$('[data-rv]').forEach((el) => (el.onchange = () => set({ [el.dataset.rv]: Number(el.value) })));
+    $$('[data-rn]').forEach((el) => (el.oninput = () => { RN[+el.dataset.rn].text = el.value; }));
+    $$('[data-rnp]').forEach((el) => (el.onchange = () => { RN[+el.dataset.rnp].print = el.checked; }));
+    $$('[data-rnd]').forEach((b) => (b.onclick = () => { RN.splice(+b.dataset.rnd, 1); pageRules(); }));
+    if ($('#rn-add')) $('#rn-add').onclick = () => { RN.push({ text: '', print: true }); pageRules(); const l = $$('[data-rn]').pop(); if (l) l.focus(); };
+    if ($('#rn-save')) $('#rn-save').onclick = () => { const r = api('settings.update', { ruleNotes: RN }); if (r) { CAT = api('catalog.get'); RN = null; toast('حُفظت القواعد المكتوبة'); pageRules(); } };
+  }
+
   function docHeader(title, no, date, qr) {
     const st = CAT.settings;
     const contact = [st.companyPhone && `<span>هاتف <bdi class="num">${esc(st.companyPhone)}</bdi></span>`, st.companyAddress && `<span>${esc(st.companyAddress)}</span>`,
@@ -5487,7 +5559,7 @@ var qrcode = function() {
         <div class="doc doc-summary" style="${docStyle()}">${docHeader('عرض سعر', q.no + ' / ن' + q.version, q.date)}${docMeta(q)}
           ${q.status === 'draft' ? '<div class="demo-banner">مسودة غير معتمدة</div>' : ''}
           ${linesTable(q.doc)}${totalsBlock(q.doc.totals)}
-          ${q.terms ? `<h4>الشروط</h4><div class="small" style="white-space:pre-line">${esc(q.terms)}</div>` : ''}
+          ${q.terms ? `<h4>الشروط</h4><div class="small" style="white-space:pre-line">${esc(q.terms)}</div>` : ''}${printedRules()}
           ${q.notes ? `<h4>ملاحظات</h4><div class="small" style="white-space:pre-line">${esc(q.notes)}</div>` : ''}
         </div>
         <div class="doc doc-detail" style="${docStyle()}">${docHeader('العرض التفصيلي', q.no + ' / ن' + q.version, q.date)}${docMeta(q)}
@@ -5539,7 +5611,7 @@ var qrcode = function() {
             </div></div>
             <div><h4>الدفعات</h4>${inv.payments.length ? inv.payments.map((p) => `<div class="line pay"><span><span class="num">${esc(p.no)}</span> · <span class="num">${esc(p.date)}</span> · ${esc(p.method)}</span><b>${fm(p.amount)}</b></div>`).join('') : '<div class="small muted">لا توجد دفعات.</div>'}</div>
           </div>
-          ${inv.terms ? `<h4>الشروط</h4><div class="small" style="white-space:pre-line">${esc(inv.terms)}</div>` : ''}
+          ${inv.terms ? `<h4>الشروط</h4><div class="small" style="white-space:pre-line">${esc(inv.terms)}</div>` : ''}${printedRules()}
           ${inv.notes ? `<h4>ملاحظات</h4><div class="small" style="white-space:pre-line">${esc(inv.notes)}</div>` : ''}
           <div class="sig"><div>توقيع العميل</div><div>ختم وتوقيع ${esc(CAT.settings.companyName)}</div></div>
         </div>

@@ -546,6 +546,63 @@ details.fold[open]>summary{margin-bottom:14px}
 .rnote{display:flex;gap:10px;align-items:center}
 .rnote input[type=text]{flex:1}
 .doc-rules{margin:0;padding-inline-start:18px}
+
+/* هوية النظام */
+.brand-logo{width:38px;height:38px;object-fit:contain;border-radius:10px;background:#fff;padding:3px}
+.top-new{margin-inline-start:auto;min-height:36px;padding:6px 14px;font-size:14px}
+.top-new + .who{margin-inline-start:12px}
+.ui-sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line-2);cursor:pointer;padding:0}
+.ui-sw.on{box-shadow:0 0 0 3px var(--ink)}
+.logo-drop.sm{width:120px;height:120px}
+/* موضع الشعار في الفاتورة */
+.doc-head.lp-center .doc-brand{flex-direction:column;align-items:center;text-align:center;margin-inline:auto}
+.doc-head.lp-center{flex-direction:column;align-items:center}
+.doc-head.lp-end .doc-brand{flex-direction:row-reverse;text-align:end}
+/* النوافذ العامة */
+.modal.md{max-width:760px}
+.modal .words{background:var(--surface-2);color:var(--ink-2)}
+.big-num{font-size:20px;font-weight:700}
+.cu-map{height:260px;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center;background:var(--surface-2);margin-top:6px}
+.cu-map.leaflet-container{display:block}
+/* الأرصدة */
+.neg{color:var(--bad)} .pos{color:var(--ok)}
+.search{display:block;margin-bottom:14px}
+.search input{width:100%}
+td.nowrap .btn{margin-inline-end:4px}
+/* الرئيسية */
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpis.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi.hk{position:relative;padding-inline-start:74px;min-height:92px}
+.kpi.hk i{position:absolute;inset-inline-start:16px;top:18px;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:20px;font-weight:800}
+.kpi.t1 i{background:#e3f3ea;color:#1f7a4f}.kpi.t2 i{background:var(--accent-soft);color:var(--accent-2)}.kpi.t3 i{background:#fbf1dd;color:#93600e}.kpi.t4 i{background:#e6efff;color:#1e4fd8}.kpi.t5 i{background:#fde9e7;color:#b42318}
+.kpi.hl{border:2px solid var(--accent);background:var(--accent-soft)}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+/* التقارير */
+.tabs.big a{padding:12px 16px}
+.rep-f{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.rs-sum{border-inline-start:4px solid var(--accent)}
+table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface-2)}
+/* سند القبض */
+.rv-amt{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--doc-brand,var(--brand));border-radius:12px;padding:12px 18px;margin:8px 0 16px}
+.rv-amt span{font-weight:700} .rv-amt b{font-size:24px}
+.rv-dl{display:grid;gap:0;margin:0 0 20px}
+.rv-dl > div{display:grid;grid-template-columns:190px 1fr;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line-2)}
+.rv-dl dt{color:var(--muted);font-weight:600} .rv-dl dd{margin:0}
+@media (max-width:900px){
+  .kpis.k4,.kpis.k3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-grid,.rep-f{grid-template-columns:1fr}
+  .top-new{order:3;margin-inline-start:0}
+  .rv-dl > div{grid-template-columns:1fr;gap:2px}
+}
+.kpi{overflow:hidden}
+.kpi b .money{flex-wrap:wrap;white-space:normal}
+@media (max-width:600px){
+  .kpi.hk{padding-inline-start:60px;padding-inline-end:12px}
+  .kpi.hk i{width:36px;height:36px;font-size:16px;inset-inline-start:12px}
+  .kpi b{font-size:19px}
+  .kpis.k3{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -1082,6 +1139,10 @@ details.fold[open]>summary{margin-bottom:14px}
     db.quickInvoices = db.quickInvoices || [];
     db.quickPricing = migrateQuickPricing(db.quickPricing);
     db.counters.quick = db.counters.quick || 0;
+    // العملاء وسندات القبض (الحسابات)
+    db.customers = db.customers || [];
+    db.receipts = db.receipts || [];
+    db.counters.receipt = db.counters.receipt || 0;
     const persist = () => store.save(db);
     const now = () => (store.now ? store.now() : new Date().toISOString());
     const nid = (p) => p + '-' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
@@ -1122,6 +1183,56 @@ details.fold[open]>summary{margin-bottom:14px}
       return out;
     }
 
+    // ---------- العملاء والحسابات ----------
+    const digits = (x) => String(x || '').replace(/[^0-9]/g, '');
+    const sameName = (a, b) => String(a || '').trim().replace(/\s+/g, ' ') === String(b || '').trim().replace(/\s+/g, ' ');
+    function isCust(c, name, phone) {
+      const a = digits(c.phone), b = digits(phone);
+      if (a && b) return a.slice(-9) === b.slice(-9);
+      return !!name && sameName(c.name, name);
+    }
+    const getCustomer = (id) => db.customers.find((c) => c.id === id) || fail('NOT_FOUND', 'العميل غير موجود');
+    const qiReceived = (q) => money(db.receipts.filter((r) => r.link === 'qi:' + q.id).reduce((s, r) => s + r.amount, 0));
+    const qiOpen = (q) => !(q.options && !q.options.chosen && q.options.list.length) && q.kind === 'final';
+    // كل الحركات المالية للعميل: له (دائن) وعليه (مدين)
+    function custMoves(c) {
+      const rows = [];
+      db.quickInvoices.filter((q) => qiOpen(q) && isCust(c, q.to, q.phone)).forEach((q) => {
+        rows.push({ date: q.date, kind: 'invoice', desc: 'فاتورة سريعة', ref: q.no, link: 'qi:' + q.id, debit: q.total, credit: 0 });
+        if (q.paid > 0) rows.push({ date: q.date, kind: 'payment', desc: 'دفعة مقدمة عند الفاتورة', ref: q.no, debit: 0, credit: q.paid, method: 'نقدًا' });
+      });
+      db.invoices.filter((i) => isCust(c, i.customer && i.customer.name, i.customer && i.customer.phone)).forEach((i) => {
+        rows.push({ date: i.date, kind: 'invoice', desc: 'فاتورة تفصيلية', ref: i.no, link: 'inv:' + i.id, debit: i.doc.totals.total, credit: 0 });
+        (i.supplements || []).forEach((x) => rows.push({ date: (x.at || i.date).slice(0, 10), kind: 'invoice', desc: 'ملحق فاتورة', ref: i.no, debit: x.doc.totals.total, credit: 0 }));
+        (i.creditNotes || []).forEach((x) => rows.push({ date: (x.at || i.date).slice(0, 10), kind: 'credit', desc: 'إشعار دائن', ref: i.no, debit: 0, credit: Number(x.amount) }));
+        (i.payments || []).filter((x) => !x.receiptId).forEach((x) => rows.push({ date: x.date, kind: 'payment', desc: 'دفعة على الفاتورة', ref: x.no, debit: 0, credit: Number(x.amount), method: x.method }));
+      });
+      db.receipts.filter((r) => r.customerId === c.id).forEach((r) => rows.push({ date: r.date, kind: 'receipt', desc: 'سند قبض' + (r.forText ? ' — ' + r.forText : ''), ref: r.no, debit: 0, credit: r.amount, method: r.method, note: r.notes, receiptId: r.id }));
+      rows.forEach((r, i) => { r.seq = i; });
+      return rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.seq - b.seq));
+    }
+    function custBalance(c) {
+      const m = custMoves(c);
+      const debit = money(m.reduce((s, r) => s + r.debit, 0)), credit = money(m.reduce((s, r) => s + r.credit, 0));
+      return { opening: c.opening, debit, credit, balance: money(c.opening + debit - credit) };
+    }
+    const clsOf = (b) => (b > 0.0005 ? 'debtor' : b < -0.0005 ? 'creditor' : 'balanced');
+    // فواتير العميل المفتوحة (للربط بسند القبض)
+    function custOpenInvoices(c) {
+      const out = [];
+      db.quickInvoices.filter((q) => qiOpen(q) && isCust(c, q.to, q.phone)).forEach((q) => { const rem = money(q.total - q.paid - qiReceived(q)); if (rem > 0) out.push({ link: 'qi:' + q.id, no: q.no, date: q.date, total: q.total, remaining: rem }); });
+      db.invoices.filter((i) => isCust(c, i.customer && i.customer.name, i.customer && i.customer.phone)).forEach((i) => { const b = invoiceBalance(i); if (b.remaining > 0) out.push({ link: 'inv:' + i.id, no: i.no, date: i.date, total: b.grand, remaining: b.remaining }); });
+      return out;
+    }
+    // كل الفواتير النهائية بتاريخها (للرئيسية وتقرير حركة المبيعات)
+    function allSales() {
+      const out = [];
+      db.quickInvoices.filter(qiOpen).forEach((q) => out.push({ id: q.id, href: '#/quick/' + q.id, type: 'سريعة', no: q.no, date: q.date, customer: q.to, phone: q.phone, total: q.total, paid: money(q.paid + qiReceived(q)), remaining: money(q.total - q.paid - qiReceived(q)) }));
+      db.invoices.forEach((i) => { const b = invoiceBalance(i); out.push({ id: i.id, href: '#/invoice/' + i.id, type: 'تفصيلية', no: i.no, date: i.date, customer: i.customer && i.customer.name, phone: i.customer && i.customer.phone, total: b.grand, paid: b.paid, remaining: b.remaining }); });
+      return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    }
+    function custRow(c) { const b = custBalance(c); return Object.assign(clone(c), b, { cls: clsOf(b.balance) }); }
+
     const views = {
       quote(q) { const v = clone(q); v.doc = buildDocument(db, q.openings, { discount: q.discount }); v.errors = validateOpenings(db, q.openings); return v; },
       invoice(i) { const v = clone(i); v.balance = invoiceBalance(i); return v; },
@@ -1146,9 +1257,97 @@ details.fold[open]>summary{margin-bottom:14px}
       'quotes.list': { perm: 'sales.view', run: () => db.quotes.map((q) => { const v = views.quote(q); return { id: q.id, no: q.no, version: q.version, status: q.status, customer: q.customer, project: q.project, date: q.date, total: v.doc.totals.total, pieces: v.doc.totals.pieces, invoiceId: q.invoiceId || null }; }) },
       'quote.get': { perm: 'sales.view', run: (u, p) => views.quote(getQuote(p.id)) },
       // ---------- الفاتورة السريعة: بنود حرة (بيان، كمية، وحدة، سعر) مثل الدفتر الورقي ----------
-      'qinv.list': { perm: 'sales.view', run: () => clone(db.quickInvoices.map((q) => ({ id: q.id, no: q.no, date: q.date, to: q.to, kind: q.kind, total: q.total, paid: q.paid, remaining: q.remaining, lines: q.lines.length,
+      'qinv.list': { perm: 'sales.view', run: () => clone(db.quickInvoices.map((q) => ({ id: q.id, no: q.no, date: q.date, to: q.to, kind: q.kind, total: q.total, paid: money(q.paid + qiReceived(q)), remaining: money(q.total - q.paid - qiReceived(q)), lines: q.lines.length,
         options: q.options && !q.options.chosen && q.options.list.length ? { n: q.options.list.length, min: Math.min(...q.options.list.map((o) => o.total)), max: Math.max(...q.options.list.map((o) => o.total)) } : null }))) },
-      'qinv.get': { perm: 'sales.view', run: (u, p) => { const q = db.quickInvoices.find((x) => x.id === p.id); if (!q) fail('NOT_FOUND', 'الفاتورة غير موجودة'); return clone(q); } },
+      'qinv.get': { perm: 'sales.view', run: (u, p) => { const q = db.quickInvoices.find((x) => x.id === p.id); if (!q) fail('NOT_FOUND', 'الفاتورة غير موجودة'); const r = clone(q); r.received = qiReceived(q); r.remaining = money(q.total - q.paid - r.received); return r; } },
+
+      // ----- العملاء والحسابات -----
+      'customers.list': { perm: 'sales.view', run: () => db.customers.map(custRow) },
+      'customer.get': { perm: 'sales.view', run: (u, p) => Object.assign(custRow(getCustomer(p.id)), { openInvoices: custOpenInvoices(getCustomer(p.id)) }) },
+      'customer.save': { perm: 'quote.edit', run: (u, p) => {
+        const src = p.customer || {};
+        const name = String(src.name || '').trim(), phone = String(src.phone || '').trim();
+        if (!name) fail('INVALID', 'اسم العميل مطلوب');
+        if (!digits(phone)) fail('INVALID', 'رقم الهاتف مطلوب');
+        const dup = db.customers.find((c) => c.id !== src.id && digits(c.phone) && digits(c.phone).slice(-9) === digits(phone).slice(-9));
+        if (dup) fail('INVALID', `رقم الهاتف مسجّل للعميل «${dup.name}»`);
+        const amt = Math.abs(Number(src.openingAmount) || 0);
+        const cls = ['debtor', 'creditor', 'balanced'].includes(src.cls) ? src.cls : 'debtor';
+        let c = src.id ? getCustomer(src.id) : null;
+        const isNew = !c;
+        if (isNew) { c = { id: nid('cu'), createdAt: now(), createdBy: u.id }; db.customers.push(c); }
+        Object.assign(c, { name, phone, type: src.type === 'company' ? 'company' : 'person', field: String(src.field || '').trim(), cls,
+          opening: cls === 'balanced' ? 0 : money(cls === 'creditor' ? -amt : amt), address: String(src.address || '').trim(),
+          lat: src.lat === '' || src.lat == null || isNaN(Number(src.lat)) ? null : round(Number(src.lat), 6), lng: src.lng === '' || src.lng == null || isNaN(Number(src.lng)) ? null : round(Number(src.lng), 6),
+          updatedAt: now() });
+        audit(u, isNew ? 'إضافة عميل' : 'تعديل عميل', c.name, `رصيد افتتاحي ${c.opening}`);
+        return custRow(c);
+      } },
+      'customer.delete': { perm: 'quote.edit', run: (u, p) => {
+        const c = getCustomer(p.id);
+        if (db.receipts.some((r) => r.customerId === c.id)) fail('INVALID', 'لا يمكن حذف عميل له سندات قبض. احذف السندات أولًا.');
+        db.customers = db.customers.filter((x) => x.id !== c.id);
+        audit(u, 'حذف عميل', c.name);
+        return { ok: true };
+      } },
+      'receipts.list': { perm: 'sales.view', run: () => clone(db.receipts.slice().reverse().map((r) => Object.assign({}, r, { customerName: (db.customers.find((c) => c.id === r.customerId) || {}).name || '' }))) },
+      'receipt.get': { perm: 'sales.view', run: (u, p) => { const r = db.receipts.find((x) => x.id === p.id) || fail('NOT_FOUND', 'السند غير موجود'); return Object.assign(clone(r), { customer: clone(db.customers.find((c) => c.id === r.customerId) || null) }); } },
+      'receipt.save': { perm: 'payment.record', run: (u, p) => once(p.requestId, () => {
+        const src = p.receipt || {};
+        const c = getCustomer(src.customerId);
+        const amount = money(src.amount);
+        if (!(amount > 0)) fail('INVALID', 'المبلغ المستلم يجب أن يكون أكبر من صفر');
+        const link = String(src.link || '');
+        let inv = null, qi = null;
+        if (link) {
+          const open = custOpenInvoices(c).find((x) => x.link === link);
+          if (!open) fail('INVALID', 'الفاتورة المختارة ليست من فواتير هذا العميل المفتوحة');
+          if (amount > open.remaining + 1e-9) fail('INVALID', `المبلغ أكبر من المتبقي على الفاتورة (${open.remaining})`);
+          if (link.startsWith('inv:')) inv = getInvoice(link.slice(4)); else qi = db.quickInvoices.find((q) => 'qi:' + q.id === link);
+        }
+        db.counters.receipt += 1;
+        const r = { id: nid('rv'), no: `RV-${year()}-${String(db.counters.receipt).padStart(4, '0')}`, customerId: c.id, amount, method: String(src.method || 'نقدًا'),
+          ref: String(src.ref || '').trim(), link, linkNo: inv ? inv.no : qi ? qi.no : '', forText: String(src.forText || '').trim(), notes: String(src.notes || '').trim(),
+          date: src.date || now().slice(0, 10), by: u.id, byName: u.name, at: now() };
+        db.receipts.push(r);
+        if (inv) inv.payments.push({ id: nid('pay'), no: r.no, date: r.date, amount, method: r.method, note: 'سند قبض ' + r.no, by: u.id, at: now(), receiptId: r.id });
+        audit(u, 'سند قبض', r.no, `${c.name}: ${amount}${r.linkNo ? ' — ' + r.linkNo : ''}`);
+        return clone(r);
+      }) },
+      'customer.statement': { perm: 'sales.view', run: (u, p) => {
+        const c = getCustomer(p.id), from = p.from || '', to = p.to || '';
+        const all = custMoves(c);
+        let bal = c.opening;
+        all.filter((r) => from && r.date < from).forEach((r) => { bal += r.debit - r.credit; });
+        const rows = [];
+        all.filter((r) => (!from || r.date >= from) && (!to || r.date <= to)).forEach((r) => { bal += r.debit - r.credit; rows.push(Object.assign({}, r, { balance: money(bal) })); });
+        const start = money(rows.length ? rows[0].balance - rows[0].debit + rows[0].credit : bal);
+        const debit = money(rows.reduce((s, r) => s + r.debit, 0)), credit = money(rows.reduce((s, r) => s + r.credit, 0));
+        audit(u, 'كشف حساب عميل', c.name, `${from || 'البداية'} — ${to || 'اليوم'}`);
+        return { customer: custRow(c), from, to, start, rows, debit, credit, end: money(start + debit - credit) };
+      } },
+      'reports.balances': { perm: 'sales.view', run: () => {
+        const list = db.customers.map(custRow);
+        return { debtors: list.filter((c) => c.cls === 'debtor').sort((a, b) => b.balance - a.balance), creditors: list.filter((c) => c.cls === 'creditor').sort((a, b) => a.balance - b.balance),
+          totalDebt: money(list.filter((c) => c.balance > 0).reduce((s, c) => s + c.balance, 0)), totalCredit: money(list.filter((c) => c.balance < 0).reduce((s, c) => s - c.balance, 0)) };
+      } },
+      'reports.sales': { perm: 'sales.view', run: (u, p) => {
+        const from = p.from || '', to = p.to || '';
+        const rows = allSales().filter((x) => (!from || x.date >= from) && (!to || x.date <= to));
+        const rc = db.receipts.filter((r) => (!from || r.date >= from) && (!to || r.date <= to));
+        return { from, to, rows, total: money(rows.reduce((s, x) => s + x.total, 0)), paid: money(rows.reduce((s, x) => s + x.paid, 0)), remaining: money(rows.reduce((s, x) => s + x.remaining, 0)),
+          receipts: money(rc.reduce((s, r) => s + r.amount, 0)), receiptsCount: rc.length };
+      } },
+      'dashboard.get': { perm: 'sales.view', run: (u, p) => {
+        const today = p.today || now().slice(0, 10), month = today.slice(0, 7);
+        const sales = allSales(), list = db.customers.map(custRow);
+        const sum = (a) => money(a.reduce((s, x) => s + x.total, 0));
+        return { today: sum(sales.filter((x) => x.date === today)), month: sum(sales.filter((x) => x.date.slice(0, 7) === month)), invoices: sales.length,
+          customers: db.customers.length, receiptsMonth: money(db.receipts.filter((r) => r.date.slice(0, 7) === month).reduce((s, r) => s + r.amount, 0)),
+          receivable: money(list.filter((c) => c.balance > 0).reduce((s, c) => s + c.balance, 0)) + money(sales.filter((x) => !db.customers.some((c) => isCust(c, x.customer, x.phone))).reduce((s, x) => s + x.remaining, 0)),
+          drafts: db.quickInvoices.filter((q) => !qiOpen(q)).length,
+          recent: sales.slice(0, 8), topDebtors: list.filter((c) => c.balance > 0).sort((a, b) => b.balance - a.balance).slice(0, 5) };
+      } },
       'qinv.save': { perm: 'quote.edit', run: (u, p) => {
         const src = p.invoice || {};
         const lines = (src.lines || []).map((l) => ({ desc: String(l.desc || '').trim(), qty: Number(l.qty) || 0, unit: String(l.unit || '').trim(), price: l.price === '' || l.price == null ? NaN : Number(l.price), linked: !!l.linked }))
@@ -1166,6 +1365,7 @@ details.fold[open]>summary{margin-bottom:14px}
         if (paid > total) fail('INVALID', 'المدفوع أكبر من الإجمالي');
         let q = src.id ? db.quickInvoices.find((x) => x.id === src.id) : null;
         if (src.id && !q) fail('NOT_FOUND', 'الفاتورة غير موجودة');
+        if (q && paid + qiReceived(q) > total + 1e-9) fail('INVALID', `المدفوع مع سندات القبض (${qiReceived(q)}) أكبر من الإجمالي`);
         const isNew = !q;
         if (isNew) {
           db.counters.quick += 1;
@@ -1179,7 +1379,7 @@ details.fold[open]>summary{margin-bottom:14px}
           priceOverrides: Object.fromEntries(Object.entries(src.priceOverrides || {}).filter(([, v]) => v !== '' && v != null && Number(v) >= 0).map(([k, v]) => [k, Number(v)])),
           options: opts ? { productIds: opts.productIds || [], packageIds: opts.packageIds || [], glassIds: opts.glassIds || [], chosen: opts.chosen || null,
             list: opts.list.map((o) => ({ key: String(o.key), productId: o.productId || '', packageId: o.packageId || '', glassId: o.glassId || '', label: String(o.label || ''), total: money(o.total) })) } : null,
-          extras: Array.isArray(src.extras) ? src.extras.map((x) => ({ desc: String(x.desc || ''), qty: x.qty, unit: String(x.unit || ''), price: x.price, linked: !!x.linked })) : null, remaining: money(total - paid), notes: String(src.notes || ''), updatedAt: now(), updatedBy: u.id });
+          extras: Array.isArray(src.extras) ? src.extras.map((x) => ({ desc: String(x.desc || ''), qty: x.qty, unit: String(x.unit || ''), price: x.price, linked: !!x.linked })) : null, remaining: money(total - paid - (q.id ? qiReceived(q) : 0)), notes: String(src.notes || ''), updatedAt: now(), updatedBy: u.id });
         audit(u, isNew ? 'إنشاء فاتورة سريعة' : 'تعديل فاتورة سريعة', q.no, `${lines.length} بند — ${total}`);
         return clone(q);
       } },
@@ -1294,7 +1494,11 @@ details.fold[open]>summary{margin-bottom:14px}
       'settings.update': { perm: 'catalog.manage', run: (u, p) => {
         const allowed = ['companyName', 'companyTagline', 'currency', 'taxRate', 'minDimension', 'shutterDefaultBasis', 'defaultTerms', 'publicUrl',
           'logo', 'brandColor', 'accentColor', 'docFont', 'wmType', 'wmText', 'wmOpacity', 'companyPhone', 'companyAddress', 'companyTaxId', 'companyReg',
-          'minDimOn', 'minArea', 'minAreaOn', 'ruleNotes'];
+          'minDimOn', 'minArea', 'minAreaOn', 'ruleNotes', 'companyEmail', 'companyWebsite', 'logoSize', 'logoPos',
+          'sysName', 'sysTagline', 'sysLogo', 'uiFont', 'uiColor'];
+        if (p.sysLogo && String(p.sysLogo).length > 400000) fail('INVALID', 'شعار النظام كبير جدًا. استخدم صورة أصغر.');
+        if (p.logoSize !== undefined) p.logoSize = Math.min(200, Math.max(30, Number(p.logoSize) || 84));
+        if (p.logoPos !== undefined && !['start', 'center', 'end'].includes(p.logoPos)) p.logoPos = 'start';
         if (p.minArea !== undefined && !(Number(p.minArea) >= 0)) fail('INVALID', 'الحد الأدنى للمساحة غير صالح');
         if (p.minDimension !== undefined && !(Number(p.minDimension) >= 0)) fail('INVALID', 'الحد الأدنى للبعد غير صالح');
         if (p.ruleNotes !== undefined) p.ruleNotes = (Array.isArray(p.ruleNotes) ? p.ruleNotes : []).map((r) => ({ text: String(r.text || '').trim(), print: !!r.print })).filter((r) => r.text);
@@ -4093,17 +4297,19 @@ var qrcode = function() {
   // ---------- الإطار ----------
   // وضع العرض للعميل: حساب مدير مبيعات، بلا كتالوج أو أسعار أو صلاحيات أو تدقيق أو تبديل مستخدم
   const CUSTOMER = !!window.ALEMAD_CUSTOMER;
-  const NAV = [['#/quick', 'فاتورة سريعة', 'sales.view'], ['#/invoices', 'الفواتير التفصيلية', 'sales.view'], ['#/quotes', 'العروض', 'sales.view'], ['#/settings', 'الإعدادات', null]];
-  const SETTINGS_PAGES = ['settings', 'rules', 'quickprices', 'catalog', 'users', 'audit'];
+  const NAV = [['#/home', 'الرئيسية', 'sales.view'], ['#/quick', 'فاتورة سريعة', 'sales.view'], ['#/invoices', 'الفواتير التفصيلية', 'sales.view'], ['#/quotes', 'العروض', 'sales.view'],
+    ['#/customers', 'العملاء', 'sales.view'], ['#/reports', 'التقارير المحاسبية', 'sales.view'], ['#/settings', 'الإعدادات', null]];
+  const SETTINGS_PAGES = ['settings', 'system', 'rules', 'quickprices', 'catalog', 'users', 'audit'];
   function settingsTabs(active) {
-    const t = [['#/settings', 'هوية الفاتورة'], ['#/rules', 'القواعد العامة'], ['#/quickprices', 'أسعار الفاتورة السريعة'], ['#/catalog', 'الكتالوج والأسعار'], ['#/users', 'الصلاحيات'], ['#/audit', 'سجل التدقيق', 'audit.view']];
+    const t = [['#/settings', 'إعدادات الفاتورة'], ['#/system', 'واجهة النظام'], ['#/rules', 'القواعد العامة'], ['#/quickprices', 'أسعار الفاتورة السريعة'], ['#/catalog', 'الكتالوج والأسعار'], ['#/users', 'الصلاحيات'], ['#/audit', 'سجل التدقيق', 'audit.view']];
     return `<nav class="tabs" aria-label="أقسام الإعدادات">${t.filter((x) => !x[2] || can(x[2])).map((x) => `<a href="${x[0]}" class="${x[0] === active ? 'on' : ''}">${x[1]}</a>`).join('')}</nav>`;
   }
   function frame() {
     const users = api('users.list', {}) || [];
     document.body.innerHTML = `
       <header class="topbar"><div class="topbar-in">
-        <div class="brand"><div class="brand-mark">ع</div><div>العماد<small>منظومة المبيعات — نموذج أولي</small></div></div>
+        <div class="brand" id="brand"><div class="brand-mark">ع</div><div>العماد<small>منظومة المبيعات</small></div></div>
+        <a class="btn primary top-new" href="#/quick/new" id="top-new">+ إنشاء فاتورة جديدة</a>
         <div class="who"><span>المستخدم:</span>
           <select id="who" aria-label="تبديل المستخدم">${users.map((u) => `<option value="${u.id}" ${u.id === userId ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>
         </div>
@@ -4124,7 +4330,7 @@ var qrcode = function() {
     LOCKED.clear();
     $$('.modal-bg,.pv-bg').forEach((el) => el.parentNode.removeChild(el)); // لا تبقى نافذة أو معاينة مفتوحة بعد الانتقال
     document.body.style.overflow = '';
-    loadSession();
+    loadSession(); applyBrand();
     const h = location.hash || '#/quick'; // الفاتورة السريعة أول ما يفتح
     const [, page, id, sub] = h.split('/');
     if (CUSTOMER && SETTINGS_PAGES.includes(page)) { location.hash = '#/invoices'; return; }
@@ -4134,8 +4340,9 @@ var qrcode = function() {
     document.body.classList.toggle('viewer', page === 'v');
     if (page === 'v') { setNav(''); pageView(h.slice(4)); return; }
     if (!CAT && page !== 'users' && page !== 'catalog') { setNav(''); main.innerHTML = noAccess(); return; }
-    const map = { quotes: pageQuotes, quote: () => (sub === 'print' ? pageQuotePrint(id) : pageQuote(id)), invoices: pageInvoices, invoice: () => pageInvoice(id), catalog: pageCatalog, users: pageUsers, audit: pageAudit, settings: pageSettings, rules: pageRules, quickprices: pageQuickPrices, quick: () => (id ? pageQuick(id) : pageQuickList()) };
-    setNav('#/' + (page === 'quote' ? 'quotes' : page === 'invoice' ? 'invoices' : SETTINGS_PAGES.includes(page) ? 'settings' : page));
+    const map = { quotes: pageQuotes, quote: () => (sub === 'print' ? pageQuotePrint(id) : pageQuote(id)), invoices: pageInvoices, invoice: () => pageInvoice(id), catalog: pageCatalog, users: pageUsers, audit: pageAudit, settings: pageSettings, system: pageSystem, rules: pageRules, quickprices: pageQuickPrices,
+      home: pageHome, customers: pageCustomers, receipt: () => pageReceipt(id, sub), reports: () => pageReports(id || 'statement', sub), quick: () => (id ? pageQuick(id) : pageQuickList()) };
+    setNav('#/' + (page === 'quote' ? 'quotes' : page === 'invoice' ? 'invoices' : page === 'receipt' ? 'customers' : SETTINGS_PAGES.includes(page) ? 'settings' : page));
     (map[page] || pageQuickList)(id);
   }
   const noAccess = () => `<div class="card empty">لا تملك صلاحية عرض المبيعات. اطلبها من مالك النظام أو مدير النظام.</div>`;
@@ -4493,7 +4700,7 @@ var qrcode = function() {
     PV = Object.assign({ which: DOCVIEW }, opt);
     $$('[data-dv]').forEach((b) => (b.onclick = () => { DOCVIEW = b.dataset.dv; $('.docs').dataset.show = DOCVIEW; $$('[data-dv]').forEach((x) => x.classList.toggle('on', x === b)); }));
     $$('[data-out]').forEach((b) => (b.onclick = () => {
-      const w = DOCVIEW;
+      const w = $('.docs .doc-detail') ? DOCVIEW : 'summary';
       if (b.dataset.out === 'preview') openPreview(w); else if (b.dataset.out === 'pdf') exportPdf(w); else doPrint(w);
     }));
   }
@@ -5123,6 +5330,14 @@ var qrcode = function() {
               ${field('companyAddress', 'العنوان', 'طرابلس، طريق الشط')}
               ${field('companyTaxId', 'الرقم الضريبي', '', true)}
               ${field('companyReg', 'السجل التجاري', '', true)}
+              ${field('companyEmail', 'البريد الإلكتروني (ذيل الفاتورة)', 'info@company.ly', true)}
+              ${field('companyWebsite', 'الموقع الإلكتروني (ذيل الفاتورة)', 'www.company.ly', true)}
+            </div>
+          </section>
+          <section class="card"><h2>موضع الشعار وحجمه</h2>
+            <div class="row" style="gap:16px;align-items:center">
+              <span class="seg">${[['start', 'يمين الفاتورة'], ['center', 'وسط الفاتورة'], ['end', 'يسار الفاتورة']].map(([k, n]) => `<button data-lpos="${k}" class="${(s.logoPos || 'start') === k ? 'on' : ''}" ${dis}>${n}</button>`).join('')}</span>
+              <label class="range-f">الحجم<input type="range" min="40" max="160" step="4" data-id="logoSize" value="${Number(s.logoSize) || 84}" ${dis}><b class="num">${Number(s.logoSize) || 84}px</b></label>
             </div>
           </section>
           <section class="card"><h2>الألوان</h2>
@@ -5153,12 +5368,13 @@ var qrcode = function() {
     fit(); window.onresize = fit;
     const set = (patch) => { if (api('settings.update', patch)) { CAT = api('catalog.get'); const y = scrollY; pageSettings(); scrollTo(0, y); } };
     $$('[data-id]').forEach((el) => {
-      if (el.type === 'range') { el.oninput = () => { el.nextElementSibling.textContent = el.value + '%'; }; el.onchange = () => set({ [el.dataset.id]: Number(el.value) }); }
+      if (el.type === 'range') { el.oninput = () => { el.nextElementSibling.textContent = el.value + (el.dataset.id === 'logoSize' ? 'px' : '%'); }; el.onchange = () => set({ [el.dataset.id]: Number(el.value) }); }
       else el.onchange = () => set({ [el.dataset.id]: el.value });
     });
     $$('[data-pal]').forEach((b) => (b.onclick = () => { const [bc, ac] = b.dataset.pal.split('|'); set({ brandColor: bc, accentColor: ac }); }));
     $$('[data-font]').forEach((b) => (b.onclick = () => set({ docFont: b.dataset.font })));
     $$('[data-wm]').forEach((b) => (b.onclick = () => set({ wmType: b.dataset.wm })));
+    $$('[data-lpos]').forEach((b) => (b.onclick = () => set({ logoPos: b.dataset.lpos })));
     if ($('#logo-rm')) $('#logo-rm').onclick = () => set(Object.assign({ logo: '' }, s.wmType === 'logo' ? { wmType: 'none' } : {}));
     const inp = $('#logo-in');
     if (inp) inp.onchange = () => {
@@ -5320,7 +5536,7 @@ var qrcode = function() {
       <div class="split no-print qi">
         <div>
           <div class="card"><div class="grid g4">
-            <label class="f" style="grid-column:span 2">إلى الأخوة<input type="text" id="qi-to" data-qi="to" value="${esc(QI.to)}" placeholder="اسم العميل" ${ro}></label>
+            <label class="f" style="grid-column:span 2">إلى الأخوة<input type="text" id="qi-to" data-qi="to" value="${esc(QI.to)}" placeholder="اسم العميل أو اختر من العملاء" list="cust-dl" autocomplete="off" ${ro}></label>${custDatalist()}
             <label class="f">الهاتف<input type="tel" data-qi="phone" value="${esc(QI.phone)}" ${ro}></label>
             <label class="f">التاريخ<input type="date" data-qi="date" value="${esc(QI.date)}" ${ro}></label></div>
             <div class="row" style="margin-top:12px"><span class="small" style="font-weight:600">النوع</span>
@@ -5390,7 +5606,11 @@ var qrcode = function() {
       $$('.qi-link .num').forEach((x) => (x.textContent = Number(QI.area || 0).toFixed(2)));
       $('#qi-docs').innerHTML = qiDoc();
     };
-    $$('[data-qi]').forEach((el) => (el.oninput = () => { QI[el.dataset.qi] = el.value; refresh(); }));
+    $$('[data-qi]').forEach((el) => (el.oninput = () => {
+      QI[el.dataset.qi] = el.value;
+      if (el.dataset.qi === 'to') { const c = (CUSTS || []).find((x) => x.name === el.value.trim()); const ph = $('[data-qi="phone"]'); if (c && ph && !ph.value) { ph.value = c.phone; QI.phone = c.phone; } }
+      refresh();
+    }));
     $$('[data-qprice]').forEach((el) => {
       el.oninput = () => { QI.prices[el.dataset.qprice] = el.value; refresh(); };
       el.onchange = () => renderQuick(); // يُظهر «في القائمة» وزر الحفظ بعد انتهاء الكتابة
@@ -5524,12 +5744,346 @@ var qrcode = function() {
     if ($('#rn-save')) $('#rn-save').onclick = () => { const r = api('settings.update', { ruleNotes: RN }); if (r) { CAT = api('catalog.get'); RN = null; toast('حُفظت القواعد المكتوبة'); pageRules(); } };
   }
 
+  // ---------- هوية النظام: الاسم والشعار والخط واللون ----------
+  const UI_COLORS = ['#0a7c86', '#1e3a8a', '#0f766e', '#15803d', '#2563eb', '#be123c', '#c2410c', '#7e22ce'];
+  function mixHex(hex, to, k) {
+    const h = (x) => parseInt(x, 16), a = hex.replace('#', ''), b = to.replace('#', '');
+    const c = [0, 2, 4].map((i) => Math.round(h(a.substr(i, 2)) * (1 - k) + h(b.substr(i, 2)) * k));
+    return '#' + c.map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  function applyBrand() {
+    const st = (CAT && CAT.settings) || {}, r = document.documentElement.style;
+    const col = /^#[0-9a-f]{6}$/i.test(st.uiColor || '') ? st.uiColor : '';
+    ['--accent', '--accent-2', '--accent-soft', '--edge'].forEach((k) => r.removeProperty(k));
+    if (col) { r.setProperty('--accent', col); r.setProperty('--accent-2', mixHex(col, '#000000', 0.18)); r.setProperty('--accent-soft', mixHex(col, '#ffffff', 0.88)); r.setProperty('--edge', mixHex(col, '#ffffff', 0.35)); }
+    const f = st.uiFont && DOC_FONTS.includes(st.uiFont) ? st.uiFont : 'Alexandria';
+    if (f !== 'Alexandria') ensureFont(f);
+    const fam = `'${f}',Alexandria,system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif`;
+    document.documentElement.style.fontFamily = fam; document.body.style.fontFamily = fam;
+    const b = $('#brand'); if (!b) return;
+    b.innerHTML = `${st.sysLogo ? `<img class="brand-logo" src="${st.sysLogo}" alt="">` : `<div class="brand-mark">${esc((st.sysName || 'العماد').trim().replace(/^ال/, '').charAt(0) || 'ع')}</div>`}<div>${esc(st.sysName || 'العماد')}<small>${esc(st.sysTagline || 'منظومة المبيعات وإدارة الفواتير')}</small></div>`;
+    const tn = $('#top-new'); if (tn) tn.classList.toggle('hidden', !can('quote.edit'));
+  }
+  function readImage(file, maxPx, cb) {
+    const rd = new FileReader();
+    rd.onload = () => { const img = new Image();
+      img.onload = () => { const k = Math.min(1, maxPx / Math.max(img.width, img.height)); const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k) || 1; cv.height = Math.round(img.height * k) || 1; cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); cb(cv.toDataURL('image/png')); };
+      img.onerror = () => toast('تعذّر قراءة الصورة. جرّب PNG أو JPG.', true); img.src = rd.result; };
+    rd.readAsDataURL(file);
+  }
+  function pageSystem() {
+    const s = CAT.settings, mc = can('catalog.manage'), dis = mc ? '' : 'disabled';
+    const col = s.uiColor || '#0a7c86', font = s.uiFont || 'Alexandria';
+    DOC_FONTS.forEach(ensureFont);
+    $('#main').innerHTML = `<div class="page-head"><h1>واجهة النظام</h1><span class="muted small">اسم النظام وشعاره وخطه ولونه كما يظهر لموظفي المبيعات. هوية الفاتورة المطبوعة في «إعدادات الفاتورة».</span></div>
+      ${!mc ? '<div class="demo-banner">عرض فقط: التعديل لمن يملك صلاحية الكتالوج.</div>' : ''}
+      <section class="card"><h2>هوية العلامة التجارية</h2>
+        <div class="grid g2">
+          <label class="f">اسم الشركة / العلامة التجارية في النظام<input type="text" data-sy="sysName" value="${esc(s.sysName || '')}" placeholder="العماد للأبواب والنوافذ" ${dis}></label>
+          <label class="f">وصف النظام (السطر الصغير تحت الاسم)<input type="text" data-sy="sysTagline" value="${esc(s.sysTagline || '')}" placeholder="منظومة المبيعات وإدارة الفواتير" ${dis}></label>
+        </div>
+        <div class="logo-row" style="margin-top:14px">
+          <label class="logo-drop sm ${dis ? 'disabled' : ''}" for="sys-logo">${s.sysLogo ? `<img src="${s.sysLogo}" alt="شعار النظام">` : '<span><b>شعار النظام</b><br><span class="tiny muted">يظهر في الشريط العلوي</span></span>'}</label>
+          <input type="file" id="sys-logo" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden" ${dis}>
+          <div class="grid" style="gap:8px;align-content:start"><label class="btn" for="sys-logo">${s.sysLogo ? 'تغيير الشعار' : 'رفع الشعار'}</label>
+            ${s.sysLogo ? `<button class="btn ghost danger-text" id="sys-logo-rm" ${dis}>إزالة</button>` : ''}
+            ${CAT.settings.logo && !s.sysLogo ? `<button class="btn ghost" id="sys-logo-inv" ${dis}>استخدام شعار الفاتورة</button>` : ''}
+            <span class="tiny muted">يُفضَّل صورة مربعة بخلفية شفافة (PNG).</span></div>
+        </div>
+      </section>
+      <section class="card"><h2>اللون الأساسي للنظام</h2>
+        <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap">
+          ${UI_COLORS.map((c) => `<button class="ui-sw ${c === col ? 'on' : ''}" data-ucol="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${c === col}" ${dis}></button>`).join('')}
+          <label class="swatch-f" style="margin:0"><input type="color" data-sy="uiColor" value="${esc(col)}" ${dis}><span><b>لون مخصص</b><small class="num">${esc(col)}</small></span></label>
+          <button class="btn sm" id="ucol-reset" ${dis}>إعادة ضبط</button>
+        </div>
+      </section>
+      <section class="card"><h2>خط واجهة النظام</h2>
+        <div class="fonts">${DOC_FONTS.map((f) => `<button class="font-t ${f === font ? 'on' : ''}" data-ufont="${f}" ${dis} style="font-family:'${f}',sans-serif" aria-pressed="${f === font}"><b>العماد ١٢٣</b><small>${f}</small></button>`).join('')}</div>
+      </section>`;
+    const set = (patch) => { if (api('settings.update', patch)) { CAT = api('catalog.get'); applyBrand(); toast('حُفظت واجهة النظام'); const y = scrollY; pageSystem(); scrollTo(0, y); } };
+    $$('[data-sy]').forEach((el) => (el.onchange = () => set({ [el.dataset.sy]: el.value.trim() })));
+    $$('[data-ucol]').forEach((b) => (b.onclick = () => set({ uiColor: b.dataset.ucol })));
+    $$('[data-ufont]').forEach((b) => (b.onclick = () => set({ uiFont: b.dataset.ufont })));
+    $('#ucol-reset').onclick = () => set({ uiColor: '' });
+    if ($('#sys-logo-rm')) $('#sys-logo-rm').onclick = () => set({ sysLogo: '' });
+    if ($('#sys-logo-inv')) $('#sys-logo-inv').onclick = () => set({ sysLogo: CAT.settings.logo });
+    $('#sys-logo').onchange = (e) => { const f = e.target.files && e.target.files[0]; if (f) readImage(f, 160, (d) => set({ sysLogo: d })); };
+  }
+
+  // ---------- نافذة عامة ----------
+  function modal(title, body, foot, cls) {
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal ${cls || 'md'}" role="dialog" aria-modal="true" aria-labelledby="gm-t">
+      <div class="modal-head"><h2 id="gm-t">${title}</h2><span class="spacer"></span><button class="btn ghost" data-mx aria-label="إغلاق">✕</button></div>
+      <div class="modal-body">${body}</div><div class="modal-foot">${foot}<span class="spacer"></span><button class="btn" data-mx>إلغاء</button></div></div>`;
+    document.body.appendChild(bg); document.body.style.overflow = 'hidden';
+    const k = (e) => { if (e.key === 'Escape') close(); };
+    const close = () => { if (bg.parentNode) bg.parentNode.removeChild(bg); document.body.style.overflow = ''; document.removeEventListener('keydown', k); };
+    document.addEventListener('keydown', k);
+    $$('[data-mx]', bg).forEach((b) => (b.onclick = close));
+    const first = $('input,select,textarea', bg); if (first) first.focus();
+    return { bg, close };
+  }
+
+  // ---------- العملاء ----------
+  let CUSTS = null;
+  const CUST_FIELDS = ['سكني وتأثيث', 'مقاولات وبناء', 'شركات ومؤسسات', 'تجارة عامة', 'جهة حكومية', 'موزع / وكيل'];
+  const CLS = { debtor: ['مدين', 'bad'], creditor: ['دائن', 'ok'], balanced: ['متزن', 'info'] };
+  const clsBadge = (c) => `<span class="badge ${CLS[c][1]}">${CLS[c][0]}</span>`;
+  function custDatalist() {
+    CUSTS = api('customers.list', {}, { silent: true }) || [];
+    return `<datalist id="cust-dl">${CUSTS.map((c) => `<option value="${esc(c.name)}">${esc(c.phone)}</option>`).join('')}</datalist>`;
+  }
+  function pageCustomers() {
+    const list = api('customers.list') || [];
+    const ed = can('quote.edit'), rc = can('payment.record');
+    $('#main').innerHTML = `<div class="page-head"><h1>إدارة العملاء والموزعين</h1>
+        <div class="actions">${rc ? '<button class="btn" id="rv-new">تحرير واصل استلام قيمة</button>' : ''}${ed ? '<button class="btn primary" id="cu-new">+ إضافة عميل جديد</button>' : ''}</div></div>
+      <div class="card">
+        <label class="search"><input type="search" id="cu-q" placeholder="بحث باسم العميل، الهاتف، أو مجال العمل…" aria-label="بحث في العملاء"></label>
+        ${list.length ? `<div class="tw"><table id="cu-t"><thead><tr><th>اسم العميل</th><th>النوع</th><th>رقم الهاتف</th><th>التصنيف المالي</th><th class="n">الرصيد الحالي</th><th>مجال العمل</th><th>العنوان</th><th>الموقع</th><th>الإجراءات</th></tr></thead><tbody>
+          ${list.map((c) => `<tr data-s="${esc((c.name + ' ' + c.phone + ' ' + c.field + ' ' + c.address).toLowerCase())}">
+            <td><b>${esc(c.name)}</b></td><td><span class="badge ${c.type === 'company' ? 'info' : 'warn'}">${c.type === 'company' ? 'شركة' : 'شخص'}</span></td>
+            <td class="num">${esc(c.phone)}</td><td>${clsBadge(c.cls)}</td><td class="n"><b class="${c.balance > 0 ? 'neg' : c.balance < 0 ? 'pos' : ''}">${fmc(Math.abs(c.balance))}</b></td>
+            <td>${esc(c.field || '—')}</td><td>${esc(c.address || '—')}</td>
+            <td>${c.lat != null ? `<a href="https://www.openstreetmap.org/?mlat=${c.lat}&mlon=${c.lng}#map=17/${c.lat}/${c.lng}" target="_blank" rel="noopener">على الخريطة</a>` : '<span class="muted">غير محدد</span>'}</td>
+            <td class="nowrap">${rc ? `<button class="btn sm" data-crv="${c.id}">قبض</button>` : ''}<a class="btn sm" href="#/reports/statement/${c.id}">كشف</a>${ed ? `<button class="btn sm ghost" data-ced="${c.id}" aria-label="تعديل ${esc(c.name)}">تعديل</button><button class="btn sm ghost danger-text" data-cdel="${c.id}" aria-label="حذف ${esc(c.name)}">حذف</button>` : ''}</td></tr>`).join('')}
+          </tbody></table></div><div class="empty hidden" id="cu-none">لا نتائج مطابقة.</div>`
+          : '<div class="empty">لا يوجد عملاء بعد. أضف عميلًا لتتابع رصيده وكشف حسابه وسندات القبض.</div>'}
+      </div>`;
+    if ($('#cu-q')) $('#cu-q').oninput = (e) => { const q = e.target.value.trim().toLowerCase(); let n = 0; $$('#cu-t tbody tr').forEach((tr) => { const ok = !q || tr.dataset.s.includes(q); tr.classList.toggle('hidden', !ok); n += ok; }); if ($('#cu-none')) $('#cu-none').classList.toggle('hidden', n > 0); };
+    if ($('#cu-new')) $('#cu-new').onclick = () => customerModal(null);
+    if ($('#rv-new')) $('#rv-new').onclick = () => receiptModal('');
+    $$('[data-ced]').forEach((b) => (b.onclick = () => customerModal(list.find((c) => c.id === b.dataset.ced))));
+    $$('[data-crv]').forEach((b) => (b.onclick = () => receiptModal(b.dataset.crv)));
+    $$('[data-cdel]').forEach((b) => (b.onclick = () => { const c = list.find((x) => x.id === b.dataset.cdel); if (confirm(`حذف العميل «${c.name}»؟ لا تُحذف فواتيره.`) && api('customer.delete', { id: c.id })) { toast('حُذف العميل'); pageCustomers(); } }));
+  }
+  const MAP_C = [32.8872, 13.1913]; // طرابلس
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    return new Promise((res, rej) => {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l);
+      const sc = document.createElement('script'); sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sc.onload = () => (window.L ? res(window.L) : rej()); sc.onerror = rej; document.head.appendChild(sc);
+      setTimeout(rej, 8000);
+    });
+  }
+  function customerModal(c) {
+    const x = c || { name: '', phone: '', type: 'person', field: '', cls: 'debtor', opening: 0, address: '', lat: null, lng: null };
+    const m = modal(c ? 'تعديل بيانات العميل' : 'إضافة عميل / موزع جديد', `<div class="grid g2">
+        <label class="f">اسم العميل / الشركة *<input type="text" id="cu-name" value="${esc(x.name)}" placeholder="اسم العميل أو المحل"></label>
+        <label class="f">نوع العميل<select id="cu-type"><option value="person" ${x.type !== 'company' ? 'selected' : ''}>شخص (أفراد)</option><option value="company" ${x.type === 'company' ? 'selected' : ''}>شركة / مؤسسة</option></select></label>
+        <label class="f">رقم الهاتف *<input type="tel" id="cu-phone" value="${esc(x.phone)}" placeholder="091XXXXXXX" dir="ltr"></label>
+        <label class="f">مجال العمل<input type="text" id="cu-field" value="${esc(x.field)}" list="cu-fields" placeholder="اختر أو اكتب"><datalist id="cu-fields">${CUST_FIELDS.map((f) => `<option value="${f}">`).join('')}</datalist></label>
+        <label class="f">التصنيف المالي للعميل<select id="cu-cls"><option value="debtor" ${x.cls === 'debtor' || x.opening > 0 ? 'selected' : ''}>مدين — عليه ديون ومستحقات / يشتري بالآجل</option><option value="creditor" ${x.opening < 0 ? 'selected' : ''}>دائن — له رصيد عندنا / دفع مقدمًا</option><option value="balanced" ${c && x.opening === 0 && x.cls === 'balanced' ? 'selected' : ''}>متزن — لا له ولا عليه</option></select></label>
+        <label class="f">الرصيد الافتتاحي (${esc(cur())})<input type="number" id="cu-open" min="0" step="0.001" value="${Math.abs(Number(x.opening) || 0) || ''}" placeholder="0.000"><span class="tiny muted">رصيده قبل بدء التعامل بالنظام. يُحسب عليه إن كان مدينًا، وله إن كان دائنًا.</span></label>
+        <label class="f" style="grid-column:1/-1">العنوان والمدينة<input type="text" id="cu-addr" value="${esc(x.address)}" placeholder="المدينة، الشارع، المعلم المميز…"></label>
+      </div>
+      <div class="f" style="margin-top:12px"><span>تحديد الموقع الجغرافي على الخريطة (انقر على الخريطة لتثبيت الإحداثيات)</span>
+        <div id="cu-map" class="cu-map"><span class="muted small">جارٍ تحميل الخريطة…</span></div>
+        <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><input type="text" id="cu-lat" value="${x.lat != null ? x.lat : ''}" placeholder="خط العرض" dir="ltr" style="max-width:150px"><input type="text" id="cu-lng" value="${x.lng != null ? x.lng : ''}" placeholder="خط الطول" dir="ltr" style="max-width:150px">
+          <button type="button" class="btn sm" id="cu-geo">موقعي الحالي</button><button type="button" class="btn sm ghost" id="cu-clr">مسح الموقع</button></div></div>`,
+      '<button class="btn primary" id="cu-save">حفظ العميل</button>', 'md');
+    let map = null, mk = null;
+    const setPt = (lat, lng, pan) => { $('#cu-lat').value = lat.toFixed(6); $('#cu-lng').value = lng.toFixed(6); if (map) { if (mk) mk.setLatLng([lat, lng]); else mk = window.L.circleMarker([lat, lng], { radius: 9, color: '#fff', weight: 3, fillColor: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0a7c86', fillOpacity: 1 }).addTo(map); if (pan) map.setView([lat, lng], 16); } };
+    loadLeaflet().then((L) => {
+      const el = $('#cu-map'); if (!el) return; el.innerHTML = '';
+      const has = x.lat != null;
+      map = L.map(el).setView(has ? [x.lat, x.lng] : MAP_C, has ? 16 : 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+      if (has) setPt(x.lat, x.lng);
+      map.on('click', (e) => setPt(e.latlng.lat, e.latlng.lng));
+    }).catch(() => { const el = $('#cu-map'); if (el) el.innerHTML = '<span class="muted small">تعذّر تحميل الخريطة (يحتاج اتصالًا بالإنترنت). اكتب الإحداثيات أو اضغط «موقعي الحالي».</span>'; });
+    $('#cu-geo').onclick = () => { if (!navigator.geolocation) return toast('المتصفح لا يدعم تحديد الموقع', true); navigator.geolocation.getCurrentPosition((p) => setPt(p.coords.latitude, p.coords.longitude, true), () => toast('تعذّر تحديد الموقع. اسمح للمتصفح بالوصول إلى الموقع.', true)); };
+    $('#cu-clr').onclick = () => { $('#cu-lat').value = ''; $('#cu-lng').value = ''; if (mk && map) { map.removeLayer(mk); mk = null; } };
+    $('#cu-save').onclick = () => {
+      const r = api('customer.save', { customer: { id: c && c.id, name: $('#cu-name').value, phone: $('#cu-phone').value, type: $('#cu-type').value, field: $('#cu-field').value,
+        cls: $('#cu-cls').value, openingAmount: $('#cu-open').value, address: $('#cu-addr').value, lat: $('#cu-lat').value, lng: $('#cu-lng').value } });
+      if (!r) return;
+      m.close(); toast(c ? 'حُفظ العميل' : 'أُضيف العميل'); if ((location.hash || '').startsWith('#/customers')) pageCustomers(); else route();
+    };
+  }
+
+  // ---------- سند القبض ----------
+  const PAY_METHODS = ['نقدًا (كاش)', 'صك (شيك)', 'حوالة مصرفية', 'بطاقة مصرفية'];
+  function receiptModal(custId) {
+    const list = api('customers.list') || [];
+    if (!list.length) { toast('أضف العميل أولًا من «إضافة عميل جديد».', true); return; }
+    const today = new Date().toISOString().slice(0, 10);
+    const m = modal('تحرير واصل استلام قيمة / سند قبض', `<div class="grid g2">
+        <label class="f" style="grid-column:1/-1">اختيار العميل المستلَم منه *<select id="rv-c"><option value="">— اختر العميل —</option>${list.map((c) => `<option value="${c.id}" ${c.id === custId ? 'selected' : ''}>${esc(c.name)} — ${esc(c.phone)} (${CLS[c.cls][0]}${c.balance ? ' ' + Math.abs(c.balance).toFixed(3) : ''})</option>`).join('')}</select></label>
+        <label class="f">المبلغ المستلم (${esc(cur())}) *<input type="number" id="rv-amt" min="0" step="0.001" placeholder="0.000" class="big-num"></label>
+        <label class="f">طريقة الاستلام *<select id="rv-m">${PAY_METHODS.map((x) => `<option>${x}</option>`).join('')}</select></label>
+        <label class="f" style="grid-column:1/-1">المبلغ كتابةً (تفقيط تلقائي)<input type="text" id="rv-w" readonly class="words" tabindex="-1"></label>
+        <label class="f">رقم المرجع / الصك / العملية (اختياري)<input type="text" id="rv-ref" placeholder="رقم الشيك أو الحوالة…"></label>
+        <label class="f">ربط بفاتورة معينة (اختياري)<select id="rv-link"><option value="">— سداد عام على الحساب —</option></select></label>
+        <label class="f">التاريخ<input type="date" dir="ltr" id="rv-d" value="${today}"></label>
+        <label class="f">وذلك عن / مقابل<input type="text" id="rv-for" value="سداد دفعة نقدية من الحساب الجاري"></label>
+        <label class="f" style="grid-column:1/-1">ملاحظات إضافية<textarea id="rv-n" rows="2" placeholder="أي تفاصيل أخرى خاصة بالواصل…"></textarea></label>
+      </div><div class="small muted" id="rv-bal" style="margin-top:8px"></div>`,
+      '<button class="btn primary" id="rv-save">حفظ الواصل</button><button class="btn" id="rv-print">حفظ وطباعة الواصل</button>', 'md');
+    const fill = () => {
+      const id = $('#rv-c').value, sel = $('#rv-link');
+      sel.innerHTML = '<option value="">— سداد عام على الحساب —</option>'; $('#rv-bal').textContent = '';
+      if (!id) return;
+      const c = api('customer.get', { id }); if (!c) return;
+      sel.innerHTML += c.openInvoices.map((o) => `<option value="${o.link}">${esc(o.no)} — ${o.date} — المتبقي ${o.remaining.toFixed(3)}</option>`).join('');
+      $('#rv-bal').innerHTML = `الرصيد الحالي: ${clsBadge(c.cls)} ${fmc(Math.abs(c.balance))}`;
+    };
+    $('#rv-c').onchange = fill; fill();
+    $('#rv-amt').oninput = () => { const v = Number($('#rv-amt').value); $('#rv-w').value = v > 0 ? amountWords(v) : ''; };
+    $('#rv-m').onchange = () => { const f = $('#rv-for'); if (/^سداد دفعة/.test(f.value)) f.value = 'سداد دفعة ' + ($('#rv-m').value.startsWith('نقد') ? 'نقدية' : 'بـ' + $('#rv-m').value.replace(/ \(.*\)/, '')) + ' من الحساب الجاري'; };
+    const save = (pr) => {
+      if (!$('#rv-c').value) { toast('اختر العميل', true); $('#rv-c').focus(); return; }
+      const r = api('receipt.save', { requestId: uid(), receipt: { customerId: $('#rv-c').value, amount: $('#rv-amt').value, method: $('#rv-m').value, ref: $('#rv-ref').value, link: $('#rv-link').value, date: $('#rv-d').value, forText: $('#rv-for').value, notes: $('#rv-n').value } });
+      if (!r) return;
+      m.close(); toast('حُفظ سند القبض ' + r.no);
+      if (pr) location.hash = '#/receipt/' + r.id + '/print'; else route();
+    };
+    $('#rv-save').onclick = () => save(false);
+    $('#rv-print').onclick = () => save(true);
+  }
+  function pageReceipt(id, sub) {
+    const r = api('receipt.get', { id }); if (!r) return;
+    const c = r.customer || {};
+    $('#main').innerHTML = `<div class="page-head no-print"><h1>سند قبض ${esc(r.no)}</h1><div class="actions">${printBtns()}<a class="btn ghost" href="#/customers">رجوع</a></div></div>
+      <div class="docs" data-show="summary"><div class="doc doc-summary rv-doc" style="${docStyle()}">
+        ${docHeader('سند قبض', r.no, r.date)}
+        <div class="rv-amt"><span>المبلغ</span><b>${fmc(r.amount)}</b></div>
+        <dl class="rv-dl">
+          <div><dt>استلمنا من السيد / السادة</dt><dd><b>${esc(c.name || '—')}</b>${c.phone ? ` — <bdi class="num">${esc(c.phone)}</bdi>` : ''}</dd></div>
+          <div><dt>مبلغًا وقدره</dt><dd>${esc(amountWords(r.amount))}</dd></div>
+          <div><dt>طريقة الاستلام</dt><dd>${esc(r.method)}${r.ref ? ` — رقم <bdi class="num">${esc(r.ref)}</bdi>` : ''}</dd></div>
+          <div><dt>وذلك عن</dt><dd>${esc(r.forText || '—')}${r.linkNo ? ` — الفاتورة <bdi class="num">${esc(r.linkNo)}</bdi>` : ''}</dd></div>
+          ${r.notes ? `<div><dt>ملاحظات</dt><dd>${esc(r.notes)}</dd></div>` : ''}
+        </dl>
+        <div class="sig"><div>توقيع المستلم<br><span class="small muted">${esc(r.byName || '')}</span></div><div>ختم ${esc(CAT.settings.companyName)}</div></div>
+      </div></div>`;
+    bindDocs({ kind: 'receipt', name: 'سند قبض ' + r.no });
+    if (sub === 'print') setTimeout(() => openPreview('summary'), 50);
+  }
+
+  // ---------- الرئيسية ----------
+  function pageHome() {
+    const d = api('dashboard.get', { today: new Date().toISOString().slice(0, 10) }); if (!d) return;
+    const ed = can('quote.edit'), rc = can('payment.record');
+    const kpi = (t, v, ic, tone) => `<div class="kpi hk ${tone}"><i aria-hidden="true">${ic}</i><span>${t}</span><b>${v}</b></div>`;
+    $('#main').innerHTML = `<div class="page-head"><h1>الرئيسية والإحصائيات</h1>
+        <div class="actions">${rc ? '<button class="btn" id="h-rv">سند قبض</button>' : ''}${ed ? '<button class="btn" id="h-cu">إضافة عميل</button><a class="btn primary" href="#/quick/new">فاتورة سريعة جديدة</a>' : ''}</div></div>
+      <div class="kpis k4">
+        ${kpi('مبيعات اليوم', fmc(d.today), '◷', 't1')}${kpi('مبيعات الشهر الحالي', fmc(d.month), '▦', 't2')}
+        ${kpi('إجمالي الفواتير الصادرة', `<span class="num">${d.invoices}</span>`, '▤', 't3')}${kpi('عدد العملاء المسجلين', `<span class="num">${d.customers}</span>`, '☺', 't4')}
+      </div>
+      <div class="kpis k3">
+        ${kpi('المقبوضات هذا الشهر', fmc(d.receiptsMonth), '↓', 't2')}${kpi('ديون مستحقة على العملاء', fmc(d.receivable), '!', 't5')}${kpi('فواتير مبدئية وعروض بخيارات', `<span class="num">${d.drafts}</span>`, '✎', 't3')}
+      </div>
+      <div class="home-grid">
+        <section class="card"><h2>أحدث الفواتير المسجلة</h2>
+          ${d.recent.length ? `<div class="tw"><table><thead><tr><th>رقم الفاتورة</th><th>العميل</th><th>النوع</th><th class="n">الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>
+            ${d.recent.map((x) => `<tr class="click" data-href="${x.href}"><td><b class="num">${esc(x.no)}</b></td><td>${esc(x.customer || '—')}</td><td>${x.type}</td><td class="n">${fmc(x.total)}</td>
+              <td>${x.remaining <= 0 ? '<span class="badge ok">مدفوعة</span>' : x.paid > 0 ? '<span class="badge warn">جزئيًا</span>' : '<span class="badge bad">آجلة</span>'}</td><td class="num">${esc(x.date)}</td></tr>`).join('')}</tbody></table></div>`
+            : '<div class="empty">لا توجد فواتير نهائية مسجلة حتى الآن. الفاتورة السريعة تُحتسب هنا حين تكون «نهائية».</div>'}
+        </section>
+        <section class="card"><h2>أعلى العملاء مديونية</h2>
+          ${d.topDebtors.length ? `<div class="tw"><table><thead><tr><th>العميل</th><th class="n">الرصيد</th><th></th></tr></thead><tbody>
+            ${d.topDebtors.map((c) => `<tr><td><b>${esc(c.name)}</b><div class="tiny muted num">${esc(c.phone)}</div></td><td class="n"><b class="neg">${fmc(c.balance)}</b></td><td><a class="btn sm" href="#/reports/statement/${c.id}">كشف</a></td></tr>`).join('')}</tbody></table></div>`
+            : '<div class="empty">لا توجد ديون مستحقة على العملاء المسجلين.</div>'}
+        </section>
+      </div>`;
+    bindRows();
+    if ($('#h-rv')) $('#h-rv').onclick = () => receiptModal('');
+    if ($('#h-cu')) $('#h-cu').onclick = () => customerModal(null);
+  }
+
+  // ---------- التقارير المحاسبية ----------
+  const RS = { id: '', from: '', to: '', sfrom: '', sto: '' };
+  function pageReports(tab, arg) {
+    if (tab === 'statement' && arg) RS.id = arg;
+    const tabs = [['statement', 'كشف حساب عميل مفصل'], ['balances', 'تقرير العملاء المدينين والدائنين'], ['sales', 'حركة المبيعات المحاسبية']];
+    const head = `<div class="page-head no-print"><h1>التقارير المحاسبية</h1></div>
+      <nav class="tabs big no-print" aria-label="التقارير">${tabs.map(([k, n]) => `<a href="#/reports/${k}" class="${k === tab ? 'on' : ''}">${n}</a>`).join('')}</nav>`;
+    if (tab === 'balances') return repBalances(head);
+    if (tab === 'sales') return repSales(head);
+    repStatement(head);
+  }
+  const repTitle = (t, sub) => `${docHeader(t, sub || new Date().toISOString().slice(0, 10), new Date().toISOString().slice(0, 10))}`;
+  function repStatement(head) {
+    const list = api('customers.list') || [];
+    const st = RS.id ? api('customer.statement', { id: RS.id, from: RS.from, to: RS.to }, { silent: true }) : null;
+    const c = st && st.customer;
+    $('#main').innerHTML = head + `
+      <section class="card no-print"><h2>استخراج كشف حساب تفصيلي للعميل</h2>
+        <div class="grid rep-f">
+          <label class="f">اختيار العميل<select id="rs-c"><option value="">— اختر العميل —</option>${list.map((x) => `<option value="${x.id}" ${x.id === RS.id ? 'selected' : ''}>${esc(x.name)} (${esc(x.phone)} — ${CLS[x.cls][0]})</option>`).join('')}</select></label>
+          <label class="f">من تاريخ (اختياري)<input type="date" dir="ltr" id="rs-f" value="${esc(RS.from)}"></label>
+          <label class="f">إلى تاريخ (اختياري)<input type="date" dir="ltr" id="rs-t" value="${esc(RS.to)}"></label>
+          <div class="row" style="align-self:end;gap:8px"><button class="btn primary" id="rs-go">عرض كشف الحساب</button>${st ? printBtns().replace('معاينة', 'طباعة كشف الحساب الرسمي').replace(/<button class="btn" data-out="print">طباعة<\/button>/, '') : ''}</div>
+        </div>
+        ${!list.length ? '<div class="empty">لا يوجد عملاء. أضفهم من «العملاء».</div>' : ''}
+      </section>
+      ${st ? `<section class="card no-print rs-sum">
+          <div><b>${esc(c.name)}</b><div class="small muted">هاتف: <bdi class="num">${esc(c.phone)}</bdi> | نوع: ${c.type === 'company' ? 'شركة' : 'شخص'} | التصنيف المالي: ${CLS[c.cls][0]}${c.field ? ' | مجال العمل: ' + esc(c.field) : ''}</div></div>
+          <div class="kpis k4" style="margin:12px 0 0">
+            <div class="kpi"><span>${RS.from ? 'الرصيد في بداية الفترة' : 'الرصيد الافتتاحي'}</span><b>${fmc(st.start)}</b></div>
+            <div class="kpi"><span>إجمالي المسحوبات (مدين +)</span><b class="neg">${fmc(st.debit)}</b></div>
+            <div class="kpi"><span>إجمالي المسدد (دائن −)</span><b class="pos">${fmc(st.credit)}</b></div>
+            <div class="kpi hl"><span>الرصيد الختامي المستحق</span><b>${fmc(st.end)}</b></div>
+          </div></section>
+        <div class="docs" data-show="summary"><div class="doc doc-summary" style="${docStyle()}">
+          ${docHeader('كشف حساب عميل', c.name, (RS.from || 'البداية') + ' — ' + (RS.to || new Date().toISOString().slice(0, 10)))}
+          <div class="doc-meta"><div><span>العميل</span><b>${esc(c.name)}</b></div><div><span>الهاتف</span><b class="num">${esc(c.phone)}</b></div><div><span>الرصيد الختامي</span><b>${fm(Math.abs(st.end))} ${esc(cur())} ${st.end > 0 ? '(عليه)' : st.end < 0 ? '(له)' : ''}</b></div></div>
+          <h4>سجل الحركات المالية والرصيد التراكمي للعميل</h4>
+          <div class="tw"><table class="lines"><thead><tr><th>#</th><th>التاريخ</th><th>البيان / نوع الحركة</th><th>رقم الفاتورة / المرجع</th><th class="n">مدين (+)</th><th class="n">دائن (−)</th><th class="n">الرصيد التراكمي</th><th>طريقة السداد / ملاحظات</th></tr></thead><tbody>
+            <tr class="muted"><td></td><td class="num">${esc(RS.from || '')}</td><td>${RS.from ? 'رصيد سابق' : 'رصيد افتتاحي'}</td><td></td><td></td><td></td><td class="n">${fm(st.start)}</td><td></td></tr>
+            ${st.rows.length ? st.rows.map((r, i) => `<tr><td class="num">${i + 1}</td><td class="num">${esc(r.date)}</td><td>${esc(r.desc)}</td><td class="num">${esc(r.ref)}</td><td class="n">${r.debit ? fm(r.debit) : ''}</td><td class="n">${r.credit ? fm(r.credit) : ''}</td><td class="n"><b>${fm(r.balance)}</b></td><td class="small">${esc([r.method, r.note].filter(Boolean).join(' — '))}</td></tr>`).join('')
+              : '<tr><td colspan="8" class="muted" style="text-align:center">لا توجد أي حركات مسجلة لهذا العميل في هذه الفترة.</td></tr>'}
+          </tbody><tfoot><tr><td colspan="4"><b>الإجمالي</b></td><td class="n"><b>${fm(st.debit)}</b></td><td class="n"><b>${fm(st.credit)}</b></td><td class="n"><b>${fm(st.end)}</b></td><td></td></tr></tfoot></table></div>
+          <div class="sig"><div>توقيع المحاسب</div><div>ختم ${esc(CAT.settings.companyName)}</div></div>
+        </div></div>` : ''}`;
+    $('#rs-go').onclick = () => { RS.id = $('#rs-c').value; RS.from = $('#rs-f').value; RS.to = $('#rs-t').value; if (!RS.id) { toast('اختر العميل', true); return; } if (location.hash !== '#/reports/statement/' + RS.id) location.hash = '#/reports/statement/' + RS.id; else repStatement(head); };
+    if (st) bindDocs({ kind: 'statement', name: 'كشف حساب ' + c.name });
+  }
+  function repBalances(head) {
+    const b = api('reports.balances'); if (!b) return;
+    const tbl = (l, t) => l.length ? `<div class="tw"><table class="lines"><thead><tr><th>#</th><th>العميل</th><th>الهاتف</th><th>مجال العمل</th><th class="n">الرصيد</th></tr></thead><tbody>
+      ${l.map((c, i) => `<tr><td class="num">${i + 1}</td><td><b>${esc(c.name)}</b></td><td class="num">${esc(c.phone)}</td><td>${esc(c.field || '—')}</td><td class="n"><b>${fm(Math.abs(c.balance))}</b></td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="4"><b>الإجمالي</b></td><td class="n"><b>${fm(t)}</b></td></tr></tfoot></table></div>` : '<div class="small muted">لا يوجد.</div>';
+    $('#main').innerHTML = head + `<div class="page-head no-print" style="margin-top:4px"><span class="spacer"></span><div class="actions">${printBtns()}</div></div>
+      <div class="kpis k2 no-print"><div class="kpi"><span>إجمالي ديون العملاء (مدينون)</span><b class="neg">${fmc(b.totalDebt)}</b></div><div class="kpi"><span>إجمالي أرصدة العملاء لدينا (دائنون)</span><b class="pos">${fmc(b.totalCredit)}</b></div></div>
+      <div class="docs" data-show="summary"><div class="doc doc-summary" style="${docStyle()}">${repTitle('تقرير المدينين والدائنين')}
+        <h4>العملاء المدينون (عليهم)</h4>${tbl(b.debtors, b.totalDebt)}
+        <h4>العملاء الدائنون (لهم)</h4>${tbl(b.creditors, b.totalCredit)}
+      </div></div>`;
+    bindDocs({ kind: 'report', name: 'تقرير المدينين والدائنين' });
+  }
+  function repSales(head) {
+    const t = new Date().toISOString().slice(0, 10);
+    if (!RS.sfrom && !RS.sto) { RS.sfrom = t.slice(0, 8) + '01'; RS.sto = t; }
+    const r = api('reports.sales', { from: RS.sfrom, to: RS.sto }); if (!r) return;
+    $('#main').innerHTML = head + `<section class="card no-print"><div class="grid rep-f">
+        <label class="f">من تاريخ<input type="date" dir="ltr" id="ss-f" value="${esc(RS.sfrom)}"></label><label class="f">إلى تاريخ<input type="date" dir="ltr" id="ss-t" value="${esc(RS.sto)}"></label>
+        <div class="row" style="align-self:end;gap:8px"><button class="btn primary" id="ss-go">عرض الحركة</button>${printBtns()}</div></div></section>
+      <div class="kpis k4 no-print"><div class="kpi"><span>إجمالي المبيعات</span><b>${fmc(r.total)}</b></div><div class="kpi"><span>المحصّل من هذه الفواتير</span><b class="pos">${fmc(r.paid)}</b></div>
+        <div class="kpi"><span>المتبقي آجلًا</span><b class="neg">${fmc(r.remaining)}</b></div><div class="kpi"><span>سندات القبض في الفترة (<span class="num">${r.receiptsCount}</span>)</span><b>${fmc(r.receipts)}</b></div></div>
+      <div class="docs" data-show="summary"><div class="doc doc-summary" style="${docStyle()}">${docHeader('حركة المبيعات', (RS.sfrom || '') + ' — ' + (RS.sto || ''), t)}
+        <div class="tw"><table class="lines"><thead><tr><th>#</th><th>التاريخ</th><th>رقم الفاتورة</th><th>النوع</th><th>العميل</th><th class="n">الإجمالي</th><th class="n">المدفوع</th><th class="n">المتبقي</th></tr></thead><tbody>
+          ${r.rows.length ? r.rows.map((x, i) => `<tr class="click" data-href="${x.href}"><td class="num">${i + 1}</td><td class="num">${esc(x.date)}</td><td class="num">${esc(x.no)}</td><td>${x.type}</td><td>${esc(x.customer || '—')}</td><td class="n">${fm(x.total)}</td><td class="n">${fm(x.paid)}</td><td class="n">${fm(x.remaining)}</td></tr>`).join('')
+            : '<tr><td colspan="8" class="muted" style="text-align:center">لا توجد مبيعات في هذه الفترة.</td></tr>'}</tbody>
+          <tfoot><tr><td colspan="5"><b>الإجمالي</b></td><td class="n"><b>${fm(r.total)}</b></td><td class="n"><b>${fm(r.paid)}</b></td><td class="n"><b>${fm(r.remaining)}</b></td></tr></tfoot></table></div>
+      </div></div>`;
+    bindRows();
+    $('#ss-go').onclick = () => { RS.sfrom = $('#ss-f').value; RS.sto = $('#ss-t').value; repSales(head); };
+    bindDocs({ kind: 'report', name: 'حركة المبيعات ' + RS.sfrom + ' - ' + RS.sto });
+  }
+
   function docHeader(title, no, date, qr) {
     const st = CAT.settings;
     const contact = [st.companyPhone && `<span>هاتف <bdi class="num">${esc(st.companyPhone)}</bdi></span>`, st.companyAddress && `<span>${esc(st.companyAddress)}</span>`,
-      st.companyTaxId && `<span>الرقم الضريبي <bdi class="num">${esc(st.companyTaxId)}</bdi></span>`, st.companyReg && `<span>السجل التجاري <bdi class="num">${esc(st.companyReg)}</bdi></span>`].filter(Boolean).join('');
-    return `<div class="doc-head">
-      <div class="doc-brand">${st.logo ? `<img class="doc-logo" src="${st.logo}" alt="${esc(st.companyName)}">` : '<div class="brand-mark">ع</div>'}
+      st.companyTaxId && `<span>الرقم الضريبي <bdi class="num">${esc(st.companyTaxId)}</bdi></span>`, st.companyReg && `<span>السجل التجاري <bdi class="num">${esc(st.companyReg)}</bdi></span>`,
+      st.companyEmail && `<span><bdi class="num">${esc(st.companyEmail)}</bdi></span>`, st.companyWebsite && `<span><bdi class="num">${esc(st.companyWebsite)}</bdi></span>`].filter(Boolean).join('');
+    const ls = Number(st.logoSize) || 84;
+    return `<div class="doc-head lp-${esc(st.logoPos || 'start')}">
+      <div class="doc-brand">${st.logo ? `<img class="doc-logo" src="${st.logo}" alt="${esc(st.companyName)}" style="max-height:${ls}px;max-width:${Math.round(ls * 2.5)}px">` : '<div class="brand-mark">ع</div>'}
         <div class="doc-co"><h2>${esc(st.companyName)}</h2><div class="doc-tag">${esc(st.companyTagline)}</div>${contact ? `<div class="doc-contact">${contact}</div>` : ''}</div></div>
       <div class="doc-id"><div class="doc-title"><h3>${title}</h3>
           <dl class="doc-ref"><div><dt>الرقم</dt><dd class="num">${esc(no)}</dd></div><div><dt>التاريخ</dt><dd class="num">${esc(date)}</dd></div></dl></div>

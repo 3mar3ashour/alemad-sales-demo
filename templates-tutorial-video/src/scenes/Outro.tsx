@@ -1,5 +1,5 @@
 import React from "react";
-import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig, Sequence} from "remotion";
+import {AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Sequence} from "remotion";
 import {Background, Phone, StepHeader, Tap} from "../components";
 import {C, FONT, K} from "../theme";
 
@@ -12,7 +12,7 @@ const Publish: React.FC = () => {
   return (
     <AbsoluteFill>
       <Background />
-      <StepHeader n={7} title="اكتب النص وانشر" sub="اضغط «نشر على صفحات متعددة»" />
+      <StepHeader n={7} title="اكتب النص وأرسل الطلب" sub="اضغط «طلب إنشاء منشور» ليصل طلبك للإدارة" />
       <Phone src="shots/2-create.jpg">
         {f >= 25 ? (
           <div style={{position: "absolute", left: 40 * K, top: 270 * K, width: 1000 * K, height: 100 * K, background: "rgb(61,64,73)",
@@ -20,13 +20,25 @@ const Publish: React.FC = () => {
             {POST.slice(0, chars)}{caret ? "|" : ""}
           </div>
         ) : null}
-        <Tap x={540} y={2033} at={118} />
+        {/* branch accounts see «طلب إنشاء منشور» instead of the admin's publish button */}
+        <div style={{position: "absolute", left: 150 * K, top: 1980 * K, width: 780 * K, height: 100 * K, background: "rgb(122,150,189)",
+          display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT, fontWeight: 800, fontSize: 27,
+          color: "#fff", direction: "rtl"}}>طلب إنشاء منشور</div>
+        <Tap x={540} y={2023} at={100} />
+        {f >= 150 ? (
+          <div style={{position: "absolute", left: 90 * K, right: 90 * K, top: 1000 * K, display: "flex", justifyContent: "center",
+            opacity: interpolate(f, [150, 162], [0, 1], {extrapolateRight: "clamp"}),
+            transform: `translateY(${interpolate(f, [150, 162], [20, 0], {extrapolateRight: "clamp"})}px)`}}>
+            <div style={{background: C.gold, color: C.bg1, fontFamily: FONT, fontWeight: 800, fontSize: 30, padding: "14px 28px",
+              borderRadius: 16, direction: "rtl", boxShadow: "0 8px 24px rgba(0,0,0,0.4)"}}>✔ تم إرسال الطلب إلى الإدارة</div>
+          </div>
+        ) : null}
       </Phone>
     </AbsoluteFill>
   );
 };
 
-const steps = ["زر +", "أيقونة القوالب", "اختيار القالب", "رفع الصور", "الضبط", "إدراج ونشر"];
+const steps = ["زر +", "أيقونة القوالب", "اختيار القالب", "رفع الصور", "الضبط", "إدراج وطلب النشر"];
 
 const EndCard: React.FC = () => {
   const f = useCurrentFrame();
@@ -58,6 +70,8 @@ const EndCard: React.FC = () => {
             );
           })}
         </div>
+        <Img src={staticFile("midad-logo.png")} style={{width: 400, marginTop: 60, filter: "brightness(0) invert(1)",
+          opacity: interpolate(f, [70, 90], [0, 0.9], {extrapolateLeft: "clamp", extrapolateRight: "clamp"})}} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -65,7 +79,7 @@ const EndCard: React.FC = () => {
 
 export const Outro: React.FC = () => (
   <AbsoluteFill>
-    <Sequence durationInFrames={222}><Publish /></Sequence>
-    <Sequence from={222}><EndCard /></Sequence>
+    <Sequence durationInFrames={228}><Publish /></Sequence>
+    <Sequence from={228}><EndCard /></Sequence>
   </AbsoluteFill>
 );

@@ -19,7 +19,7 @@ export const SCENES: {id: string; C: React.FC; vo: string; dur: number}[] = [
   {id: "Step4", C: Step4, vo: "vo/4.mp3", dur: 330},
   {id: "Step5", C: Step5, vo: "vo/5.mp3", dur: 390},
   {id: "Step6", C: Step6, vo: "vo/6.mp3", dur: 594},
-  {id: "Outro", C: Outro, vo: "vo/7-outro.mp3", dur: 420},
+  {id: "Outro", C: Outro, vo: "vo/7-outro.mp3", dur: 450},
 ];
 export const TOTAL = SCENES.reduce((a, s) => a + s.dur, 0);
 

@@ -37,7 +37,7 @@ export const TemplatesTutorial: React.FC = () => {
       .catch(() => continueRender(handle));
   }, [handle]);
   return (
-    <AbsoluteFill style={{background: "#0b1220"}}>
+    <AbsoluteFill style={{background: "#371f13"}}>
       <Series>
         {SCENES.map(({id, C, vo, dur}) => (
           <Series.Sequence key={id} name={id} durationInFrames={dur}>

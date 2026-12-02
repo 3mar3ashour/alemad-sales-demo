@@ -1,11 +1,11 @@
 export const C = {
-  bg1: "#0b1220",
-  bg2: "#141d33",
+  bg1: "#2a160c",
+  bg2: "#4a2b1a",
   gold: "#f2a93b",
   goldSoft: "#ffd48a",
-  blue: "#7d9cc7",
+  blue: "#c9a27a",
   white: "#ffffff",
-  muted: "#aab4c8",
+  muted: "#dccbb9",
 };
 export const FONT = "Cairo, sans-serif";
 // Phone screen geometry (screenshots are 1080x2400; we crop the top 254px browser chrome)

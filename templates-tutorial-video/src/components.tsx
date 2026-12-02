@@ -6,7 +6,7 @@ export const Background: React.FC = () => {
   const f = useCurrentFrame();
   const a = f * 0.4;
   return (
-    <AbsoluteFill style={{background: `radial-gradient(circle at 50% 30%, ${C.bg2} 0%, ${C.bg1} 70%)`, overflow: "hidden"}}>
+    <AbsoluteFill style={{background: `radial-gradient(circle at 50% 30%, ${C.bg2} 0%, #371f13 55%, ${C.bg1} 100%)`, overflow: "hidden"}}>
       {/* Islamic-geometry inspired soft shapes */}
       {[0, 1, 2].map((i) => (
         <div key={i} style={{
@@ -21,7 +21,7 @@ export const Background: React.FC = () => {
       <div style={{position: "absolute", width: 900, height: 900, borderRadius: 450, right: -450, top: -300,
         background: "radial-gradient(circle, rgba(242,169,59,0.18), transparent 65%)"}} />
       <div style={{position: "absolute", width: 900, height: 900, borderRadius: 450, left: -450, bottom: -300,
-        background: "radial-gradient(circle, rgba(125,156,199,0.18), transparent 65%)"}} />
+        background: "radial-gradient(circle, rgba(201,162,122,0.16), transparent 65%)"}} />
     </AbsoluteFill>
   );
 };
@@ -61,7 +61,7 @@ export const Phone: React.FC<{
       transform: `translateY(${(1 - enter) * 300}px) scale(${zoom})`,
       transformOrigin: `${bez + focus[0] * K}px ${bez + focus[1] * K}px`,
       opacity: enter}}>
-      <div style={{padding: bez, borderRadius: 64, background: "linear-gradient(160deg,#2a3350,#0d1324)",
+      <div style={{padding: bez, borderRadius: 64, background: "linear-gradient(160deg,#5a3824,#1e0f07)",
         boxShadow: "0 40px 120px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.08)"}}>
         <div style={{width: PHONE_W, height: screenH, borderRadius: 46, overflow: "hidden", position: "relative", background: "#000"}}>
           <Img src={staticFile(src)} style={imgStyle} />
@@ -139,7 +139,7 @@ export const Caption: React.FC<{text: string; at: number; y?: number}> = ({text,
   return (
     <div style={{position: "absolute", left: 60, right: 60, top: y, display: "flex", justifyContent: "center",
       opacity: s, transform: `translateY(${(1 - s) * 30}px)`}}>
-      <div style={{background: "rgba(20,29,51,0.92)", border: `2px solid rgba(242,169,59,0.5)`, color: C.white,
+      <div style={{background: "rgba(42,22,12,0.94)", border: `2px solid rgba(242,169,59,0.5)`, color: C.white,
         fontFamily: FONT, fontSize: 36, fontWeight: 600, padding: "12px 30px", borderRadius: 22, direction: "rtl"}}>{text}</div>
     </div>
   );

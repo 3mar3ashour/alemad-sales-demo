@@ -550,7 +550,7 @@ details.fold[open]>summary{margin-bottom:14px}
 /* هوية النظام */
 .brand-logo{width:38px;height:38px;object-fit:contain;border-radius:10px;background:#fff;padding:3px}
 .top-new{margin-inline-start:auto;min-height:36px;padding:6px 14px;font-size:14px}
-.top-new + .who{margin-inline-start:12px}
+.top-new + .who,.top-voice + .who{margin-inline-start:12px}
 .ui-sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line-2);cursor:pointer;padding:0}
 .ui-sw.on{box-shadow:0 0 0 3px var(--ink)}
 .logo-drop.sm{width:120px;height:120px}
@@ -615,6 +615,45 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
 .search input{border:1px solid var(--line-2);border-radius:var(--r-field);padding:10px 14px;min-height:44px;background:var(--surface)}
 
 .qi-stock:not(:empty){margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--line-2)}
+
+/* التلقين الصوتي */
+.top-voice{min-height:36px;width:40px;padding:0;margin-inline-start:6px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+.voice-btn{display:inline-flex;align-items:center;gap:6px}
+.voice-btn svg{width:18px;height:18px}
+.vtop{display:flex;gap:18px;align-items:center;margin-bottom:16px}
+.vtop-t{display:grid;gap:4px;flex:1}
+.vtop-t b{font-size:17px}
+.vlang{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.vlang select{width:auto;min-height:32px;padding:2px 8px}
+.vmic{position:relative;flex:none;width:76px;height:76px;border-radius:50%;border:0;cursor:pointer;background:var(--brand);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px -8px var(--brand);transition:transform .15s,background .2s}
+.vmic svg{width:32px;height:32px;position:relative;z-index:1}
+.vmic:active{transform:scale(.94)}
+.vmic.on{background:#d33b3b;box-shadow:0 10px 24px -8px #d33b3b}
+.vmic i{position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;opacity:0;pointer-events:none}
+.vmic.on i{color:#d33b3b;animation:vpulse 1.6s ease-out infinite}
+.vmic.on i + i{animation-delay:.8s}
+@keyframes vpulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.vmic.on i{animation:none;opacity:.5}}
+.vlive{min-height:20px;color:var(--muted);font-style:italic;margin:-4px 0 10px}
+.vcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vc{border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:grid;gap:3px;background:var(--surface-2);animation:vin .25s ease-out}
+.vc.wide{grid-column:span 2}
+.vc span{font-size:12px;color:var(--muted)}
+.vc b{font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.vc b small{font-weight:400;color:var(--muted);font-size:11px}
+.vc.empty{opacity:.55;background:transparent;border-style:dashed}
+@keyframes vin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.vdims{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.vdims span{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
+.vext{margin-top:10px}
+.vwarn{margin:12px 0 0;padding:10px 14px 10px 10px;padding-inline-start:28px;background:#fff7e6;border:1px solid #f1d39a;border-radius:12px;color:#7a5200;font-size:13px;display:grid;gap:3px}
+@media (max-width:600px){
+  .vcs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vtop{gap:12px}
+  .vmic{width:64px;height:64px}
+  .top-voice{order:3}
+}
+.modal.voice .tw table.vext{min-width:0;width:100%}
 </style>
 </head>
 <body>
@@ -1140,6 +1179,183 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
     if (gl) add('الزجاج: ' + gl.name + (String(opt.glassNote || '').trim() ? ' (' + String(opt.glassNote).trim() + ')' : ''), area, 'م²', gl.price);
     (extras || []).forEach((x) => { if (x.desc) add(x.desc, x.unit === 'م²' && x.linked ? area : Number(x.qty) || 0, x.unit || 'قطعة', x.price); });
     return { lines, missing, total: money(lines.reduce((s, l) => s + l.total, 0)) };
+  }
+
+  // ---------- التلقين الصوتي: جملة منطوقة ← بيانات فاتورة سريعة (لا يحفظ شيئًا ولا يخمّن سعرًا) ----------
+  function arNorm(s) {
+    return String(s || '')
+      .replace(/[ً-ْـ]/g, '')
+      .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .replace(/٫/g, '.').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .toLowerCase()
+      .replace(/بي\s?في\s?سي|p\.?\s?v\.?\s?c/g, 'pvc')
+      .replace(/(^|\s)(?:ال)?(?:الومنيوم|المونيوم|المنيوم|الومونيوم)(?=\s|$)/g, '$1المنيوم')
+      .replace(/\s+/g, ' ').trim();
+  }
+  const AR_UNITS = { واحد: 1, واحده: 1, وحده: 1, اثنين: 2, اثنان: 2, اتنين: 2, زوز: 2, ثلاث: 3, ثلاثه: 3, تلاته: 3, تلات: 3, اربع: 4, اربعه: 4, خمس: 5, خمسه: 5, ست: 6, سته: 6, سبع: 7, سبعه: 7, ثمان: 8, ثماني: 8, ثمانيه: 8, تمنيه: 8, ثمنيه: 8, تسع: 9, تسعه: 9, عشر: 10, عشره: 10,
+    احدعش: 11, احداش: 11, حداش: 11, اثنعش: 12, اثناش: 12, اتناش: 12, ثلاطاش: 13, تلطاش: 13, ثلطاش: 13, اربعطاش: 14, اربعتاش: 14, خمسطاش: 15, خمستاش: 15, سطاش: 16, ستاش: 16, سبعطاش: 17, سبعتاش: 17, ثمنطاش: 18, تمنتاش: 18, تسعطاش: 19, تسعتاش: 19 };
+  const AR_TENS = { عشرين: 20, ثلاثين: 30, تلاتين: 30, اربعين: 40, خمسين: 50, ستين: 60, سبعين: 70, ثمانين: 80, تمانين: 80, تسعين: 90 };
+  const AR_HUND = { ميتين: 200, مئتين: 200, مائتين: 200, مايتين: 200, مئتان: 200, مائتان: 200 };
+  function arWordVal(w) {
+    if (/^\d+(\.\d+)?$/.test(w) && !/^0\d/.test(w) && w.length < 7) return { t: 'd', v: Number(w) };
+    if (w in AR_UNITS) return { t: 'u', v: AR_UNITS[w] };
+    if (w in AR_TENS) return { t: 'u', v: AR_TENS[w] };
+    if (w in AR_HUND) return { t: 'u', v: AR_HUND[w] };
+    if (/^(ميه|مايه|مئه|مائه|ميت)$/.test(w)) return { t: 'h' };
+    const hm = w.match(/^(.+?)(ميه|مايه|مئه|مائه)$/);
+    if (hm) { const u = AR_UNITS[hm[1]] || { تلت: 3, ثلث: 3, ثمن: 8, تمن: 8 }[hm[1]]; if (u && u < 10) return { t: 'u', v: u * 100 }; }
+    if (w === 'الف' || w === 'الاف') return { t: 'k' };
+    if (w === 'الفين' || w === 'الفان') return { t: 'u', v: 2000 };
+    if (w === 'نص' || w === 'نصف') return { t: 'f', v: 0.5 };
+    if (w === 'ربع') return { t: 'f', v: 0.25 };
+    return null;
+  }
+  // يحوّل الكلمات العددية إلى أرقام، مع إبقاء النص الأصلي لكل مقطع
+  function arTokens(text) {
+    const raw = String(text || '').replace(/بي\s?في\s?سي/g, 'PVC').replace(/(\d)\s*[x×*]\s*(\d)/g, '$1 في $2').replace(/([،,؛;!?؟]|\.(?=\s|$))/g, ' $1 ').split(/\s+/).filter(Boolean);
+    let toks = [];
+    raw.forEach((o) => {
+      const n = arNorm(o);
+      let m = n.match(/^(متر|طقم|باب|شباك|لفه)ين$/); if (m) { toks.push({ o: '2', n: '2' }, { o, n: m[1] }); return; }
+      m = n.match(/^(قطع|نافذ)تين$/); if (m) { toks.push({ o: '2', n: '2' }, { o, n: m[1] + 'ه' }); return; }
+      n.split(' ').forEach((p) => toks.push({ o, n: p }));
+    });
+    const out = []; let run = null;
+    const flush = () => { if (!run) return; const v = Math.round((run.total + run.cur) * 10000) / 10000; out.push({ o: run.o.join(' '), n: String(v), num: v, frac: run.fracOnly, conn: run.conn }); run = null; };
+    toks.forEach((tk, i) => {
+      let w = tk.n, conn = false, val = arWordVal(w);
+      if (!val && w.length > 1 && w[0] === 'و') { const v2 = arWordVal(w.slice(1)); if (v2) { val = v2; conn = true; } }
+      if (!val && w === 'و' && run) { const nx = toks[i + 1]; if (nx && (arWordVal(nx.n) || (nx.n[0] === 'و' && arWordVal(nx.n.slice(1))))) { run.o.push(tk.o); return; } }
+      if (!val) { flush(); out.push({ o: tk.o, n: w }); return; }
+      if (run && val.t === 'd' && run.last === 'd') flush();
+      if (!run) run = { total: 0, cur: 0, o: [], fracOnly: val.t === 'f', conn, last: null };
+      if (val.t !== 'f') run.fracOnly = false;
+      if (val.t === 'u' && val.v === 10 && run.last === 'u' && run.cur > 0 && run.cur < 10) run.cur += 10;
+      else if (val.t === 'u' || val.t === 'd' || val.t === 'f') run.cur += val.v;
+      else if (val.t === 'h') run.cur = run.cur > 0 && run.cur < 10 ? run.cur * 100 : run.cur + 100;
+      else if (val.t === 'k') { run.total += (run.cur || 1) * 1000; run.cur = 0; }
+      run.last = val.t; run.o.push(tk.o);
+    });
+    flush();
+    // «متر ونص» = 1.5، «مترين و20» = 2.2، و«في متر» = 1 متر
+    for (let i = 0; i < out.length; i++) {
+      if (out[i].n !== 'متر') continue;
+      if (!(i > 0 && out[i - 1].num != null)) { out.splice(i, 0, { o: '', n: '1', num: 1 }); i++; }
+      const nx = out[i + 1], p = out[i - 1];
+      if (nx && nx.num != null && nx.frac) { p.num += nx.num; p.n = String(p.num); p.o += ' ' + out[i].o + ' ' + nx.o; out.splice(i + 1, 1); }
+      else if (nx && nx.num != null && nx.conn && nx.num >= 10 && nx.num < 100) { p.num = Math.round((p.num + nx.num / 100) * 100) / 100; p.n = String(p.num); out.splice(i + 1, 1); }
+    }
+    let pos = 0; out.forEach((t) => { t.s = pos; pos += t.n.length + 1; });
+    return out;
+  }
+  const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // موضع العبارة ككلمات كاملة داخل النص الموحَّد
+  function wordIndex(S, name, from) {
+    if (!name) return -1;
+    const r = wordIndex0(S, name, from); if (r >= 0) return r;
+    const w = wordIndex0(S, 'و' + name, from); return w >= 0 ? w + 1 : -1; // «ومقبض»
+  }
+  function wordIndex0(S, name, from) {
+    let i = S.indexOf(name, from || 0);
+    while (i >= 0) { const a = i === 0 || S[i - 1] === ' ', b = i + name.length === S.length || S[i + name.length] === ' '; if (a && b) return i; i = S.indexOf(name, i + 1); }
+    return -1;
+  }
+  function parseVoiceInvoice(text, ctx) {
+    ctx = ctx || {};
+    const qp = ctx.qp || { products: [], packages: [], glasses: [], extras: [] };
+    const toks = arTokens(text);
+    let S = toks.map((t) => t.n).join(' ');
+    const orig = (a, b) => toks.filter((t) => t.s >= a && t.s < b && t.o).map((t) => t.o).join(' ').trim();
+    const blank = (a, b) => { S = S.slice(0, a) + ' '.repeat(b - a) + S.slice(b); };
+    const R = { text: String(text || ''), to: '', phone: '', customerId: null, customerMatch: null, area: null, areaFrom: null, dims: [], productIds: [], packageIds: [], glassIds: [], extras: [], paid: null, kind: null, warnings: [] };
+    const N = '(\\d+(?:\\.\\d+)?)';
+    if (/(^|\s)(نهائي|نهائيه|النهائيه)(\s|$)/.test(S)) R.kind = 'final'; else if (/(^|\s)(مبدئي|مبدئيه|المبدئيه)(\s|$)/.test(S)) R.kind = 'draft';
+    let m = S.match(new RegExp('(?:^|\\s)(?:دفع|دافع|دفعنا|مدفوع|المدفوع|عربون|العربون|مقدم|المقدم|واصل|الواصل|استلمنا|استلمت|دفعه)\\s+(?:مبلغ\\s+)?' + N + '(?!\\s*(?:متر|في))'));
+    if (m) { R.paid = Number(m[1]); blank(m.index, m.index + m[0].length); }
+    m = S.match(/(?:^|\s)(?:هاتف|هاتفه|الهاتف|تلفون|تليفون|موبايل|جوال|رقم|رقمه|الرقم)\s+(?:هو\s+)?((?:\+?\d[\s-]?){7,15})/) || S.match(/(?:^|\s)(\+?\d{9,14})(?=\s|$)/);
+    if (m) { R.phone = m[1].replace(/[^\d+]/g, ''); blank(m.index, m.index + m[0].length); }
+    // المقاسات: عرض في ارتفاع (بالمتر، أو بالسنتيمتر إن قيل «سم» أو تجاوز الرقم 20)
+    const dimRe = new RegExp('(?:' + N + '\\s+(?:نوافذ|نافذه|شبابيك|شباك|ابواب|باب|قطع|قطعه)\\s+(?:مقاس\\s+|قياس\\s+|بمقاس\\s+)?)?' + N + '\\s*(متر|م|سم|سنتي|سانتي)?\\s+(?:في|ضرب|علي)\\s+' + N + '\\s*(متر|م|سم|سنتي|سانتي)?(?:\\s+(?:عدد|كميه|العدد|الكميه)\\s+' + N + ')?', 'g');
+    let dm; const dimSpans = [];
+    while ((dm = dimRe.exec(S))) {
+      const cm = (u, v) => /سم|سنتي|سانتي/.test(u || '') || v > 20;
+      let w = Number(dm[2]), h = Number(dm[4]); const anyCm = cm(dm[3], w) || cm(dm[5], h);
+      if (cm(dm[3], w)) w /= 100; if (cm(dm[5], h)) h /= 100;
+      const count = Number(dm[6] || dm[1] || 1);
+      R.dims.push({ w, h, count, cm: anyCm, area: Math.round(w * h * count * 100) / 100 });
+      dimSpans.push([dm.index, dm.index + dm[0].length]);
+    }
+    dimSpans.reverse().forEach(([a, b]) => blank(a, b));
+    m = S.match(new RegExp('(?:^|\\s)(?:مساحه|المساحه|بمساحه|امتار|الامتار|اجمالي الامتار|متراج|المتراج)\\s+(?:هي\\s+|حوالي\\s+)?' + N)) || S.match(new RegExp(N + '\\s+(?:متر مربع|م2|م²|مربع)(?=\\s|$)'));
+    if (m) { R.area = Number(m[1]); R.areaFrom = 'explicit'; blank(m.index, m.index + m[0].length); }
+    else if (R.dims.length) { R.area = Math.round(R.dims.reduce((s, d) => s + d.area, 0) * 100) / 100; R.areaFrom = 'dims'; }
+    if (R.area != null && R.dims.length && R.areaFrom === 'explicit') { const sd = R.dims.reduce((s, d) => s + d.area, 0); if (Math.abs(sd - R.area) > 0.01) R.warnings.push(`المساحة المذكورة ${R.area} م² تختلف عن مجموع المقاسات ${Math.round(sd * 100) / 100} م²`); }
+    if (R.dims.some((d) => d.cm)) R.warnings.push('حُوِّلت مقاسات من السنتيمتر إلى المتر');
+    // بند حر بسعر يذكره المستخدم: «بند تركيب بسعر 500»
+    const freeRe = new RegExp('(?:^|\\s)(?:بند|اضف|زيد)\\s+(.+?)\\s+(?:بسعر|سعر|سعره|ب)\\s+' + N + '(?:\\s+(?:عدد|كميه)\\s+' + N + ')?', 'g');
+    let fm2; const free = [];
+    while ((fm2 = freeRe.exec(S))) { free.push({ desc: orig(fm2.index + (fm2[0].length - fm2[0].trimStart().length) + fm2[0].trimStart().indexOf(fm2[1]), fm2.index + fm2[0].indexOf(fm2[1]) + fm2[1].length) || fm2[1], qty: Number(fm2[3] || 1), unit: 'قطعة', price: Number(fm2[2]), linked: false, source: 'said', span: [fm2.index, fm2.index + fm2[0].length] }); }
+    free.slice().reverse().forEach((f) => blank(f.span[0], f.span[1]));
+    // البنود من المخزن والبنود المعروفة: الأطول أولًا حتى لا يبتلع اسمٌ قصير اسمًا أطول
+    const items = (ctx.items || []).filter((x) => x && x.desc).map((x) => ({ x, k: arNorm(x.desc) })).sort((a, b) => b.k.length - a.k.length);
+    const firstW = (k) => k.split(' ')[0];
+    const GENERIC = /^(زجاج|الزجاج|عادي|اكسسوار|الماده|ماده|مقبض|قفل|باب|نافذه|شباك|ابيض|اسود|تركيب)$/;
+    const found = [];
+    items.forEach(({ x, k }) => {
+      let i = wordIndex(S, k), len = k.length, partial = false;
+      if (i < 0) {
+        const f = firstW(k);
+        if (f.length >= 3 && !GENERIC.test(f) && k.includes(' ') && items.filter((y) => firstW(y.k) === f).length === 1) { i = wordIndex(S, f); len = f.length; partial = true; }
+      }
+      if (i < 0) return;
+      found.push({ x, i, len, partial }); blank(i, i + len);
+    });
+    found.sort((a, b) => a.i - b.i).forEach((f) => {
+      const after = S.slice(f.i + f.len), before = S.slice(0, f.i);
+      let qty = null, ma = after.match(new RegExp('^\\s*(?:عدد\\s+|كميه\\s+|العدد\\s+|الكميه\\s+)?' + N + '(?!\\s*(?:متر|في|سم))'));
+      if (ma) { qty = Number(ma[1]); const a = f.i + f.len; blank(a, a + ma[0].length); }
+      else { const mb = before.match(new RegExp(N + '\\s*(?:قطعه|قطع|حبه|حبات|طقم|اطقم)?\\s*$')); if (mb) { qty = Number(mb[1]); blank(mb.index, f.i); } }
+      const sq = f.x.unit === 'م²';
+      R.extras.push({ desc: f.x.desc, qty: qty == null ? (sq ? '' : 1) : qty, unit: f.x.unit || 'قطعة', price: f.x.price == null ? '' : f.x.price, linked: sq && qty == null, source: 'item', partial: f.partial });
+      if (f.x.price == null || f.x.price === '') R.warnings.push(`«${f.x.desc}» بلا سعر في القائمة`);
+      if (f.partial) R.warnings.push(`«${f.x.desc}» فُهم من كلمة واحدة، تأكد منه`);
+    });
+    free.forEach((f) => { delete f.span; R.extras.push(f); });
+    // المادة والإكسسوار والزجاج: الاسم المميز يكفي، والاسم المشترك (مثل «عادي») يحتاج كلمة المجموعة قبله
+    const groups = [['productIds', qp.products || [], 'ماده|الماده|نوع|قطاع|بروفايل'], ['packageIds', qp.packages || [], 'اكسسوار|الاكسسوار|اكسسوارات|اكسيسوار|باقه|مقابض|عدد'], ['glassIds', qp.glasses || [], 'زجاج|الزجاج|قزاز|ازاز']];
+    const allNames = groups.flatMap(([, l]) => l.map((x) => arNorm(x.name)));
+    groups.forEach(([key, list, kw]) => list.forEach((x) => {
+      const k = arNorm(x.name);
+      const distinct = allNames.filter((y) => y === k).length === 1;
+      let mm = S.match(new RegExp('(?:^|\\s)(?:' + kw + ')\\s+(?:\\S+\\s+)?' + reEsc(k) + '(?=\\s|$)'));
+      let i = mm ? mm.index : -1, len = mm ? mm[0].length : 0;
+      if (i < 0 && distinct) { i = wordIndex(S, k); len = k.length; }
+      if (i < 0 && distinct) { const f = firstW(k); if (f.length >= 3 && !GENERIC.test(f) && allNames.filter((y) => firstW(y) === f).length === 1) { i = wordIndex(S, f); len = f.length; } }
+      if (i < 0) return;
+      R[key].push(x.id); blank(i, i + len);
+    }));
+    // العميل: بالهاتف أولًا، ثم بالاسم المسجل، ثم الاسم كما قيل بعد «للزبون/العميل/الأخ...»
+    const custs = ctx.customers || [];
+    const d9 = (p) => String(p || '').replace(/\D/g, '').slice(-9);
+    let c = R.phone && d9(R.phone).length === 9 ? custs.find((x) => d9(x.phone) === d9(R.phone)) : null;
+    if (!c) { const byName = custs.map((x) => ({ x, k: arNorm(x.name) })).filter((y) => y.k && wordIndex(S, y.k) >= 0).sort((a, b) => b.k.length - a.k.length)[0]; if (byName) c = byName.x; }
+    const KW = /^(للزبون|الزبون|زبون|للعميل|العميل|عميل|للاخ|الاخ|للاخوه|الاخوه|للاستاذ|الاستاذ|للحاج|الحاج|للسيد|السيد|للسيده|باسم|لصالح|اسمه)$/;
+    const STOP = /^(هاتف|هاتفه|الهاتف|تلفون|تليفون|موبايل|جوال|رقم|رقمه|مساحه|بمساحه|المساحه|امتار|نافذه|نوافذ|شباك|شبابيك|باب|ابواب|مقاس|pvc|المنيوم|ماده|زجاج|اكسسوار|دفع|مدفوع|عربون|مقدم|نهائيه|مبدئيه|فاتوره|مع|عدد|كميه|في|و|بند|[،,؛;.!?؟])$/;
+    const ws = S.split(' ');
+    let said = '';
+    for (let i = 0, pos = 0; i < ws.length; pos += ws[i].length + 1, i++) {
+      if (!KW.test(ws[i])) continue;
+      let j = i + 1, p = pos + ws[i].length + 1; const a = p; let b = p, n = 0;
+      while (j < ws.length && n < 4 && ws[j] && !STOP.test(ws[j]) && !/\d/.test(ws[j])) { b = p + ws[j].length; p += ws[j].length + 1; j++; n++; }
+      if (n) { said = orig(a, b) || S.slice(a, b); if (!c) { const k = arNorm(said); const pre = custs.filter((x) => arNorm(x.name).startsWith(k + ' ') || arNorm(x.name) === k); if (pre.length === 1) { c = pre[0]; R.customerMatch = 'partial'; } } }
+      break;
+    }
+    if (c) { R.customerId = c.id; R.to = c.name; if (!R.phone) R.phone = c.phone || ''; R.customerMatch = R.customerMatch || 'exact'; }
+    else if (said) { R.to = said; R.customerMatch = 'new'; R.warnings.push(`«${said}» ليس من العملاء المسجلين`); }
+    if (R.customerMatch === 'partial') R.warnings.push(`اختير العميل «${c.name}» من الاسم «${said}»، تأكد منه`);
+    if ((R.productIds.length || R.glassIds.length) && R.area == null) R.warnings.push('لم تُذكر المساحة ولا المقاسات');
+    return R;
   }
 
   // ---------- الخادم ----------
@@ -1734,7 +1950,7 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
     };
   }
 
-  return { priceItems, planBulk, parsePriceFile, priceTemplateCSV, calcDims, calcOpening, buildDocument, validateOpenings, invoiceBalance, createServer, memoryStore, localStore, can, PERMS, ROLES, round, money, productLabel, glassLabel, FAMILIES, familyOf, quickOption, defaultQuickPricing };
+  return { priceItems, planBulk, parsePriceFile, priceTemplateCSV, calcDims, calcOpening, buildDocument, validateOpenings, invoiceBalance, createServer, memoryStore, localStore, can, PERMS, ROLES, round, money, productLabel, glassLabel, FAMILIES, familyOf, quickOption, defaultQuickPricing, parseVoiceInvoice, arTokens, arNorm };
 });
 </script>
 <script>//---------------------------------------------------------------------
@@ -4393,12 +4609,14 @@ var qrcode = function() {
     const t = [['#/settings', 'إعدادات الفاتورة'], ['#/system', 'واجهة النظام'], ['#/rules', 'القواعد العامة'], ['#/quickprices', 'أسعار الفاتورة السريعة'], ['#/catalog', 'الكتالوج والأسعار'], ['#/users', 'الصلاحيات'], ['#/audit', 'سجل التدقيق', 'audit.view']];
     return `<nav class="tabs" aria-label="أقسام الإعدادات">${t.filter((x) => !x[2] || can(x[2])).map((x) => `<a href="${x[0]}" class="${x[0] === active ? 'on' : ''}">${x[1]}</a>`).join('')}</nav>`;
   }
+  const MIC_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></svg>';
   function frame() {
     const users = api('users.list', {}) || [];
     document.body.innerHTML = `
       <header class="topbar"><div class="topbar-in">
         <div class="brand" id="brand"><div class="brand-mark">ع</div><div>العماد<small>منظومة المبيعات</small></div></div>
         <a class="btn primary top-new" href="#/quick/new" id="top-new">+ إنشاء فاتورة جديدة</a>
+        <a class="btn top-voice" href="#/quick/new" id="top-voice" title="فاتورة جديدة بالتلقين الصوتي" aria-label="فاتورة جديدة بالتلقين الصوتي">${MIC_SVG}</a>
         <div class="who"><span>المستخدم:</span>
           <select id="who" aria-label="تبديل المستخدم">${users.map((u) => `<option value="${u.id}" ${u.id === userId ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>
         </div>
@@ -5622,7 +5840,7 @@ var qrcode = function() {
         <div class="line"><span>من</span><b id="qi-min">${qiRange(combos)[0]}</b></div><div class="line"><span>إلى</span><b id="qi-max">${qiRange(combos)[1]}</b></div>`;
     $('#main').innerHTML = `
       <div class="page-head no-print"><h1>${QI.no ? 'الفاتورة السريعة ' + esc(QI.no) : 'فاتورة سريعة جديدة'}</h1>
-        <div class="actions">${printBtns()}<a class="btn ghost" href="#/quick">رجوع</a></div></div>
+        <div class="actions">${ed ? `<button class="btn voice-btn" id="qi-voice">${MIC_SVG} تلقين صوتي</button>` : ''}${printBtns()}<a class="btn ghost" href="#/quick">رجوع</a></div></div>
       <div class="split no-print qi">
         <div>
           <div class="card"><div class="grid g4">
@@ -5761,6 +5979,101 @@ var qrcode = function() {
       if (r) { history.replaceState(null, '', '#/quick/' + r.id); toast((ch ? 'حُفظت الفاتورة ' : 'حُفظ العرض ') + r.no + ((r.stockMoves || []).length ? ' — خُصم من المخزن: ' + r.stockMoves.map((m) => `${m.name} ${m.qty}`).join('، ') : '')); pageQuick(r.id); }
     };
     refresh();
+    if ($('#qi-voice')) $('#qi-voice').onclick = voiceModal;
+    if (sessionStorage.getItem('alemad.voice.open') && $('#qi-voice')) { sessionStorage.removeItem('alemad.voice.open'); voiceModal(); }
+  }
+
+  // ---------- التلقين الصوتي داخل الفاتورة السريعة: يفهم الجملة ويعرضها للمراجعة، ولا يحفظ إلا بعد «اعتماد» ثم «حفظ» ----------
+  const VOICE_LANGS = [['ar-LY', 'ليبيا'], ['ar-SA', 'الفصحى / السعودية'], ['ar-EG', 'مصر'], ['ar-TN', 'تونس'], ['ar-DZ', 'الجزائر']];
+  function voiceParse(text) {
+    return C.parseVoiceInvoice(text, { qp: qpEff(), items: qiSuggestions(), customers: CUSTS || api('customers.list', {}, { silent: true }) || [] });
+  }
+  function voiceCards(r) {
+    const qp = QP(), none = '<span class="muted">—</span>';
+    const names = (list, ids) => ids.map((id) => esc(nameOf(list, id))).join('، ');
+    const cm = { exact: ['مسجّل', 'ok'], partial: ['تطابق جزئي', 'warn'], new: ['عميل جديد', 'info'] }[r.customerMatch];
+    const card = (t, v, cls) => `<div class="vc ${cls || ''} ${v === none ? 'empty' : ''}"><span>${t}</span><b>${v}</b></div>`;
+    return `<div class="vcs">
+      ${card('العميل', r.to ? `${esc(r.to)} ${cm ? `<span class="badge ${cm[1]}">${cm[0]}</span>` : ''}` : none, 'wide')}
+      ${card('الهاتف', r.phone ? `<bdi class="num">${esc(r.phone)}</bdi>` : none)}
+      ${card('إجمالي الأمتار', r.area != null ? `<bdi class="num">${r.area}</bdi> م²${r.areaFrom === 'dims' ? '<small>من المقاسات</small>' : ''}` : none)}
+      ${card('المادة', r.productIds.length ? names(qp.products, r.productIds) : none)}
+      ${card('الإكسسوار', r.packageIds.length ? names(qp.packages, r.packageIds) : none)}
+      ${card('الزجاج', r.glassIds.length ? names(qp.glasses, r.glassIds) : none)}
+      ${card('المدفوع', r.paid != null ? fmc(r.paid) : none)}
+      ${card('النوع', r.kind ? (r.kind === 'final' ? 'نهائية' : 'مبدئية') : none)}</div>
+      ${r.dims.length ? `<div class="vdims">${r.dims.map((d) => `<span><bdi class="num">${d.w} × ${d.h}</bdi> م${d.count > 1 ? ` × <bdi class="num">${d.count}</bdi>` : ''} = <bdi class="num">${d.area}</bdi> م²</span>`).join('')}</div>` : ''}
+      ${r.extras.length ? `<div class="tw"><table class="vext"><thead><tr><th>البند</th><th class="n">الكمية</th><th>الوحدة</th><th class="n">السعر</th></tr></thead><tbody>
+        ${r.extras.map((e) => `<tr><td>${esc(e.desc)}</td><td class="n">${e.linked ? '<span class="muted small">إجمالي الأمتار</span>' : `<bdi class="num">${e.qty}</bdi>`}</td><td>${esc(e.unit)}</td><td class="n">${e.price === '' ? '<span class="neg small">يُحدَّد</span>' : fm(e.price)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${r.warnings.length ? `<ul class="vwarn">${r.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}`;
+  }
+  function qiApplyVoice(r) {
+    if (r.to) QI.to = r.to;
+    if (r.phone) QI.phone = r.phone;
+    if (r.area != null) QI.area = String(r.area);
+    if (r.productIds.length) QI.opt.productIds = r.productIds.slice();
+    if (r.packageIds.length) QI.opt.packageIds = r.packageIds.slice();
+    if (r.glassIds.length) QI.opt.glassIds = r.glassIds.slice();
+    if (r.productIds.length || r.packageIds.length || r.glassIds.length) QI.opt.chosen = null;
+    r.extras.forEach((e) => {
+      const ex = QI.extras.find((l) => l.desc === e.desc);
+      if (ex) { if (e.qty !== '') { ex.qty = e.qty; ex.linked = false; } if (ex.price === '' && e.price !== '') ex.price = e.price; return; }
+      const row = qiRow({ desc: e.desc, qty: e.qty, unit: e.unit, price: e.price, linked: e.linked }), k = QI.extras.findIndex((l) => !l.desc);
+      if (k >= 0) QI.extras[k] = row; else QI.extras.push(row);
+    });
+    if (!QI.extras.some((l) => !l.desc)) QI.extras.push(qiRow());
+    if (r.paid != null) QI.paid = String(r.paid);
+    if (r.kind) QI.kind = r.kind;
+    renderQuick();
+  }
+  function voiceModal() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let lang = localStorage.getItem('alemad.voice.lang') || 'ar-LY';
+    const m = modal('تلقين الفاتورة بالصوت', `
+      <div class="vtop">
+        ${SR ? `<button class="vmic" id="v-mic" aria-label="ابدأ التلقين">${MIC_SVG}<i></i><i></i></button>` : ''}
+        <div class="vtop-t"><b id="v-state">${SR ? 'اضغط الميكروفون وتكلّم' : 'متصفحك لا يدعم التعرف على الصوت'}</b>
+          <span class="small muted">${SR ? 'قل مثلًا: «للزبون أحمد علي، نافذة PVC مترين في متر ونص عدد اثنين، مقبض روتو أربعة، دفع مئتين، نهائية»' : 'استخدم Chrome أو Safari أو Edge، أو اكتب الجملة بالأسفل (أو بميكروفون لوحة المفاتيح في الهاتف).'}</span>
+          ${SR ? `<label class="vlang small">اللهجة <select id="v-lang">${VOICE_LANGS.map(([k, t]) => `<option value="${k}" ${k === lang ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}</div>
+      </div>
+      <label class="f">ما قيل (تقدر تعدّله أو تكتبه)<textarea id="v-text" rows="3" placeholder="للزبون … نافذة … مترين في متر ونص … دفع …"></textarea></label>
+      <div class="vlive small" id="v-live" aria-live="polite"></div>
+      <div id="v-out" class="vout"></div>`,
+      '<button class="btn primary" id="v-apply" disabled>اعتماد في الفاتورة</button>', 'md voice');
+    const ta = $('#v-text', m.bg), out = $('#v-out', m.bg), ap = $('#v-apply', m.bg), live = $('#v-live', m.bg), st = $('#v-state', m.bg), mic = $('#v-mic', m.bg);
+    let R = null, rec = null, on = false;
+    const update = () => {
+      const t = ta.value.trim();
+      R = t ? voiceParse(t) : null;
+      const any = R && (R.to || R.phone || R.area != null || R.productIds.length || R.packageIds.length || R.glassIds.length || R.extras.length || R.paid != null || R.kind);
+      out.innerHTML = R ? (any ? voiceCards(R) : '<p class="small muted">لم أفهم بيانات فاتورة من هذه الجملة بعد.</p>') : '';
+      ap.disabled = !any;
+    };
+    ta.oninput = update;
+    const setOn = (v, msg) => { on = v; if (mic) { mic.classList.toggle('on', v); mic.setAttribute('aria-label', v ? 'إيقاف التلقين' : 'ابدأ التلقين'); } st.textContent = msg || (v ? 'أسمعك… تكلّم الآن' : 'اضغط الميكروفون وتكلّم'); };
+    const start = () => {
+      rec = new SR(); rec.lang = lang; rec.continuous = true; rec.interimResults = true;
+      rec.onresult = (e) => {
+        let fin = '', mid = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t + ' '; else mid += t; }
+        if (fin) { ta.value = (ta.value.trim() + ' ' + fin).trim(); update(); }
+        live.textContent = mid;
+      };
+      rec.onerror = (e) => {
+        if (e.error === 'language-not-supported' && lang !== 'ar-SA') { lang = 'ar-SA'; const s = $('#v-lang', m.bg); if (s) s.value = lang; toast('هذه اللهجة غير مدعومة في متصفحك، استُخدمت الفصحى'); try { rec.onend = null; rec.abort(); } catch (x) {} start(); return; }
+        const msg = { 'not-allowed': 'لم يُسمح باستخدام الميكروفون. اسمح به من إعدادات المتصفح ثم أعد المحاولة.', 'service-not-allowed': 'لم يُسمح باستخدام الميكروفون في هذه الصفحة.', 'no-speech': 'لم أسمع كلامًا، اضغط وأعد المحاولة.', 'audio-capture': 'لا يوجد ميكروفون متصل.', network: 'التعرف على الصوت يحتاج اتصالًا بالإنترنت.' }[e.error];
+        setOn(false, msg || 'توقف التلقين: ' + e.error);
+      };
+      rec.onend = () => { live.textContent = ''; if (on) setOn(false, ta.value.trim() ? 'راجع ما فُهم ثم اضغط «اعتماد»' : undefined); };
+      try { rec.start(); setOn(true); } catch (x) { setOn(false, 'تعذّر تشغيل الميكروفون'); }
+    };
+    const stop = () => { on = false; if (rec) try { rec.stop(); } catch (x) {} setOn(false, ta.value.trim() ? 'راجع ما فُهم ثم اضغط «اعتماد»' : undefined); };
+    if (mic) mic.onclick = () => (on ? stop() : start());
+    const ls = $('#v-lang', m.bg); if (ls) ls.onchange = () => { lang = ls.value; localStorage.setItem('alemad.voice.lang', lang); if (on) { stop(); start(); } };
+    const close0 = m.close; m.close = () => { on = false; if (rec) try { rec.abort(); } catch (x) {} close0(); };
+    $$('[data-mx]', m.bg).forEach((b) => (b.onclick = m.close));
+    ap.onclick = () => { if (!R) return; const r = R; m.close(); qiApplyVoice(r); toast('أُدخلت البيانات في الفاتورة. راجعها ثم احفظ.'); };
+    if (SR) start(); else ta.focus();
   }
 
   // ---------- أسعار الفاتورة السريعة: المنتجات، باقات الإكسسوارات، الزجاج، البنود الإضافية ----------
@@ -5865,6 +6178,7 @@ var qrcode = function() {
     const b = $('#brand'); if (!b) return;
     b.innerHTML = `${st.sysLogo ? `<img class="brand-logo" src="${st.sysLogo}" alt="">` : `<div class="brand-mark">${esc((st.sysName || 'العماد').trim().replace(/^ال/, '').charAt(0) || 'ع')}</div>`}<div>${esc(st.sysName || 'العماد')}<small>${esc(st.sysTagline || 'منظومة المبيعات وإدارة الفواتير')}</small></div>`;
     const tn = $('#top-new'); if (tn) tn.classList.toggle('hidden', !can('quote.edit'));
+    const tv = $('#top-voice'); if (tv) { tv.classList.toggle('hidden', !can('quote.edit')); tv.onclick = () => { sessionStorage.setItem('alemad.voice.open', '1'); if (location.hash === '#/quick/new') route(); }; }
   }
   function readImage(file, maxPx, cb) {
     const rd = new FileReader();

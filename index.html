@@ -613,6 +613,8 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
 .ok-text{color:var(--ok)}
 @media (max-width:600px){ .pf-top{flex-direction:column} }
 .search input{border:1px solid var(--line-2);border-radius:var(--r-field);padding:10px 14px;min-height:44px;background:var(--surface)}
+
+.qi-stock:not(:empty){margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--line-2)}
 </style>
 </head>
 <body>
@@ -1450,6 +1452,23 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
           options: opts ? { productIds: opts.productIds || [], packageIds: opts.packageIds || [], glassIds: opts.glassIds || [], chosen: opts.chosen || null,
             list: opts.list.map((o) => ({ key: String(o.key), productId: o.productId || '', packageId: o.packageId || '', glassId: o.glassId || '', label: String(o.label || ''), total: money(o.total) })) } : null,
           extras: Array.isArray(src.extras) ? src.extras.map((x) => ({ desc: String(x.desc || ''), qty: x.qty, unit: String(x.unit || ''), price: x.price, linked: !!x.linked })) : null, remaining: money(total - paid - (q.id ? qiReceived(q) : 0)), notes: String(src.notes || ''), updatedAt: now(), updatedBy: u.id });
+        // المخزن: الفاتورة النهائية تخصم كميات بنودها المطابقة لمنتج (بالاسم أو الكود). عند التعديل تُرد الحركة السابقة أولًا.
+        const prev = q.stockMoves || [];
+        prev.forEach((m) => { const x = db.products.find((y) => y.id === m.productId); if (x) x.qty = round(x.qty + m.qty, 4); });
+        const moves = [];
+        if (qiOpen(q)) {
+          q.lines.forEach((l) => {
+            const key = String(l.desc || '').trim(), x = db.products.find((y) => y.name.trim() === key || (y.code && y.code.toLowerCase() === key.toLowerCase()));
+            if (!x || !(l.qty > 0)) return;
+            const m = moves.find((z) => z.productId === x.id);
+            if (m) m.qty = round(m.qty + l.qty, 4); else moves.push({ productId: x.id, name: x.name, unit: x.unit, qty: l.qty });
+          });
+          moves.forEach((m) => { const x = db.products.find((y) => y.id === m.productId);
+            if (x.qty + 1e-9 < m.qty) fail('INVALID', `الكمية المتوفرة في المخزن من «${x.name}» هي ${x.qty} ${x.unit || ''} فقط، والمطلوب ${m.qty}. عدّل الكمية أو حدّث المخزن.`);
+            x.qty = round(x.qty - m.qty, 4); });
+        }
+        q.stockMoves = moves;
+        if (prev.length || moves.length) audit(u, 'حركة مخزن', q.no, moves.length ? moves.map((m) => `${m.name} −${m.qty}`).join('، ') : 'رُدّت الكميات إلى المخزن');
         audit(u, isNew ? 'إنشاء فاتورة سريعة' : 'تعديل فاتورة سريعة', q.no, `${lines.length} بند — ${total}`);
         return clone(q);
       } },
@@ -5611,7 +5630,7 @@ var qrcode = function() {
             <label class="f">الهاتف<input type="tel" data-qi="phone" value="${esc(QI.phone)}" ${ro}></label>
             <label class="f">التاريخ<input type="date" data-qi="date" value="${esc(QI.date)}" ${ro}></label></div>
             <div class="row" style="margin-top:12px"><span class="small" style="font-weight:600">النوع</span>
-              <span class="seg"><button data-qkind="draft" class="${QI.kind !== 'final' ? 'on' : ''}" ${ro}>مبدئية</button><button data-qkind="final" class="${QI.kind === 'final' ? 'on' : ''}" ${ro}>نهائية</button></span></div></div>
+              <span class="seg"><button data-qkind="draft" class="${QI.kind !== 'final' ? 'on' : ''}" ${ro}>مبدئية</button><button data-qkind="final" class="${QI.kind === 'final' ? 'on' : ''}" ${ro}>نهائية</button></span></div><div id="qi-stock" class="qi-stock small"></div></div>
 
           <div class="card qi-area"><div class="qi-qty">
             <label class="f qi-m2"><span><b>إجمالي الأمتار</b> <span class="muted">(م²)</span></span><input type="number" min="0" step="0.01" inputmode="decimal" id="qi-area" data-qi="area" value="${esc(QI.area)}" placeholder="30.15" ${ro}></label>
@@ -5667,7 +5686,9 @@ var qrcode = function() {
     bindDocs({ kind: 'invoice', name: (ch ? 'فاتورة ' : 'عرض بخيارات ') + (QI.no || 'سريعة') });
     bindQuick(sug);
   }
+  let QI_PRODS = null;
   function bindQuick(sug) {
+    QI_PRODS = api('products.list', {}, { silent: true }) || [];
     // تحديث الأرقام دون إعادة رسم الحقول (فلا يضيع المؤشر أثناء الكتابة)
     const refresh = () => {
       const combos = qiCombos(), ch = qiChosen(combos);
@@ -5676,6 +5697,15 @@ var qrcode = function() {
       if (ch && $('#qi-total')) { $('#qi-total').innerHTML = fmc(ch.total); $('#qi-rem').innerHTML = fmc(ch.total - (Number(QI.paid) || 0)); $('#qi-words').textContent = amountWords(ch.total); }
       $$('.qi-link .num').forEach((x) => (x.textContent = Number(QI.area || 0).toFixed(2)));
       $('#qi-docs').innerHTML = qiDoc();
+      // بنود من المخزن: تُخصم كمياتها عند حفظ الفاتورة «نهائية»
+      const st = $('#qi-stock');
+      if (st) {
+        const prods = QI_PRODS || [], before = {}; (QI.stockMoves || []).forEach((m) => { before[m.productId] = m.qty; });
+        const need = {};
+        (ch ? ch.lines : []).forEach((l) => { const k = String(l.desc || '').trim(), x = prods.find((y) => y.name.trim() === k || (y.code && y.code.toLowerCase() === k.toLowerCase())); if (x && Number(l.qty) > 0) need[x.id] = (need[x.id] || 0) + Number(l.qty); });
+        const items = Object.entries(need).map(([id, q]) => { const x = prods.find((y) => y.id === id), avail = x.qty + (before[id] || 0); return `<span class="${avail + 1e-9 < q ? 'neg' : ''}"><b>${esc(x.name)}</b> <bdi class="num">${+q.toFixed(3)}</bdi> من <bdi class="num">${+avail.toFixed(3)}</bdi> ${esc(x.unit || '')}</span>`; });
+        st.innerHTML = items.length ? `${QI.kind === 'final' ? 'يُخصم من المخزن عند الحفظ' : 'من المخزن (يُخصم حين تصبح الفاتورة نهائية)'}: ${items.join('، ')}` : '';
+      }
     };
     $$('[data-qi]').forEach((el) => (el.oninput = () => {
       QI[el.dataset.qi] = el.value;
@@ -5728,8 +5758,9 @@ var qrcode = function() {
         extras: QI.extras, priceOverrides: QI.prices,
       });
       const r = api('qinv.save', { invoice: payload });
-      if (r) { history.replaceState(null, '', '#/quick/' + r.id); toast((ch ? 'حُفظت الفاتورة ' : 'حُفظ العرض ') + r.no); pageQuick(r.id); }
+      if (r) { history.replaceState(null, '', '#/quick/' + r.id); toast((ch ? 'حُفظت الفاتورة ' : 'حُفظ العرض ') + r.no + ((r.stockMoves || []).length ? ' — خُصم من المخزن: ' + r.stockMoves.map((m) => `${m.name} ${m.qty}`).join('، ') : '')); pageQuick(r.id); }
     };
+    refresh();
   }
 
   // ---------- أسعار الفاتورة السريعة: المنتجات، باقات الإكسسوارات، الزجاج، البنود الإضافية ----------

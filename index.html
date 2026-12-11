@@ -603,6 +603,16 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
   .kpi b{font-size:19px}
   .kpis.k3{grid-template-columns:1fr}
 }
+
+/* المنتجات والمخزن */
+.pr-img{width:44px;height:44px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line)}
+.pr-img.ph{color:var(--muted);font-size:18px}
+.pf-top{display:flex;gap:16px;align-items:flex-start}
+.kpi.t6 i{background:#f1e8ff;color:#7e22ce}
+.home-low{grid-column:1/-1}
+.ok-text{color:var(--ok)}
+@media (max-width:600px){ .pf-top{flex-direction:column} }
+.search input{border:1px solid var(--line-2);border-radius:var(--r-field);padding:10px 14px;min-height:44px;background:var(--surface)}
 </style>
 </head>
 <body>
@@ -1143,6 +1153,8 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
     db.customers = db.customers || [];
     db.receipts = db.receipts || [];
     db.counters.receipt = db.counters.receipt || 0;
+    // المنتجات والمخزن
+    db.products = db.products || [];
     const persist = () => store.save(db);
     const now = () => (store.now ? store.now() : new Date().toISOString());
     const nid = (p) => p + '-' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
@@ -1231,6 +1243,20 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
       db.invoices.forEach((i) => { const b = invoiceBalance(i); out.push({ id: i.id, href: '#/invoice/' + i.id, type: 'تفصيلية', no: i.no, date: i.date, customer: i.customer && i.customer.name, phone: i.customer && i.customer.phone, total: b.grand, paid: b.paid, remaining: b.remaining }); });
       return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
     }
+    // ---------- المنتجات والمخزن ----------
+    const LOW_STOCK = 5;
+    function normProduct(src, old) {
+      const num = (v, k) => { if (v === '' || v == null) return null; const n = Number(String(v).replace(/,/g, '')); if (!(n >= 0)) fail('INVALID', `${k} غير صالح`); return n; };
+      const name = String(src.name || '').trim();
+      if (!name) fail('INVALID', 'اسم المنتج مطلوب');
+      return { code: String(src.code == null ? '' : src.code).trim(), name, category: String(src.category || '').trim(), unit: String(src.unit || 'قطعة').trim() || 'قطعة',
+        cost: num(src.cost, 'سعر التكلفة'), retail: num(src.retail, 'سعر البيع (مفرد)'), wholesale: num(src.wholesale, 'سعر البيع (جملة)'),
+        maxDiscount: num(src.maxDiscount, 'حد التخفيض المسموح'), qty: num(src.qty, 'الكمية') || 0,
+        minQty: src.minQty === '' || src.minQty == null ? LOW_STOCK : num(src.minQty, 'حد التنبيه'),
+        image: src.image !== undefined ? String(src.image || '') : (old && old.image) || '' };
+    }
+    function productView(u, x) { const v = clone(x); if (!can(u, 'prices.manage')) delete v.cost; v.low = v.qty <= v.minQty; return v; }
+
     function custRow(c) { const b = custBalance(c); return Object.assign(clone(c), b, { cls: clsOf(b.balance) }); }
 
     const views = {
@@ -1338,6 +1364,49 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
         return { from, to, rows, total: money(rows.reduce((s, x) => s + x.total, 0)), paid: money(rows.reduce((s, x) => s + x.paid, 0)), remaining: money(rows.reduce((s, x) => s + x.remaining, 0)),
           receipts: money(rc.reduce((s, r) => s + r.amount, 0)), receiptsCount: rc.length };
       } },
+      'products.list': { perm: 'sales.view', run: (u) => db.products.map((x) => productView(u, x)) },
+      'product.save': { perm: 'catalog.manage', run: (u, p) => {
+        const src = p.product || {};
+        if (src.image && String(src.image).length > 200000) fail('INVALID', 'صورة المنتج كبيرة جدًا');
+        let x = src.id ? db.products.find((y) => y.id === src.id) || fail('NOT_FOUND', 'المنتج غير موجود') : null;
+        const n = normProduct(src, x);
+        if (!can(u, 'prices.manage')) { if (x) n.cost = x.cost; else n.cost = null; }
+        if (n.code && db.products.some((y) => y !== x && y.code && y.code.toLowerCase() === n.code.toLowerCase())) fail('INVALID', `كود المنتج ${n.code} مستخدم لمنتج آخر`);
+        const isNew = !x;
+        if (isNew) { x = { id: nid('pr'), createdAt: now() }; db.products.push(x); }
+        Object.assign(x, n, { updatedAt: now() });
+        audit(u, isNew ? 'إضافة منتج' : 'تعديل منتج', x.name, `الكمية ${x.qty}`);
+        return productView(u, x);
+      } },
+      'product.delete': { perm: 'catalog.manage', run: (u, p) => {
+        const x = db.products.find((y) => y.id === p.id) || fail('NOT_FOUND', 'المنتج غير موجود');
+        db.products = db.products.filter((y) => y !== x);
+        audit(u, 'حذف منتج', x.name);
+        return { ok: true };
+      } },
+      // استيراد من إكسل: يحدّث المنتج إن وُجد كوده (أو اسمه)، ويضيفه إن لم يوجد. صف خاطئ لا يوقف الباقي.
+      'products.import': { perm: 'catalog.manage', run: (u, p) => {
+        const rows = Array.isArray(p.rows) ? p.rows : fail('INVALID', 'الملف فارغ');
+        if (rows.length > 5000) fail('INVALID', 'الملف أكبر من 5000 صف');
+        const pm = can(u, 'prices.manage');
+        const out = { added: 0, updated: 0, errors: [] };
+        const snap = p.dryRun ? JSON.stringify(db) : null; // معاينة: تُحسب النتيجة ثم تعود القاعدة كما كانت
+        rows.forEach((r, i) => {
+          try {
+            const code = String(r.code == null ? '' : r.code).trim(), name = String(r.name || '').trim();
+            if (!code && !name) return;
+            let x = (code && db.products.find((y) => y.code && y.code.toLowerCase() === code.toLowerCase())) || (!code && db.products.find((y) => y.name === name)) || null;
+            const merged = Object.assign({}, x || {}, Object.fromEntries(Object.entries(r).filter(([, v]) => v !== '' && v != null)));
+            const n = normProduct(merged, x);
+            if (!pm) n.cost = x ? x.cost : null;
+            if (x) { Object.assign(x, n, { updatedAt: now() }); out.updated++; }
+            else { db.products.push(Object.assign({ id: nid('pr'), createdAt: now() }, n)); out.added++; }
+          } catch (e) { out.errors.push({ row: i + 2, message: e.message }); }
+        });
+        if (snap) { db = JSON.parse(snap); return out; }
+        audit(u, 'استيراد منتجات من إكسل', '', `أضيف ${out.added}، حُدّث ${out.updated}، أخطاء ${out.errors.length}`);
+        return out;
+      } },
       'dashboard.get': { perm: 'sales.view', run: (u, p) => {
         const today = p.today || now().slice(0, 10), month = today.slice(0, 7);
         const sales = allSales(), list = db.customers.map(custRow);
@@ -1346,6 +1415,7 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
           customers: db.customers.length, receiptsMonth: money(db.receipts.filter((r) => r.date.slice(0, 7) === month).reduce((s, r) => s + r.amount, 0)),
           receivable: money(list.filter((c) => c.balance > 0).reduce((s, c) => s + c.balance, 0)) + money(sales.filter((x) => !db.customers.some((c) => isCust(c, x.customer, x.phone))).reduce((s, x) => s + x.remaining, 0)),
           drafts: db.quickInvoices.filter((q) => !qiOpen(q)).length,
+          products: db.products.length, lowStock: db.products.filter((x) => x.qty <= x.minQty).map((x) => productView(u, x)).slice(0, 8),
           recent: sales.slice(0, 8), topDebtors: list.filter((c) => c.balance > 0).sort((a, b) => b.balance - a.balance).slice(0, 5) };
       } },
       'qinv.save': { perm: 'quote.edit', run: (u, p) => {
@@ -1594,7 +1664,7 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
       } },
     };
 
-    const MUTATING = (name) => !/^(session|catalog\.get|users\.list|quotes\.list|quote\.get|invoices\.list|invoice\.get|price\.lookup|audit\.list|prices\.history|qinv\.list|qinv\.get)/.test(name);
+    const MUTATING = (name) => !/^(session|catalog\.get|users\.list|quotes\.list|quote\.get|invoices\.list|invoice\.get|price\.lookup|audit\.list|prices\.history|qinv\.list|qinv\.get|customers\.list|customer\.get|receipts\.list|receipt\.get|reports\.|dashboard\.get|products\.list)/.test(name);
 
     function handle(userId, action, payload) {
       const user = byId(db.users, userId);
@@ -4298,7 +4368,7 @@ var qrcode = function() {
   // وضع العرض للعميل: حساب مدير مبيعات، بلا كتالوج أو أسعار أو صلاحيات أو تدقيق أو تبديل مستخدم
   const CUSTOMER = !!window.ALEMAD_CUSTOMER;
   const NAV = [['#/home', 'الرئيسية', 'sales.view'], ['#/quick', 'فاتورة سريعة', 'sales.view'], ['#/invoices', 'الفواتير التفصيلية', 'sales.view'], ['#/quotes', 'العروض', 'sales.view'],
-    ['#/customers', 'العملاء', 'sales.view'], ['#/reports', 'التقارير المحاسبية', 'sales.view'], ['#/settings', 'الإعدادات', null]];
+    ['#/customers', 'العملاء', 'sales.view'], ['#/products', 'المنتجات والمخزن', 'sales.view'], ['#/reports', 'التقارير المحاسبية', 'sales.view'], ['#/settings', 'الإعدادات', null]];
   const SETTINGS_PAGES = ['settings', 'system', 'rules', 'quickprices', 'catalog', 'users', 'audit'];
   function settingsTabs(active) {
     const t = [['#/settings', 'إعدادات الفاتورة'], ['#/system', 'واجهة النظام'], ['#/rules', 'القواعد العامة'], ['#/quickprices', 'أسعار الفاتورة السريعة'], ['#/catalog', 'الكتالوج والأسعار'], ['#/users', 'الصلاحيات'], ['#/audit', 'سجل التدقيق', 'audit.view']];
@@ -4341,7 +4411,7 @@ var qrcode = function() {
     if (page === 'v') { setNav(''); pageView(h.slice(4)); return; }
     if (!CAT && page !== 'users' && page !== 'catalog') { setNav(''); main.innerHTML = noAccess(); return; }
     const map = { quotes: pageQuotes, quote: () => (sub === 'print' ? pageQuotePrint(id) : pageQuote(id)), invoices: pageInvoices, invoice: () => pageInvoice(id), catalog: pageCatalog, users: pageUsers, audit: pageAudit, settings: pageSettings, system: pageSystem, rules: pageRules, quickprices: pageQuickPrices,
-      home: pageHome, customers: pageCustomers, receipt: () => pageReceipt(id, sub), reports: () => pageReports(id || 'statement', sub), quick: () => (id ? pageQuick(id) : pageQuickList()) };
+      home: pageHome, customers: pageCustomers, products: pageProducts, receipt: () => pageReceipt(id, sub), reports: () => pageReports(id || 'statement', sub), quick: () => (id ? pageQuick(id) : pageQuickList()) };
     setNav('#/' + (page === 'quote' ? 'quotes' : page === 'invoice' ? 'invoices' : page === 'receipt' ? 'customers' : SETTINGS_PAGES.includes(page) ? 'settings' : page));
     (map[page] || pageQuickList)(id);
   }
@@ -5427,6 +5497,7 @@ var qrcode = function() {
       const q = api('qinv.get', { id: h.id }, { silent: true }); if (!q) return;
       (q.extras || q.lines || []).forEach((l) => { if (l.desc) m.set(l.desc, { desc: l.desc, unit: l.unit, price: l.price }); });
     });
+    (api('products.list', {}, { silent: true }) || []).forEach((x) => { if (!m.has(x.name)) m.set(x.name, { desc: x.name, unit: x.unit || 'قطعة', price: x.retail == null ? '' : x.retail }); });
     QP().extras.forEach((x) => { if (!m.has(x.name)) m.set(x.name, { desc: x.name, unit: x.unit, price: x.price }); });
     CAT.accessories.forEach((a) => { if (Number(a.price) > 0 && !m.has(a.name)) m.set(a.name, { desc: a.name, unit: /طقم/.test(a.unit) ? 'طقم' : 'قطعة', price: Number(a.price) }); });
     return [...m.values()];
@@ -5811,6 +5882,178 @@ var qrcode = function() {
     $('#sys-logo').onchange = (e) => { const f = e.target.files && e.target.files[0]; if (f) readImage(f, 160, (d) => set({ sysLogo: d })); };
   }
 
+  // ---------- ملفات إكسل (xlsx) بلا مكتبات: كتابة ZIP مخزّن، وقراءة ZIP بفك الضغط المدمج في المتصفح ----------
+  const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (b) => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zipStore(files) {
+    const enc = new TextEncoder(), parts = [], cd = []; let off = 0;
+    const u16 = (v) => [v & 255, (v >>> 8) & 255], u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    files.forEach(([name, text]) => {
+      const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+      const common = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0)];
+      const lh = new Uint8Array([...u32(0x04034b50), ...common]);
+      parts.push(lh, nb, data);
+      cd.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...common, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb);
+      off += lh.length + nb.length + data.length;
+    });
+    const cdLen = cd.reduce((s, x) => s + x.length, 0);
+    return new Blob([...parts, ...cd, new Uint8Array([...u32(0x06054b50), 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cdLen), ...u32(off), 0, 0])],
+      { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  const xEsc = (v) => String(v == null ? '' : v).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  const colName = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  function xlsxBlob(rows, widths) {
+    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+      + `<cols>${(widths || []).map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>`
+      + rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => { const ref = colName(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+        return typeof v === 'number' && isFinite(v) ? `<c r="${ref}"${st}><v>${v}</v></c>` : v === '' || v == null ? '' : `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xEsc(v)}</t></is></c>`; }).join('')}</row>`).join('')
+      + '</sheetData></worksheet>';
+    const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    return zipStore([
+      ['[Content_Types].xml', H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['_rels/.rels', H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', H + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="المنتجات" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', H + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17212C"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs></styleSheet>'],
+      ['xl/worksheets/sheet1.xml', sheet]]);
+  }
+  async function unzip(buf) {
+    const b = new Uint8Array(buf), dv = new DataView(buf); let e = b.length - 22;
+    while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('ليس ملف إكسل صالحًا');
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = {};
+    for (let i = 0; i < n; i++) {
+      const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl));
+      const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = b.subarray(start, start + size);
+      out[name] = { method, raw }; p += 46 + nl + xl + cl;
+    }
+    const text = async (name) => { const f = out[name]; if (!f) return null; if (f.method === 0) return new TextDecoder().decode(f.raw);
+      if (!window.DecompressionStream) throw new Error('المتصفح لا يدعم قراءة إكسل. احفظ الملف بصيغة CSV.');
+      return new Response(new Blob([f.raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); };
+    return { names: Object.keys(out), text };
+  }
+  async function readXlsx(buf) {
+    const z = await unzip(buf), P = new DOMParser();
+    const xml = async (n) => { const t = await z.text(n); return t ? P.parseFromString(t, 'application/xml') : null; };
+    const ss = await xml('xl/sharedStrings.xml');
+    const shared = ss ? [...ss.getElementsByTagNameNS('*', 'si')].map((si) => [...si.getElementsByTagNameNS('*', 't')].map((t) => t.textContent).join('')) : [];
+    const sheetName = z.names.filter((x) => /^xl\/worksheets\/sheet\d+\.xml$/.test(x)).sort()[0];
+    const sh = sheetName && await xml(sheetName); if (!sh) throw new Error('لم أجد ورقة بيانات في الملف');
+    const colIdx = (ref) => { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+    return [...sh.getElementsByTagNameNS('*', 'row')].map((row) => { const r = [];
+      [...row.getElementsByTagNameNS('*', 'c')].forEach((c) => { const t = c.getAttribute('t'), v = c.getElementsByTagNameNS('*', 'v')[0];
+        const val = t === 's' ? shared[Number(v && v.textContent)] : t === 'inlineStr' ? [...c.getElementsByTagNameNS('*', 't')].map((x) => x.textContent).join('') : v ? v.textContent : '';
+        r[colIdx(c.getAttribute('r') || colName(r.length))] = val; });
+      return Array.from(r, (x) => (x == null ? '' : x)); });
+  }
+  function readCsv(text) {
+    text = text.replace(/^﻿/, ''); const sep = (text.split('\n')[0].match(/;/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+    const rows = []; let row = [], f = '', q = false;
+    for (let i = 0; i < text.length; i++) { const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+      else if (ch === '"') q = true; else if (ch === sep) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; } else f += ch; }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  async function saveBlob(blob, name) {
+    const dl = await claudeCap('downloads');
+    if (dl) { try { await dl.save({ filename: name, data: blob }); toast('نُزّل الملف: ' + name); } catch (e) { if (!(e && e.code === 'declined')) toast('تعذّر تنزيل الملف', true); } return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000); toast('نُزّل الملف: ' + name);
+  }
+
+  // ---------- المنتجات والمخزن ----------
+  const PROD_COLS = [['code', 'كود المنتج', 14], ['name', 'اسم المنتج', 30], ['category', 'التصنيف', 16], ['unit', 'الوحدة', 10], ['cost', 'سعر التكلفة', 13], ['retail', 'سعر البيع (مفرد)', 16],
+    ['wholesale', 'سعر البيع (جملة)', 16], ['maxDiscount', 'حد التخفيض المسموح', 18], ['qty', 'الكمية', 10], ['minQty', 'حد التنبيه', 11]];
+  const HDR_ALIASES = { code: ['كود', 'رمز', 'code', 'sku'], name: ['اسم', 'المنتج', 'الصنف', 'name'], category: ['تصنيف', 'فئة', 'category'], unit: ['وحدة', 'unit'], cost: ['تكلفة', 'شراء', 'cost'],
+    retail: ['مفرد', 'تجزئة', 'retail'], wholesale: ['جملة', 'wholesale'], maxDiscount: ['تخفيض', 'خصم', 'discount'], qty: ['كمية', 'الرصيد', 'qty', 'quantity', 'stock'], minQty: ['تنبيه', 'أدنى', 'min'] };
+  function mapHeaders(h) {
+    const used = new Set();
+    // الأدق أولًا: «سعر البيع (مفرد)» لا يُقرأ «اسم»، و«حد التنبيه» لا يُقرأ «كمية»
+    const order = ['retail', 'wholesale', 'maxDiscount', 'minQty', 'cost', 'code', 'category', 'unit', 'qty', 'name'];
+    const m = {};
+    order.forEach((k) => { const i = h.findIndex((x, j) => !used.has(j) && HDR_ALIASES[k].some((a) => String(x).toLowerCase().includes(a))); if (i >= 0) { m[i] = k; used.add(i); } });
+    return m;
+  }
+  let PRODS = null;
+  function pageProducts() {
+    const list = api('products.list') || []; PRODS = list;
+    const mc = can('catalog.manage'), pm = can('prices.manage');
+    const money = (v) => (v == null ? '<span class="muted">—</span>' : fmc(v));
+    $('#main').innerHTML = `<div class="page-head"><h1>إدارة المنتجات والمخزن</h1>
+        <div class="actions"><button class="btn" id="pr-tpl">تحميل نموذج إكسل</button>${list.length ? '<button class="btn" id="pr-exp">تصدير إلى إكسل</button>' : ''}${mc ? '<label class="btn" for="pr-file">استيراد من إكسل</label><input type="file" id="pr-file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" class="hidden"><button class="btn primary" id="pr-new">+ إضافة منتج جديد</button>' : ''}</div></div>
+      <div class="kpis k4">
+        <div class="kpi"><span>الأصناف</span><b class="num">${list.length}</b></div>
+        <div class="kpi"><span>إجمالي الكميات</span><b class="num">${list.reduce((s, x) => s + (x.qty || 0), 0).toLocaleString('en-US')}</b></div>
+        <div class="kpi"><span>قيمة المخزون بسعر المفرد</span><b>${fmc(list.reduce((s, x) => s + (x.qty || 0) * (x.retail || 0), 0))}</b></div>
+        <div class="kpi"><span>أصناف قاربت النفاد</span><b class="num ${list.some((x) => x.low) ? 'neg' : ''}">${list.filter((x) => x.low).length}</b></div>
+      </div>
+      <div class="card">
+        <label class="search"><input type="search" id="pr-q" placeholder="بحث بالاسم، الكود، أو التصنيف…" aria-label="بحث في المنتجات"></label>
+        ${list.length ? `<div class="tw"><table id="pr-t"><thead><tr><th>الصورة</th><th>كود المنتج</th><th>اسم المنتج</th><th>التصنيف</th>${pm ? '<th class="n">سعر التكلفة</th>' : ''}<th class="n">سعر البيع (مفرد)</th><th class="n">سعر البيع (جملة)</th><th class="n">حد التخفيض المسموح</th><th class="n">الكمية</th>${mc ? '<th>الإجراءات</th>' : ''}</tr></thead><tbody>
+          ${list.map((x) => `<tr data-s="${esc((x.code + ' ' + x.name + ' ' + x.category).toLowerCase())}">
+            <td>${x.image ? `<img class="pr-img" src="${x.image}" alt="">` : '<span class="pr-img ph" aria-hidden="true">▣</span>'}</td>
+            <td class="num">${esc(x.code || '—')}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.category || '—')}</td>
+            ${pm ? `<td class="n">${money(x.cost)}</td>` : ''}<td class="n"><b>${money(x.retail)}</b></td><td class="n">${money(x.wholesale)}</td><td class="n">${money(x.maxDiscount)}</td>
+            <td class="n"><span class="badge ${x.low ? 'bad' : 'ok'} num" title="${x.low ? 'قارب النفاد (حد التنبيه ' + x.minQty + ')' : ''}">${x.qty} ${esc(x.unit || '')}</span></td>
+            ${mc ? `<td class="nowrap"><button class="btn sm ghost" data-ped="${x.id}">تعديل</button><button class="btn sm ghost danger-text" data-pdel="${x.id}">حذف</button></td>` : ''}</tr>`).join('')}
+          </tbody></table></div><div class="empty hidden" id="pr-none">لا نتائج مطابقة.</div>`
+          : `<div class="empty">لا توجد منتجات بعد. أضف منتجًا، أو حمّل نموذج إكسل واملأه ثم استورده دفعة واحدة.</div>`}
+      </div>`;
+    if ($('#pr-q')) $('#pr-q').oninput = (e) => { const q = e.target.value.trim().toLowerCase(); let n = 0; $$('#pr-t tbody tr').forEach((tr) => { const ok = !q || tr.dataset.s.includes(q); tr.classList.toggle('hidden', !ok); n += ok; }); if ($('#pr-none')) $('#pr-none').classList.toggle('hidden', n > 0); };
+    const cols = PROD_COLS.filter((c) => pm || c[0] !== 'cost');
+    $('#pr-tpl').onclick = () => saveBlob(xlsxBlob([cols.map((c) => c[1]), cols.map((c) => ({ code: 'ROTO-01', name: 'مقبض روتو', category: 'إكسسوار', unit: 'قطعة', cost: 10, retail: 14, wholesale: 11, maxDiscount: 1.5, qty: 100, minQty: 5 })[c[0]])], cols.map((c) => c[2])), 'نموذج المنتجات.xlsx');
+    if ($('#pr-exp')) $('#pr-exp').onclick = () => saveBlob(xlsxBlob([cols.map((c) => c[1])].concat(list.map((x) => cols.map((c) => (x[c[0]] == null ? '' : x[c[0]])))), cols.map((c) => c[2])), 'المنتجات والمخزن ' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    if ($('#pr-new')) $('#pr-new').onclick = () => productModal(null);
+    $$('[data-ped]').forEach((b) => (b.onclick = () => productModal(list.find((x) => x.id === b.dataset.ped))));
+    $$('[data-pdel]').forEach((b) => (b.onclick = () => { const x = list.find((y) => y.id === b.dataset.pdel); if (confirm(`حذف المنتج «${x.name}»؟`) && api('product.delete', { id: x.id })) { toast('حُذف المنتج'); pageProducts(); } }));
+    const fi = $('#pr-file');
+    if (fi) fi.onchange = async () => {
+      const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return;
+      let rows;
+      try { rows = /\.csv$/i.test(f.name) || f.type === 'text/csv' ? readCsv(await f.text()) : await readXlsx(await f.arrayBuffer()); }
+      catch (e) { toast(e.message || 'تعذّرت قراءة الملف', true); return; }
+      const hi = rows.findIndex((r) => r.some((c) => String(c).trim()));
+      if (hi < 0) { toast('الملف فارغ', true); return; }
+      const map = mapHeaders(rows[hi]);
+      if (!Object.values(map).includes('name') && !Object.values(map).includes('code')) { toast('لم أجد عمود «اسم المنتج» أو «كود المنتج» في الصف الأول. استخدم نموذج إكسل.', true); return; }
+      const data = rows.slice(hi + 1).map((r) => { const o = {}; Object.entries(map).forEach(([i, k]) => { o[k] = String(r[i] == null ? '' : r[i]).trim(); }); return o; }).filter((o) => o.name || o.code);
+      const dry = api('products.import', { rows: data, dryRun: true }); if (!dry) return;
+      const m = modal('استيراد المنتجات من إكسل', `<p style="margin-top:0">الملف <b>${esc(f.name)}</b>: <span class="num">${data.length}</span> صف.</p>
+        <div class="kpis k3" style="margin-bottom:12px"><div class="kpi"><span>منتجات جديدة</span><b class="num pos">${dry.added}</b></div><div class="kpi"><span>منتجات تُحدَّث (بالكود)</span><b class="num">${dry.updated}</b></div><div class="kpi"><span>صفوف فيها أخطاء</span><b class="num ${dry.errors.length ? 'neg' : ''}">${dry.errors.length}</b></div></div>
+        <p class="small muted">الأعمدة المقروءة: ${Object.values(map).map((k) => (PROD_COLS.find((c) => c[0] === k) || [0, k])[1]).join('، ')}. الخانة الفارغة لا تمسح القيمة الموجودة.</p>
+        ${dry.errors.length ? `<div class="demo-banner" style="max-height:160px;overflow:auto">${dry.errors.slice(0, 50).map((e) => `الصف <span class="num">${e.row}</span>: ${esc(e.message)}`).join('<br>')}</div><p class="small">الصفوف الخاطئة تُتخطى ويُستورد الباقي.</p>` : ''}`,
+        `<button class="btn primary" id="pr-imp" ${dry.added + dry.updated ? '' : 'disabled'}>استيراد ${dry.added + dry.updated} منتج</button>`, 'md');
+      $('#pr-imp').onclick = () => { const r = api('products.import', { rows: data }); if (!r) return; m.close(); toast(`أُضيف ${r.added} وحُدّث ${r.updated}`); pageProducts(); };
+    };
+  }
+  function productModal(x) {
+    const pm = can('prices.manage'), v = x || { code: '', name: '', category: '', unit: 'قطعة', cost: null, retail: null, wholesale: null, maxDiscount: null, qty: 0, minQty: 5, image: '' };
+    let img = v.image || '';
+    const cats = [...new Set((PRODS || []).map((p) => p.category).filter(Boolean))];
+    const nf = (k, label, step) => `<label class="f">${label}<input type="number" min="0" step="${step || '0.001'}" id="pf-${k}" value="${v[k] == null ? '' : v[k]}" dir="ltr"></label>`;
+    const m = modal(x ? 'تعديل المنتج' : 'إضافة منتج جديد', `<div class="pf-top">
+        <label class="logo-drop sm" for="pf-img" id="pf-imgbox">${img ? `<img src="${img}" alt="">` : '<span><b>صورة المنتج</b><br><span class="tiny muted">اختياري</span></span>'}</label><input type="file" id="pf-img" accept="image/*" class="hidden">
+        <div class="grid g2" style="flex:1">
+          <label class="f">كود المنتج<input type="text" id="pf-code" value="${esc(v.code)}" dir="ltr" placeholder="02134"></label>
+          <label class="f">اسم المنتج *<input type="text" id="pf-name" value="${esc(v.name)}" placeholder="مقبض روتو"></label>
+          <label class="f">التصنيف<input type="text" id="pf-category" value="${esc(v.category)}" list="pf-cats" placeholder="إكسسوار، زجاج، قطاعات…"><datalist id="pf-cats">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></label>
+          <label class="f">الوحدة<input type="text" id="pf-unit" value="${esc(v.unit || 'قطعة')}" list="pf-units"><datalist id="pf-units">${QI_UNITS.map((u) => `<option value="${u}">`).join('')}</datalist></label>
+        </div></div>
+      <div class="grid g4" style="margin-top:12px">
+        ${pm ? nf('cost', 'سعر التكلفة') : ''}${nf('retail', 'سعر البيع (مفرد)')}${nf('wholesale', 'سعر البيع (جملة)')}${nf('maxDiscount', 'حد التخفيض المسموح')}
+        ${nf('qty', 'الكمية في المخزن', '1')}${nf('minQty', 'نبّهني عند الكمية', '1')}
+      </div>${!pm ? '<p class="tiny muted">سعر التكلفة لا يظهر إلا لمن يملك صلاحية تحديد الأسعار.</p>' : ''}`,
+      '<button class="btn primary" id="pf-save">حفظ المنتج</button>', 'md');
+    $('#pf-img').onchange = (e) => { const f = e.target.files && e.target.files[0]; if (f) readImage(f, 220, (d) => { img = d; $('#pf-imgbox').innerHTML = `<img src="${d}" alt="">`; }); };
+    $('#pf-save').onclick = () => {
+      const g = (k) => ($('#pf-' + k) ? $('#pf-' + k).value : undefined);
+      const r = api('product.save', { product: { id: x && x.id, code: g('code'), name: g('name'), category: g('category'), unit: g('unit'), cost: pm ? g('cost') : undefined, retail: g('retail'), wholesale: g('wholesale'), maxDiscount: g('maxDiscount'), qty: g('qty'), minQty: g('minQty'), image: img } });
+      if (!r) return; m.close(); toast(x ? 'حُفظ المنتج' : 'أُضيف المنتج'); pageProducts();
+    };
+  }
+
   // ---------- نافذة عامة ----------
   function modal(title, body, foot, cls) {
     const bg = document.createElement('div'); bg.className = 'modal-bg';
@@ -5974,8 +6217,8 @@ var qrcode = function() {
         ${kpi('مبيعات اليوم', fmc(d.today), '◷', 't1')}${kpi('مبيعات الشهر الحالي', fmc(d.month), '▦', 't2')}
         ${kpi('إجمالي الفواتير الصادرة', `<span class="num">${d.invoices}</span>`, '▤', 't3')}${kpi('عدد العملاء المسجلين', `<span class="num">${d.customers}</span>`, '☺', 't4')}
       </div>
-      <div class="kpis k3">
-        ${kpi('المقبوضات هذا الشهر', fmc(d.receiptsMonth), '↓', 't2')}${kpi('ديون مستحقة على العملاء', fmc(d.receivable), '!', 't5')}${kpi('فواتير مبدئية وعروض بخيارات', `<span class="num">${d.drafts}</span>`, '✎', 't3')}
+      <div class="kpis k4">
+        ${kpi('المقبوضات هذا الشهر', fmc(d.receiptsMonth), '↓', 't2')}${kpi('ديون مستحقة على العملاء', fmc(d.receivable), '!', 't5')}${kpi('عدد الأصناف والمنتجات', `<span class="num">${d.products}</span>`, '▣', 't6')}${kpi('فواتير مبدئية وعروض بخيارات', `<span class="num">${d.drafts}</span>`, '✎', 't3')}
       </div>
       <div class="home-grid">
         <section class="card"><h2>أحدث الفواتير المسجلة</h2>
@@ -5988,6 +6231,11 @@ var qrcode = function() {
           ${d.topDebtors.length ? `<div class="tw"><table><thead><tr><th>العميل</th><th class="n">الرصيد</th><th></th></tr></thead><tbody>
             ${d.topDebtors.map((c) => `<tr><td><b>${esc(c.name)}</b><div class="tiny muted num">${esc(c.phone)}</div></td><td class="n"><b class="neg">${fmc(c.balance)}</b></td><td><a class="btn sm" href="#/reports/statement/${c.id}">كشف</a></td></tr>`).join('')}</tbody></table></div>`
             : '<div class="empty">لا توجد ديون مستحقة على العملاء المسجلين.</div>'}
+        </section>
+        <section class="card home-low"><h2>تنبيهات نفاد المخزون</h2>
+          ${d.lowStock.length ? `<div class="tw"><table><thead><tr><th>المنتج</th><th>التصنيف</th><th class="n">الكمية المتبقية</th><th class="n">سعر المفرد</th></tr></thead><tbody>
+            ${d.lowStock.map((x) => `<tr class="click" data-href="#/products"><td><b>${esc(x.name)}</b>${x.code ? ` <span class="tiny muted num">${esc(x.code)}</span>` : ''}</td><td>${esc(x.category || '—')}</td><td class="n"><span class="badge bad num">${x.qty}</span></td><td class="n">${x.retail == null ? '—' : fm(x.retail)}</td></tr>`).join('')}</tbody></table></div>`
+            : `<div class="empty ok-text">${d.products ? 'المخزون متوفر بحالة ممتازة.' : 'لا توجد منتجات مسجلة بعد.'}</div>`}
         </section>
       </div>`;
     bindRows();

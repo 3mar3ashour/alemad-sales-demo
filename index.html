@@ -7,7 +7,7 @@
 <title>العماد — المبيعات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>:root{
   /* ألمنيوم فاتح للخلفية، جرافيت مؤكسد للنص والهيدر، وتركواز حافة الزجاج للأفعال */
   --bg:#eef1f4; --surface:#ffffff; --surface-2:#f6f8fa; --ink:#15202b; --ink-2:#384452; --muted:#66717e;
@@ -15,7 +15,7 @@
   --brand:#17212c; --brand-2:#223040; --edge:#46c3cb;
   --ok:#1f7a4f; --ok-soft:#e3f3ea; --warn:#93600e; --warn-soft:#fbf1dd; --bad:#b42318; --bad-soft:#fde9e7;
   --radius:14px; --r-field:10px; --shadow:0 1px 2px rgba(21,32,43,.05),0 8px 24px -12px rgba(21,32,43,.18);
-  font-family:'Alexandria',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  font-family:'IBM Plex Sans Arabic','Alexandria',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Alexandria',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;font-size:15px;line-height:1.55}
@@ -30,19 +30,8 @@ a{color:var(--accent)}
 
 /* ---------- الهيكل ---------- */
 /* شريط واحد كمقطع ألمنيوم مؤكسد: لمعة رفيعة أعلاه، وحافة زجاج تحت القسم الحالي */
-.topbar{background:linear-gradient(180deg,#1e2a37 0%,var(--brand) 100%);color:#fff;position:sticky;top:0;z-index:20;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 18px -10px rgba(10,18,28,.6)}
-.topbar-in{max-width:1240px;margin:0 auto;padding:12px 20px 8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;letter-spacing:0}
 .brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(160deg,#12939d,var(--accent));display:grid;place-items:center;font-size:19px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.2)}
 .brand small{display:block;font-weight:500;font-size:12px;color:#9fb0bf}
-.who{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:#b6c2ce}
-.who select{background:var(--brand-2);border:1px solid #33475a;color:#fff;border-radius:var(--r-field);padding:6px 10px;min-height:0;max-width:190px}
-.nav{background:transparent}
-.nav-in{max-width:1240px;margin:0 auto;padding:0 12px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-.nav a{padding:10px 12px 11px;text-decoration:none;color:#aebbc7;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;transition:color .15s}
-.nav a:hover{color:#fff}
-.nav a.on{color:#fff;border-bottom-color:var(--edge)}
-main{max-width:1240px;margin:0 auto;padding:26px 20px 70px}
 .page-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .page-head h1{margin:0;font-size:28px;font-weight:800;line-height:1.25}
 .page-head .actions{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
@@ -202,9 +191,6 @@ td.ico .shape{margin:auto}
   main{padding:14px 16px 60px}
   .g2,.g3{grid-template-columns:minmax(0,1fr)}
   .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .brand small{display:none}
-  .who{margin-inline-start:0;width:100%}
-  .who select{max-width:none;flex:1}
   .page-head h1{font-size:20px}
   .doc{padding:14px}
   .doc-meta{grid-template-columns:minmax(0,1fr)}
@@ -549,8 +535,6 @@ details.fold[open]>summary{margin-bottom:14px}
 
 /* هوية النظام */
 .brand-logo{width:38px;height:38px;object-fit:contain;border-radius:10px;background:#fff;padding:3px}
-.top-new{margin-inline-start:auto;min-height:36px;padding:6px 14px;font-size:14px}
-.top-new + .who,.top-voice + .who{margin-inline-start:12px}
 .ui-sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line-2);cursor:pointer;padding:0}
 .ui-sw.on{box-shadow:0 0 0 3px var(--ink)}
 .logo-drop.sm{width:120px;height:120px}
@@ -592,7 +576,6 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
 @media (max-width:900px){
   .kpis.k4,.kpis.k3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .home-grid,.rep-f{grid-template-columns:1fr}
-  .top-new{order:3;margin-inline-start:0}
   .rv-dl > div{grid-template-columns:1fr;gap:2px}
 }
 .kpi{overflow:hidden}
@@ -617,7 +600,6 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
 .qi-stock:not(:empty){margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--line-2)}
 
 /* التلقين الصوتي */
-.top-voice{min-height:36px;width:40px;padding:0;margin-inline-start:6px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
 .voice-btn{display:inline-flex;align-items:center;gap:6px}
 .voice-btn svg{width:18px;height:18px}
 .vtop{display:flex;gap:18px;align-items:center;margin-bottom:16px}
@@ -651,9 +633,103 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
   .vcs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .vtop{gap:12px}
   .vmic{width:64px;height:64px}
-  .top-voice{order:3}
 }
 .modal.voice .tw table.vext{min-width:0;width:100%}
+
+/* ===== الإطار: شريط جانبي في الحاسوب، شريط سفلي في الهاتف ===== */
+:root{--side-w:248px;--side-mini:76px;--ease:cubic-bezier(.22,1,.36,1)}
+.num,.money,td.n,.kpi b{font-variant-numeric:tabular-nums}
+.side{position:fixed;top:0;bottom:0;inset-inline-start:0;width:var(--side-w);z-index:30;color:#fff;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#1b2633 0%,var(--brand) 100%);box-shadow:-8px 0 30px -18px rgba(10,18,28,.7);transition:width .25s var(--ease)}
+.shell{margin-inline-start:var(--side-w);min-height:100vh;transition:margin .25s var(--ease)}
+main{max-width:1240px;margin:0 auto;padding:26px 24px 70px}
+.side-head{display:flex;align-items:center;gap:8px;padding:18px 16px 14px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:17px;flex:1;min-width:0}
+.brand > div:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font-weight:400;font-size:11.5px;color:#9fb0bf;overflow:hidden;text-overflow:ellipsis}
+.brand-mark,.brand-logo{flex:none}
+.side-mini-btn{flex:none;width:32px;height:32px;border-radius:9px;border:0;background:rgba(255,255,255,.06);color:#b6c2ce;display:grid;place-items:center;cursor:pointer;transition:background .15s}
+.side-mini-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+.side-mini-btn svg{transition:transform .25s var(--ease)}
+.side-acts{display:flex;gap:8px;padding:0 16px 14px}
+.top-new{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-size:15px;box-shadow:0 8px 20px -10px var(--accent)}
+.top-voice{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);color:#fff}
+.top-voice:hover{background:rgba(255,255,255,.16)}
+.nav{position:relative;flex:1;overflow-y:auto;padding:8px 12px;scrollbar-width:none}
+.nav-in{display:grid;gap:3px;position:relative}
+.nav-ind{position:absolute;inset-inline:12px;top:8px;height:44px;border-radius:12px;background:rgba(255,255,255,.1);box-shadow:inset 3px 0 0 var(--edge);
+  transition:transform .32s var(--ease),height .32s var(--ease),opacity .2s;pointer-events:none}
+[dir=rtl] .nav-ind{box-shadow:inset -3px 0 0 var(--edge)}
+.nav a{position:relative;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#aebbc7;text-decoration:none;font-weight:500;white-space:nowrap;transition:color .15s,background .15s}
+.nav a:hover{color:#fff;background:rgba(255,255,255,.04)}
+.nav a.on{color:#fff;font-weight:600}
+.nav a .ic{flex:none}
+.who{display:flex;flex-direction:column;gap:6px;padding:14px 16px 18px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#9fb0bf}
+.who select{background:var(--brand-2);border:1px solid #33475a;color:#fff;border-radius:var(--r-field);padding:6px 10px;min-height:38px;width:100%}
+.tabbar{display:none}
+@keyframes pagein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main.page-in{animation:pagein .25s var(--ease)}
+@media (prefers-reduced-motion:reduce){main.page-in{animation:none}.side,.shell,.nav-ind{transition:none}}
+body.side-mini .side{width:var(--side-mini)}
+body.side-mini .shell{margin-inline-start:var(--side-mini)}
+body.side-mini .brand > div:last-child,body.side-mini .nav a .lb,body.side-mini .who,body.side-mini .top-new span{display:none}
+body.side-mini .side-head{flex-direction:column;gap:10px;padding:16px 0 10px}
+body.side-mini .side-mini-btn svg{transform:rotate(180deg)}
+body.side-mini .side-acts{flex-direction:column;padding:0 14px}
+body.side-mini .top-new{padding:0;width:48px;height:44px}
+body.side-mini .top-voice{width:48px;height:44px;border-radius:12px}
+body.side-mini .nav{padding:8px 14px}
+body.side-mini .nav a{justify-content:center;padding:11px 0}
+@media (min-width:768px) and (max-width:1023px){
+.side{width:var(--side-mini)}
+.shell{margin-inline-start:var(--side-mini)}
+.brand > div:last-child,.nav a .lb,.who,.top-new span{display:none}
+.side-head{flex-direction:column;gap:10px;padding:16px 0 10px}
+.side-mini-btn svg{transform:rotate(180deg)}
+.side-acts{flex-direction:column;padding:0 14px}
+.top-new{padding:0;width:48px;height:44px}
+.top-voice{width:48px;height:44px;border-radius:12px}
+.nav{padding:8px 14px}
+.nav a{justify-content:center;padding:11px 0}
+  .side-mini-btn{display:none}
+}
+@media (max-width:767px){
+  .side{position:sticky;bottom:auto;width:auto;height:auto;flex-direction:row;align-items:center;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));box-shadow:0 6px 18px -10px rgba(10,18,28,.6)}
+  .side-head{padding:0;flex:1}
+  .side-mini-btn,.nav,.who,.top-new{display:none}
+  .side-acts{padding:0}
+  .top-voice{width:42px;height:42px;border-radius:50%}
+  .shell{margin:0}
+  main{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;position:fixed;inset-inline:0;bottom:0;z-index:40;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.86);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);
+    border-top:1px solid var(--line);box-shadow:0 -10px 30px -18px rgba(10,18,28,.35)}
+  .tb{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:50px;justify-content:center;font:inherit;font-size:11px;font-weight:500;color:var(--muted);text-decoration:none;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tb-i{display:grid;place-items:center;width:52px;height:30px;border-radius:999px;transition:background .25s var(--ease),color .2s,transform .2s var(--ease)}
+  .tb.on{color:var(--accent);font-weight:700}
+  .tb.on .tb-i{background:var(--accent-soft);color:var(--accent)}
+  .tb:active .tb-i{transform:scale(.9)}
+  .tb-new{justify-self:center;width:58px;height:58px;margin-top:-26px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--accent),var(--accent-2));
+    box-shadow:0 12px 24px -10px var(--accent),0 0 0 5px var(--bg);transition:transform .15s var(--ease);-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none}
+  .tb-new:active{transform:scale(.92)}
+  .page-head .actions{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding-bottom:2px}
+  .page-head .actions > *{flex:none}
+  #qi-voice{display:none}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+  .modal-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+.msheet-bg{position:fixed;inset:0;z-index:60;background:rgba(14,22,32,0);transition:background .22s;display:flex;align-items:flex-end}
+.msheet-bg.in{background:rgba(14,22,32,.45)}
+.msheet{width:100%;background:var(--surface);border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s var(--ease)}
+.msheet-bg.in .msheet{transform:none}
+.msheet-grip{display:block;width:42px;height:5px;border-radius:9px;background:var(--line-2);margin:0 auto 14px}
+.msheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.msheet-it{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:12.5px;font-weight:500;text-align:center}
+.msheet-it svg{color:var(--accent);width:24px;height:24px}
+.msheet-who{margin-top:14px}
+@media print{.side,.tabbar,.msheet-bg{display:none!important}.shell{margin:0!important}main{padding:0!important}}
+body.viewer .side,body.viewer .tabbar{display:none}
+body.viewer .shell{margin:0}
 </style>
 </head>
 <body>
@@ -4610,32 +4686,126 @@ var qrcode = function() {
     return `<nav class="tabs" aria-label="أقسام الإعدادات">${t.filter((x) => !x[2] || can(x[2])).map((x) => `<a href="${x[0]}" class="${x[0] === active ? 'on' : ''}">${x[1]}</a>`).join('')}</nav>`;
   }
   const MIC_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></svg>';
+  // أيقونات بأسلوب Lucide (مضمّنة فتعمل دون إنترنت)
+  const IC = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+    quick: '<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    invoices: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/>',
+    quotes: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+    customers: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    products: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+    reports: '<path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    more: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    chev: '<path d="m9 18 6-6-6-6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    down: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+    alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+    pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  };
+  const icon = (k, sz) => `<svg class="ic" viewBox="0 0 24 24" width="${sz || 20}" height="${sz || 20}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k] || ''}</svg>`;
+  const navIcon = (href) => href.slice(2);
+  // الشريط الجانبي في الحاسوب، والشريط السفلي في الهاتف
   function frame() {
     const users = api('users.list', {}) || [];
+    if (lsGet('alemad.side.mini') === '1') document.body.classList.add('side-mini');
     document.body.innerHTML = `
-      <header class="topbar"><div class="topbar-in">
-        <div class="brand" id="brand"><div class="brand-mark">ع</div><div>العماد<small>منظومة المبيعات</small></div></div>
-        <a class="btn primary top-new" href="#/quick/new" id="top-new">+ إنشاء فاتورة جديدة</a>
-        <a class="btn top-voice" href="#/quick/new" id="top-voice" title="فاتورة جديدة بالتلقين الصوتي" aria-label="فاتورة جديدة بالتلقين الصوتي">${MIC_SVG}</a>
-        <div class="who"><span>المستخدم:</span>
+      <aside class="topbar side" id="side" aria-label="القائمة الرئيسية">
+        <div class="side-head"><div class="brand" id="brand"><div class="brand-mark">ع</div><div>العماد<small>منظومة المبيعات</small></div></div>
+          <button class="side-mini-btn" id="side-mini" aria-label="طي القائمة" title="طي القائمة">${icon('chev', 18)}</button></div>
+        <div class="side-acts">
+          <a class="btn primary top-new" href="#/quick/new" id="top-new" title="فاتورة جديدة (N)">${icon('plus', 18)}<span>فاتورة جديدة</span></a>
+          <a class="btn top-voice" href="#/quick/new" id="top-voice" title="فاتورة جديدة بالتلقين الصوتي" aria-label="فاتورة جديدة بالتلقين الصوتي">${MIC_SVG}</a>
+        </div>
+        <nav class="nav" aria-label="الأقسام"><span class="nav-ind" id="nav-ind" aria-hidden="true"></span><div class="nav-in" id="nav"></div></nav>
+        <div class="who"><span>المستخدم</span>
           <select id="who" aria-label="تبديل المستخدم">${users.map((u) => `<option value="${u.id}" ${u.id === userId ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>
         </div>
-      </div>
-      <nav class="nav" aria-label="الأقسام"><div class="nav-in" id="nav"></div></nav></header>
-      <div id="subnav" class="subnav"></div>
-      <main id="main"></main>`;
+      </aside>
+      <div class="shell"><div id="subnav" class="subnav"></div><main id="main"></main></div>
+      <nav class="tabbar" id="tabbar" aria-label="التنقل السريع"></nav>`;
     $('#who').onchange = (e) => { userId = e.target.value; lsSet('alemad.user', userId); route(); };
+    $('#side-mini').onclick = () => { const on = document.body.classList.toggle('side-mini'); lsSet('alemad.side.mini', on ? '1' : '0'); setTimeout(moveInd, 260); };
     if (CUSTOMER) { const w = $('.who'); if (w) w.parentNode.removeChild(w); }
     let canStore = true;
     try { localStorage.setItem('alemad.probe', '1'); localStorage.removeItem('alemad.probe'); } catch (e) { canStore = false; }
-    if (!canStore) $('.topbar').insertAdjacentHTML('afterend', '<div class="demo-banner" style="margin:0;border-radius:0;text-align:center">هذا العرض لا يسمح بحفظ البيانات. افتح الملف في Chrome أو Safari مباشرة ليُحفظ عملك.</div>');
+    if (!canStore) $('.shell').insertAdjacentHTML('afterbegin', '<div class="demo-banner" style="margin:0;border-radius:0;text-align:center">هذا العرض لا يسمح بحفظ البيانات. افتح الملف في Chrome أو Safari مباشرة ليُحفظ عملك.</div>');
+    window.addEventListener('resize', moveInd);
+  }
+  const navItems = () => NAV.filter((n) => (!n[2] || can(n[2])) && !(CUSTOMER && n[0] === '#/settings'));
+  // مؤشر القسم النشط ينزلق إليه
+  function moveInd() {
+    const ind = $('#nav-ind'), a = $('#nav a.on');
+    if (!ind) return;
+    if (!a || !a.offsetParent) { ind.style.opacity = '0'; return; }
+    ind.style.opacity = '1'; ind.style.height = a.offsetHeight + 'px'; ind.style.transform = `translateY(${a.offsetTop}px)`;
   }
   function setNav(active) {
-    $('#nav').innerHTML = NAV.filter((n) => (!n[2] || can(n[2])) && !(CUSTOMER && n[0] === '#/settings')).map((n) => `<a href="${n[0]}" class="${active === n[0] ? 'on' : ''}">${n[1]}</a>`).join('');
+    $('#nav').innerHTML = navItems().map((n) => `<a href="${n[0]}" class="${active === n[0] ? 'on' : ''}" title="${n[1]}">${icon(navIcon(n[0]))}<span class="lb">${n[1]}</span></a>`).join('');
+    requestAnimationFrame(moveInd);
+    // الشريط السفلي (الهاتف): الرئيسية، الفواتير، + فاتورة، العملاء، المزيد
+    const inv = ['#/quick', '#/invoices', '#/quotes'].includes(active), main = ['#/home', '#/customers'];
+    const more = active && !inv && !main.includes(active);
+    const tb = (href, lb, ic, on) => `<a href="${href}" class="tb ${on ? 'on' : ''}"><span class="tb-i">${icon(ic, 22)}</span><span>${lb}</span></a>`;
+    $('#tabbar').innerHTML = tb('#/home', 'الرئيسية', 'home', active === '#/home') + tb('#/quick', 'الفواتير', 'quick', inv)
+      + (can('quote.edit') ? `<a href="#/quick/new" class="tb-new" id="tb-new" aria-label="فاتورة جديدة (اضغط مطولًا للتلقين الصوتي)">${icon('plus', 28)}</a>` : '')
+      + tb('#/customers', 'العملاء', 'customers', active === '#/customers')
+      + `<button class="tb ${more ? 'on' : ''}" id="tb-more" aria-haspopup="dialog"><span class="tb-i">${icon('more', 22)}</span><span>المزيد</span></button>`;
+    $('#tb-more').onclick = openMore;
+    const tn = $('#tb-new');
+    if (tn) { let t = null, long = false;
+      tn.onpointerdown = () => { long = false; t = setTimeout(() => { long = true; if (navigator.vibrate) navigator.vibrate(20); sessionStorage.setItem('alemad.voice.open', '1'); if (location.hash === '#/quick/new') route(); else location.hash = '#/quick/new'; }, 550); };
+      tn.onpointerup = tn.onpointerleave = () => clearTimeout(t);
+      tn.onclick = (e) => { if (long) e.preventDefault(); };
+      tn.oncontextmenu = (e) => e.preventDefault(); }
   }
+  // «المزيد» في الهاتف: بقية الأقسام وتبديل المستخدم في لوحة تنزلق من الأسفل
+  function openMore() {
+    const users = CUSTOMER ? [] : api('users.list', {}, { silent: true }) || [];
+    const rest = navItems().filter((n) => !['#/home', '#/customers'].includes(n[0]));
+    const bg = document.createElement('div'); bg.className = 'msheet-bg';
+    bg.innerHTML = `<div class="msheet" role="dialog" aria-modal="true" aria-label="المزيد"><span class="msheet-grip"></span>
+      <div class="msheet-grid">${rest.map((n) => `<a href="${n[0]}" class="msheet-it">${icon(navIcon(n[0]), 24)}<span>${n[1]}</span></a>`).join('')}
+        ${can('quote.edit') ? `<a href="#/quick/new" class="msheet-it" id="sh-voice">${MIC_SVG}<span>فاتورة بالصوت</span></a>` : ''}</div>
+      ${users.length ? `<label class="f msheet-who">المستخدم<select id="who-m">${users.map((u) => `<option value="${u.id}" ${u.id === userId ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select></label>` : ''}</div>`;
+    document.body.appendChild(bg);
+    requestAnimationFrame(() => bg.classList.add('in'));
+    const close = () => { bg.classList.remove('in'); setTimeout(() => bg.parentNode && bg.parentNode.removeChild(bg), 220); };
+    bg.onclick = (e) => { if (e.target === bg || e.target.closest('a')) close(); };
+    const v = $('#sh-voice', bg); if (v) v.onclick = () => { sessionStorage.setItem('alemad.voice.open', '1'); if (location.hash === '#/quick/new') setTimeout(route, 0); };
+    const w = $('#who-m', bg); if (w) w.onchange = () => { userId = w.value; lsSet('alemad.user', userId); const d = $('#who'); if (d) d.value = userId; close(); route(); };
+  }
+  // حيوية الواجهة: مكتبة Motion (تُحمَّل عند الحاجة)، وإن لم تتوفر تكفي حركة CSS
+  let MOTION = null, motionTried = false;
+  const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function loadMotion() {
+    if (motionTried) return Promise.resolve(MOTION);
+    motionTried = true;
+    return import('https://cdn.jsdelivr.net/npm/motion@11/+esm').then((m) => (MOTION = m)).catch(() => null);
+  }
+  function animatePage() {
+    const main = $('#main'); if (!main || reduced()) return;
+    main.classList.remove('page-in'); void main.offsetWidth; main.classList.add('page-in');
+    loadMotion().then((M) => {
+      if (!M || !M.animate) return;
+      const els = $$('#main > * > .card, #main > .card, #main .kpi, #main .split > div > .card, #main .split aside .card').slice(0, 24);
+      if (els.length) M.animate(els, { opacity: [0, 1], transform: ['translateY(10px)', 'translateY(0)'] }, { duration: 0.4, delay: M.stagger(0.04), ease: [0.22, 1, 0.36, 1] });
+      $$('#main .kpi b > .num').forEach((el) => { const n = Number(el.textContent.trim()); if (Number.isInteger(n) && n > 0 && n < 100000) M.animate(0, n, { duration: 0.7, ease: 'easeOut', onUpdate: (x) => (el.textContent = Math.round(x)) }); });
+    });
+  }
+  // اختصارات لوحة المفاتيح: N فاتورة جديدة، / البحث، Ctrl+Enter حفظ
+  document.addEventListener('keydown', (e) => {
+    const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { const b = $('#qi-save') || $('#main .btn.primary[id$="save"]'); if (b && !document.querySelector('.modal-bg')) { e.preventDefault(); b.click(); } return; }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.modal-bg,.msheet-bg')) return;
+    if ((e.key === 'n' || e.key === 'N' || e.key === 'ى') && can('quote.edit')) { e.preventDefault(); location.hash = '#/quick/new'; }
+    else if (e.key === '/') { const sIn = $('#main input[type="search"]'); if (sIn) { e.preventDefault(); sIn.focus(); } }
+  });
   function route() {
     LOCKED.clear();
-    $$('.modal-bg,.pv-bg').forEach((el) => el.parentNode.removeChild(el)); // لا تبقى نافذة أو معاينة مفتوحة بعد الانتقال
+    $$('.modal-bg,.pv-bg,.msheet-bg').forEach((el) => el.parentNode.removeChild(el)); // لا تبقى نافذة أو معاينة مفتوحة بعد الانتقال
     document.body.style.overflow = '';
     loadSession(); applyBrand();
     const h = location.hash || '#/quick'; // الفاتورة السريعة أول ما يفتح
@@ -4651,6 +4821,7 @@ var qrcode = function() {
       home: pageHome, customers: pageCustomers, products: pageProducts, receipt: () => pageReceipt(id, sub), reports: () => pageReports(id || 'statement', sub), quick: () => (id ? pageQuick(id) : pageQuickList()) };
     setNav('#/' + (page === 'quote' ? 'quotes' : page === 'invoice' ? 'invoices' : page === 'receipt' ? 'customers' : SETTINGS_PAGES.includes(page) ? 'settings' : page));
     (map[page] || pageQuickList)(id);
+    animatePage();
   }
   const noAccess = () => `<div class="card empty">لا تملك صلاحية عرض المبيعات. اطلبها من مالك النظام أو مدير النظام.</div>`;
 
@@ -5565,11 +5736,12 @@ var qrcode = function() {
   // ---------- هوية الفاتورة: الألوان والخط والعلامة المائية ----------
   const DOC_FONTS = ['Alexandria', 'Tajawal', 'Cairo', 'IBM Plex Sans Arabic', 'Noto Kufi Arabic', 'Readex Pro', 'Almarai'];
   function ensureFont(name) {
-    if (!name || name === 'Alexandria' || !DOC_FONTS.includes(name)) return;
+    if (!name || name === 'Alexandria' || name === 'IBM Plex Sans Arabic' || !DOC_FONTS.includes(name)) return;
     const id = 'docfont-' + name.replace(/\s+/g, '-');
     if (document.getElementById(id)) return;
     const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@400;500;700;800&display=swap';
+    const W = { 'IBM Plex Sans Arabic': '400;500;600;700', 'Readex Pro': '400;500;600;700', Almarai: '400;700;800' }[name] || '400;500;700;800'; // وزن غير موجود يُفشل تحميل الخط كله
+    l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + W + '&display=swap';
     document.head.appendChild(l);
   }
   const xmlEsc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -6171,7 +6343,7 @@ var qrcode = function() {
     const col = /^#[0-9a-f]{6}$/i.test(st.uiColor || '') ? st.uiColor : '';
     ['--accent', '--accent-2', '--accent-soft', '--edge'].forEach((k) => r.removeProperty(k));
     if (col) { r.setProperty('--accent', col); r.setProperty('--accent-2', mixHex(col, '#000000', 0.18)); r.setProperty('--accent-soft', mixHex(col, '#ffffff', 0.88)); r.setProperty('--edge', mixHex(col, '#ffffff', 0.35)); }
-    const f = st.uiFont && DOC_FONTS.includes(st.uiFont) ? st.uiFont : 'Alexandria';
+    const f = st.uiFont && DOC_FONTS.includes(st.uiFont) ? st.uiFont : 'IBM Plex Sans Arabic';
     if (f !== 'Alexandria') ensureFont(f);
     const fam = `'${f}',Alexandria,system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif`;
     document.documentElement.style.fontFamily = fam; document.body.style.fontFamily = fam;
@@ -6189,7 +6361,7 @@ var qrcode = function() {
   }
   function pageSystem() {
     const s = CAT.settings, mc = can('catalog.manage'), dis = mc ? '' : 'disabled';
-    const col = s.uiColor || '#0a7c86', font = s.uiFont || 'Alexandria';
+    const col = s.uiColor || '#0a7c86', font = s.uiFont || 'IBM Plex Sans Arabic';
     DOC_FONTS.forEach(ensureFont);
     $('#main').innerHTML = `<div class="page-head"><h1>واجهة النظام</h1><span class="muted small">اسم النظام وشعاره وخطه ولونه كما يظهر لموظفي المبيعات. هوية الفاتورة المطبوعة في «إعدادات الفاتورة».</span></div>
       ${!mc ? '<div class="demo-banner">عرض فقط: التعديل لمن يملك صلاحية الكتالوج.</div>' : ''}
@@ -6559,11 +6731,11 @@ var qrcode = function() {
     $('#main').innerHTML = `<div class="page-head"><h1>الرئيسية والإحصائيات</h1>
         <div class="actions">${rc ? '<button class="btn" id="h-rv">سند قبض</button>' : ''}${ed ? '<button class="btn" id="h-cu">إضافة عميل</button><a class="btn primary" href="#/quick/new">فاتورة سريعة جديدة</a>' : ''}</div></div>
       <div class="kpis k4">
-        ${kpi('مبيعات اليوم', fmc(d.today), '◷', 't1')}${kpi('مبيعات الشهر الحالي', fmc(d.month), '▦', 't2')}
-        ${kpi('إجمالي الفواتير الصادرة', `<span class="num">${d.invoices}</span>`, '▤', 't3')}${kpi('عدد العملاء المسجلين', `<span class="num">${d.customers}</span>`, '☺', 't4')}
+        ${kpi('مبيعات اليوم', fmc(d.today), icon('clock'), 't1')}${kpi('مبيعات الشهر الحالي', fmc(d.month), icon('cal'), 't2')}
+        ${kpi('إجمالي الفواتير الصادرة', `<span class="num">${d.invoices}</span>`, icon('invoices'), 't3')}${kpi('عدد العملاء المسجلين', `<span class="num">${d.customers}</span>`, icon('customers'), 't4')}
       </div>
       <div class="kpis k4">
-        ${kpi('المقبوضات هذا الشهر', fmc(d.receiptsMonth), '↓', 't2')}${kpi('ديون مستحقة على العملاء', fmc(d.receivable), '!', 't5')}${kpi('عدد الأصناف والمنتجات', `<span class="num">${d.products}</span>`, '▣', 't6')}${kpi('فواتير مبدئية وعروض بخيارات', `<span class="num">${d.drafts}</span>`, '✎', 't3')}
+        ${kpi('المقبوضات هذا الشهر', fmc(d.receiptsMonth), icon('down'), 't2')}${kpi('ديون مستحقة على العملاء', fmc(d.receivable), icon('alert'), 't5')}${kpi('عدد الأصناف والمنتجات', `<span class="num">${d.products}</span>`, icon('products'), 't6')}${kpi('فواتير مبدئية وعروض بخيارات', `<span class="num">${d.drafts}</span>`, icon('pen'), 't3')}
       </div>
       <div class="home-grid">
         <section class="card"><h2>أحدث الفواتير المسجلة</h2>

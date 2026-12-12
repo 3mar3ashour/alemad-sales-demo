@@ -483,26 +483,12 @@ details.fold[open]>summary{margin-bottom:14px}
 .qi-qty{display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(auto-fill,minmax(110px,1fr));gap:12px;align-items:end}
 .qi-qty .qi-m2 input{font-size:22px;font-weight:700;min-height:52px}
 .qi-qty input{font-weight:600}
-.qi-pick{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line)}
-.qi-pick-t{font-weight:700;padding-top:7px;font-size:14px}
-.picks{display:flex;flex-wrap:wrap;gap:6px}
-.pick{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-2);line-height:1.35}
-.pick small{font-weight:500;font-size:11px;color:var(--muted)}
-.pick:hover{border-color:var(--accent)}
-.pick.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-.pick.on small{color:var(--accent)}
-.qi-opts{margin-top:12px}
-.qi-opts tbody tr{cursor:pointer}
-.qi-opts tbody tr.on td{background:var(--accent-soft)}
-.qi-opts td{vertical-align:middle}
-.qi-opts td:last-child{white-space:nowrap}
 .qp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .qp-t input{min-height:38px}
 .qp-pk th{vertical-align:bottom}
 .qp-pk th input{min-height:34px;font-weight:700;max-width:140px}
 .qp-pk td input{min-height:36px;margin-bottom:4px;min-width:120px}
 @media (max-width:900px){.qp-grid{grid-template-columns:minmax(0,1fr)}.tw table.qp-pk{min-width:640px}}
-@media (max-width:600px){.qi-pick{grid-template-columns:minmax(0,1fr)}.qi-pick-t{padding-top:0}}
 .qi-miss{color:var(--warn)}
 .qi-miss:empty{display:none}
 
@@ -715,15 +701,6 @@ body.viewer .shell{margin:0}
 .qs:first-of-type{border-top:0;padding-top:0}
 .qs-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .qs-h b{font-size:15px}
-.qs-rows{display:grid;gap:8px}
-.qr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 90px 36px;gap:8px;align-items:center}
-.qr select,.qr input{min-height:42px}
-.qr-q{position:relative;margin:0}
-.qr-q input{padding-inline-end:46px}
-.qr-q span{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);pointer-events:none}
-.qr-p{margin:0}
-.qr-t{text-align:end;font-size:14px}
-.qr input.auto::placeholder{color:var(--ink);opacity:.75}
 input.miss{border-color:#e7a5a0;background:var(--bad-soft)}
 input.ovr{border-color:var(--accent);background:var(--accent-soft)}
 .qs-add{margin-top:8px}
@@ -735,13 +712,50 @@ input.ovr{border-color:var(--accent);background:var(--accent-soft)}
 .ok-dot{font-style:normal;color:var(--ok)}
 .ofoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .ofoot b{font-size:17px}
+/* اختيار بالضغط: القطاع ← النوع ← اللون، والسحاب، والإكسسوار، والزجاج */
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.pick{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:46px;min-width:76px;padding:7px 16px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer;transition:border-color .15s,background .15s,transform .1s;touch-action:manipulation}
+.pick small{font-size:12px;font-weight:500;color:var(--muted)}
+.pick:hover{border-color:var(--accent)}
+.pick:active{transform:scale(.97)}
+.pick.on{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.pick.on small{color:var(--accent)}
+.pick:disabled{cursor:default;opacity:.8}
+.qs-edit{margin-inline-start:auto;font-size:13px;color:var(--accent);text-decoration:none}
+.qline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;padding:8px 12px;border-radius:12px;background:var(--surface-2)}
+.qline > .num{font-weight:700;font-size:16px}
+.qline small{color:var(--muted);font-size:12px}
+.qline i{font-style:normal;color:var(--muted)}
+.qline b.num{margin-inline-start:auto;font-size:16px}
+.qline .qprice{width:110px;min-height:40px}
+.qline .qqty{width:84px;min-height:40px;text-align:center}
+.qline input.auto::placeholder{color:var(--ink);opacity:.8}
+.qline .ql-n{font-weight:600;min-width:60px}
+.qstep{display:inline-flex;align-items:center;gap:4px}
+.qstep button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);font:inherit;font-size:20px;line-height:1;cursor:pointer;touch-action:manipulation}
+.qstep button:active{background:var(--accent-soft)}
+/* المقاسات */
+.qa-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.qa-row .f{margin:0}
+.qi-area input[readonly]{background:var(--surface-2)}
+.pcs{margin-top:12px;display:grid;gap:6px}
+.pcs-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.1fr) 36px;gap:6px;align-items:center}
+.pcs-r input{min-height:40px;font-size:15px!important;font-weight:500!important;max-width:none!important}
+.pcs-h{font-size:12px;color:var(--muted)}
+.pcs-a{display:flex;gap:6px;align-items:baseline}
+.pcs-a s{font-size:12px;color:var(--muted)}
+.pcs .btn.sm:last-child{justify-self:start}
+/* صفحة الأسعار */
+.qp-sh,.qp-th{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.qp-sh input{font-size:18px;font-weight:700;min-height:46px}
+.qp-th input{font-weight:600}
+.qp-type{padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--surface-2)}
 @media (max-width:600px){
-  .qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;row-gap:6px}
-  .qr select{grid-column:1/3}
-  .qr .btn{grid-column:3;grid-row:1}
-  .qr-q{grid-column:1}
-  .qr-p{grid-column:2}
-  .qr-t{grid-column:1/-1;text-align:start;font-size:13px;color:var(--muted)}
+  .pick{min-width:0;flex:1 1 calc(33% - 8px);padding:7px 10px}
+  .qline .qprice{width:96px}
+  .pcs-r{grid-template-columns:repeat(3,minmax(0,1fr)) 36px}
+  .pcs-r .pcs-a{grid-column:1/4;grid-row:2;font-size:13px}
+  .pcs-h span:nth-child(4){display:none}
 }
 /* ===== الفواتير: تصفية وبحث ===== */
 .docf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
@@ -1275,20 +1289,36 @@ body.voicing main{padding-bottom:200px}
   // ---------- الفاتورة السريعة بخيارات: المادة × الإكسسوار × الزجاج، كلها بالمتر المربع ----------
   // سعر PVC أبيض كومبن (435) والزجاج الدبل مع الديكور (195) والمسطح (75) من فاتورة الدفتر الورقي للعميل.
   // أسعار المتر للإكسسوار والألمنيوم والزجاج العادي لم ترد فيه، فتبقى فارغة (null) حتى يحددها المالك.
+  // الأسعار: القطاع (PVC، ألمنيوم...) ← النوع أو الشركة ← اللون، ولكل لون سعر المتر وسعر متر السحاب. الإكسسوار بالقطعة، والزجاج بالمتر
   function defaultQuickPricing() {
+    const col = (p) => ['أبيض', 'أسود'].map((n, i) => ({ id: p + '-' + i, name: n, price: null, slide: null }));
+    const komp = col('qc-komp'); komp[0].price = 435;
     return {
-      products: [{ id: 'qp-pvc', name: 'PVC أبيض كومبن', price: 435 }, { id: 'qp-alu', name: 'ألمنيوم', price: null }],
-      packages: [{ id: 'pk-std', name: 'عادي', price: null }, { id: 'pk-roto', name: 'روتو', price: null }],
+      v: 2,
+      sectors: [
+        { id: 'qs-pvc', name: 'PVC', types: [{ id: 'qt-komp', name: 'كومبن', colors: komp }, { id: 'qt-holi', name: 'هولي 1', colors: col('qc-holi') }, { id: 'qt-line', name: 'لاين 1', colors: col('qc-line') }] },
+        { id: 'qs-alu', name: 'ألمنيوم', types: [{ id: 'qt-trb', name: 'TRB تونسي', colors: col('qc-trb') }, { id: 'qt-tur', name: 'تركي', colors: col('qc-tur') }, { id: 'qt-lib', name: 'ليبي', colors: col('qc-lib') }] },
+      ],
+      accessories: [{ id: 'ac-roto', name: 'روتو', price: null }],
       glasses: [{ id: 'qg-std', name: 'عادي', price: null }, { id: 'qg-dbl', name: 'دبل + ديكور', price: 195 }],
       extras: [{ id: 'qx-flat', name: 'مسطح + زجاج حليبي 4+6 مم', unit: 'م²', price: 75 }],
     };
   }
-  // ترقية الأسعار المحفوظة بالصيغة السابقة (باقات بأسعار قطع) إلى سعر المتر
+  // ترقية الأسعار المحفوظة بالصيغة السابقة (مادة، إكسسوار بالمتر) دون تخمين أي سعر
   function migrateQuickPricing(qp) {
     if (!qp) return defaultQuickPricing();
-    qp.packages = (qp.packages || []).map((k) => ({ id: k.id, name: k.name, price: 'price' in k ? k.price : null, unit: k.unit === 'قطعة' ? 'قطعة' : 'م²' }));
-    delete qp.slots;
-    return qp;
+    if (qp.v === 2) return qp;
+    const d = defaultQuickPricing();
+    const old = (qp.products || []).find((x) => /pvc/i.test(x.name || '') && /كومبن/.test(x.name) && /[اأ]بيض/.test(x.name));
+    d.sectors[0].types[0].colors[0].price = old ? old.price : null;
+    d.accessories = (qp.packages || []).filter((k) => k.name && k.name.trim() !== 'عادي').map((k) => ({ id: k.id, name: k.name, price: k.unit === 'قطعة' ? k.price : null }));
+    if (qp.glasses) d.glasses = qp.glasses.map((g) => ({ id: g.id, name: g.name, price: g.price == null ? null : g.price }));
+    if (qp.extras) d.extras = qp.extras;
+    return d;
+  }
+  function qpFind(qp, cid) {
+    for (const s of (qp && qp.sectors) || []) for (const t of s.types || []) for (const c of t.colors || []) if (c.id === cid) return { s, t, c };
+    return null;
   }
 
 
@@ -1447,7 +1477,7 @@ body.voicing main{padding-bottom:200px}
           const pm = p.match(/^(.*?)\s+(?:بسعر|سعر|سعره)\s+(\d+(?:\.\d+)?)(?:\s+(?:عدد|كميه)\s+(\d+(?:\.\d+)?))?\s*$/);
           const body = pm ? pm[1] : p;
           const hit = matchItems(body, ctx.items || [], (x) => x.desc);
-          if (hit.length) hit.forEach((h) => rows.push({ desc: h.x.desc, qty: h.qty, unit: h.x.unit || 'قطعة', price: pm ? Number(pm[2]) : h.x.price == null ? '' : h.x.price }));
+          if (hit.length) hit.forEach((h) => rows.push({ desc: h.x.desc, qty: h.qty === '' && (h.x.unit || 'قطعة') !== 'م²' ? 1 : h.qty, unit: h.x.unit || 'قطعة', price: pm ? Number(pm[2]) : h.x.price == null ? '' : h.x.price }));
           else if (body && !SKIP_RE.test(body)) {
             const qm = body.match(/^(.*?)\s+(?:عدد\s+|كميه\s+)?(\d+(?:\.\d+)?)\s*(متر مربع|متر|م2|قطعه|قطع)?$/);
             const desc = (qm ? qm[1] : body).trim(), oi = raw.search(new RegExp(desc.split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ا/g, '[اأإآ]').replace(/ه/g, '[هة]').replace(/ي/g, '[يى]')));
@@ -1460,36 +1490,152 @@ body.voicing main{padding-bottom:200px}
     }
     return {};
   }
-  // الخيار: صفوف المادة والإكسسوار والزجاج، لكل صف كميته (الفارغة = باقي إجمالي الأمتار)
-  function quickBuild(qp, rows, extras, area, opt) {
-    opt = opt || {}; rows = rows || {}; area = Number(area) || 0;
-    const lines = [], missing = [], needQty = [], eff = { m: [], a: [], g: [] };
-    const add = (desc, qty, unit, price) => {
+  // الخيار: القطاع (نوعه ولونه) × إجمالي الأمتار، والسحاب بسعره أو بنفس السعر، والإكسسوار بالقطعة، والزجاج × إجمالي الأمتار
+  function quickBuild(qp, o, extras, area, opt) {
+    opt = opt || {}; o = o || {}; area = Number(area) || 0;
+    const pr = opt.prices || {};
+    const P = (id, v) => (pr[id] !== undefined && pr[id] !== '' && pr[id] != null && !isNaN(Number(pr[id])) ? Number(pr[id]) : v);
+    const lines = [], missing = [], needQty = [];
+    const add = (key, desc, qty, unit, price) => {
       if (!(qty > 0)) return;
       const miss = price == null || price === '' || isNaN(Number(price));
       if (miss) missing.push(desc);
-      lines.push({ desc, qty, unit, price: miss ? null : Number(price), total: miss ? 0 : money(qty * Number(price)), missing: miss });
+      lines.push({ key, desc, qty, unit, price: miss ? null : Number(price), total: miss ? 0 : money(qty * Number(price)), missing: miss });
     };
-    [['m', qp.products, 'المادة: '], ['a', qp.packages, 'الإكسسوار: '], ['g', qp.glasses, 'الزجاج: ']].forEach(([k, list, pre]) => {
-      const rs = rows[k] || [];
-      const item = (r) => (list || []).find((x) => x.id === r.id);
-      const unit = (x) => (k === 'a' && x && x.unit === 'قطعة' ? 'قطعة' : 'م²');
-      const given = rs.reduce((s, r) => s + (item(r) && unit(item(r)) === 'م²' && r.qty !== '' && r.qty != null ? Number(r.qty) || 0 : 0), 0);
-      let rest = round(Math.max(0, area - given), 4);
-      rs.forEach((r, i) => {
-        const x = item(r); if (!x) { eff[k][i] = null; return; }
-        let q;
-        if (r.qty !== '' && r.qty != null) q = Number(r.qty) || 0;
-        else if (unit(x) === 'م²') { q = rest; rest = 0; }
-        else { q = null; needQty.push(pre + x.name); }
-        eff[k][i] = q;
-        if (q) add(pre + x.name + (k === 'g' && String(opt.glassNote || '').trim() ? ' (' + String(opt.glassNote).trim() + ')' : ''), q, unit(x), x.price);
-      });
+    const f = o.sec ? qpFind(qp, o.sec) : null, sl = o.slide || {};
+    let name = '';
+    if (f) {
+      name = `${f.s.name} ${f.t.name} ${f.c.name}`;
+      const sep = sl.mode === 'sep';
+      const sq = sep ? Math.min(area, sl.qty === '' || sl.qty == null ? area : Number(sl.qty) || 0) : 0;
+      add('s', 'القطاع: ' + name + (sl.mode === 'same' ? ' (سحاب)' : ''), round(area - sq, 4), 'م²', P(f.c.id, f.c.price));
+      if (sep) add('sl', 'سحاب: ' + name, round(sq, 4), 'م²', P('slide:' + f.c.id, f.c.slide));
+      if (sl.mode === 'ask') needQty.push('السحاب: نفس السعر أم سعر مستقل');
+    }
+    (o.acc || []).forEach((r) => {
+      const x = (qp.accessories || []).find((y) => y.id === r.id); if (!x) return;
+      const q = Number(r.qty) || 0;
+      if (!(q > 0)) { needQty.push('عدد ' + x.name); return; }
+      add('a-' + x.id, 'الإكسسوار: ' + x.name, q, 'قطعة', P(x.id, x.price));
     });
-    (extras || []).forEach((x) => { if (x.desc) add(x.desc, x.unit === 'م²' && x.linked ? area : Number(x.qty) || 0, x.unit || 'قطعة', x.price); });
-    const label = [['m', qp.products, ''], ['a', qp.packages, 'إكسسوار '], ['g', qp.glasses, 'زجاج ']].map(([k, list, pre]) => {
-      const n = (rows[k] || []).map((r) => ((list || []).find((x) => x.id === r.id) || {}).name).filter(Boolean); return n.length ? pre + n.join(' و') : ''; }).filter(Boolean).join(' + ');
-    return { lines, missing, needQty, eff, label, total: money(lines.reduce((s, l) => s + l.total, 0)) };
+    const g = o.glass ? (qp.glasses || []).find((y) => y.id === o.glass) : null;
+    const note = String(opt.glassNote || '').trim();
+    if (g) add('g', 'الزجاج: ' + g.name + (note ? ' (' + note + ')' : ''), area, 'م²', P(g.id, g.price));
+    (extras || []).forEach((x, i) => { if (x.desc) add('x' + i, x.desc, x.unit === 'م²' && x.linked ? area : Number(x.qty) || 0, x.unit || 'قطعة', x.price); });
+    const accN = (o.acc || []).map((r) => { const x = (qp.accessories || []).find((y) => y.id === r.id); return x ? x.name + (Number(r.qty) > 0 ? ' ' + r.qty : '') : ''; }).filter(Boolean);
+    const label = [name ? name + (sl.mode === 'same' || sl.mode === 'sep' ? ' + سحاب' : '') : '', accN.length ? accN.join(' و') : '', g ? 'زجاج ' + g.name : ''].filter(Boolean).join(' + ');
+    return { lines, missing, needQty, label, total: money(lines.reduce((s, l) => s + l.total, 0)) };
+  }
+
+  // التلقين المتصل: يقرأ الكلام كما يُقال ويقسّمه بالكلمات الدالة (العميل، الرقم، التاريخ، الإجمالي، القطاع، السحاب، الإكسسوار، الزجاج، بند، المدفوع)
+  const VKW = {
+    to: ['العميل', 'الزبون', 'اسم', 'اسمه', 'للعميل', 'للزبون', 'الاخ', 'للاخ', 'السيد', 'الاستاذ', 'للاستاذ', 'الحاج'],
+    phone: ['الرقم', 'رقم', 'رقمه', 'الهاتف', 'هاتف', 'هاتفه', 'تلفون', 'التلفون', 'تليفون', 'التليفون', 'موبايل', 'الموبايل', 'جوال', 'الجوال'],
+    date: ['التاريخ', 'تاريخ', 'بتاريخ', 'اليوم', 'امس', 'البارح', 'بكره', 'غدا'],
+    kind: ['مبدئيه', 'مبدئي', 'نهائيه', 'نهائي', 'اوليه'],
+    area: ['اجمالي', 'الاجمالي', 'المساحه', 'مساحه', 'الامتار', 'امتار'],
+    sec: ['القطاع', 'قطاع', 'pvc', 'المنيوم'],
+    color: ['لون', 'اللون', 'لونه'],
+    slide: ['سحاب', 'السحاب', 'سحابه'],
+    acc: ['اكسسوار', 'الاكسسوار', 'اكسسوارات', 'الاكسسوارات'],
+    glass: ['زجاج', 'الزجاج'],
+    x: ['بند'],
+    paid: ['المدفوع', 'مدفوع', 'دفع', 'دافع', 'عربون', 'العربون', 'واصل', 'الواصل'],
+  };
+  const V_STRONG = ['to', 'phone', 'date', 'kind', 'area', 'x', 'paid'];
+  const V_NEG = /^(بدون|بلا|مافيش|مافي)$/;
+  const V_PIECE = /^(نافذه|نوافذ|شباك|شبابيك|باب|ابواب|بيبان|قطعه|قطع|فتحه|فتحات)$/;
+  const normName = (n) => arNorm(n).replace(/[+\-–()،,/]/g, ' ').replace(/\s+/g, ' ').trim();
+  function voiceParse(text, ctx) {
+    ctx = ctx || {};
+    const qp = ctx.qp || defaultQuickPricing();
+    const toks = arTokens(text), out = {};
+    // أسماء من قائمة الأسعار تبدأ مقطعها: القطاع ونوعه، والإكسسوار
+    const dyn = {};
+    const firstW = (n) => normName(n).split(' ')[0];
+    (qp.sectors || []).forEach((s) => { dyn[firstW(s.name)] = 'sec'; (s.types || []).forEach((t) => { const w = firstW(t.name); if (w.length >= 3) dyn[w] = 'sec'; }); });
+    (qp.accessories || []).forEach((x) => { const w = firstW(x.name); if (w.length >= 3) dyn[w] = 'acc'; });
+    const kw = (n) => { for (const f in VKW) if (VKW[f].includes(n)) return f; return dyn[n] || null; };
+    const fieldOf = (t) => { if (t.num != null) return null; let f = kw(t.n); if (!f && t.n.length > 2 && t.n[0] === 'و') f = kw(t.n.slice(1)); return f; };
+    // المقاسات: «نافذة 50 في 50»، «نافذتين متر في متر»، «3 قطع 0.7 في 0.7»
+    const used = new Set(), pieces = [];
+    const unitW = (t) => t && /^(متر|سم|سنتي|سانتي)$/.test(t.n);
+    const toM = (v, u) => (u && /سم|سنتي|سانتي/.test(u.n) ? v / 100 : v > 10 ? v / 100 : v);
+    for (let i = 0; i < toks.length; i++) {
+      if (toks[i].num == null || used.has(i)) continue;
+      let j = i + 1; const u1 = unitW(toks[j]) ? toks[j++] : null;
+      if (!toks[j] || toks[j].n !== 'في' || !toks[j + 1] || toks[j + 1].num == null) continue;
+      const k = j + 1; let e = k + 1; const u2 = unitW(toks[e]) ? toks[e++] : null;
+      let qty = 1, st = i;
+      if (i >= 1 && V_PIECE.test(toks[i - 1].n)) { st = i - 1; if (i >= 2 && toks[i - 2].num != null) { qty = toks[i - 2].num; st = i - 2; } }
+      if (toks[e] && /^عدد$/.test(toks[e].n) && toks[e + 1] && toks[e + 1].num != null) { qty = toks[e + 1].num; e += 2; }
+      else if (toks[e] && toks[e].num != null && toks[e + 1] && V_PIECE.test(toks[e + 1].n)) { qty = toks[e].num; e += 2; }
+      pieces.push({ w: round(toM(toks[i].num, u1 || u2), 4), h: round(toM(toks[k].num, u2 || u1), 4), qty });
+      for (let x = st; x < e; x++) used.add(x);
+      i = e - 1;
+    }
+    if (pieces.length) { out.pieces = pieces; out.last = 'piece'; }
+    // المقاطع
+    const segs = []; let cur = null;
+    toks.forEach((t, i) => {
+      if (used.has(i)) return;
+      let f = fieldOf(t);
+      if (f && cur && cur.f === 'x' && !V_STRONG.includes(f)) f = null; // «بند الزجاج مسطح» يبقى بندًا
+      if (f) {
+        if (cur && cur.f === f && !cur.body.length) { cur.k.push(i); return; }
+        let neg = false;
+        if (cur && cur.body.length && V_NEG.test(toks[cur.body[cur.body.length - 1]].n)) { cur.body.pop(); neg = true; }
+        cur = { f, k: [i], body: [], neg }; segs.push(cur); return;
+      }
+      if (cur) cur.body.push(i);
+    });
+    const txt = (s) => s.body.map((i) => toks[i].o).join(' ').replace(/^[\s،,.]+|[\s،,.]+$/g, '').trim();
+    const ntx = (s) => s.k.concat(s.body).map((i) => toks[i].n).join(' ');
+    const firstNum = (s) => { const t = s.body.map((i) => toks[i]).find((x) => x.num != null); return t ? t.num : undefined; };
+    const secT = [], accT = [], glassT = [];
+    let accNeg = false;
+    segs.forEach((s) => {
+      out.last = s.f;
+      if (s.f === 'to') { const r = voiceField('to', txt(s), ctx); if (r.to) Object.assign(out, r); }
+      else if (s.f === 'phone') { const r = voiceField('phone', txt(s), ctx); if ('phone' in r) out.phone = r.phone; }
+      else if (s.f === 'date') out.date = voiceField('date', ntx(s), ctx).date;
+      else if (s.f === 'kind') { const r = voiceField('kind', ntx(s)); if (r.kind) out.kind = r.kind; }
+      else if (s.f === 'area' || s.f === 'paid') { const n = firstNum(s); if (n !== undefined) out[s.f] = n; else if (s.f === 'paid' && SKIP_RE.test(txt(s).trim())) out.paid = ''; }
+      else if (s.f === 'sec' || s.f === 'color' || s.f === 'slide') secT.push((s.neg ? 'بدون ' : '') + ntx(s));
+      else if (s.f === 'acc') { if (s.neg) accNeg = true; else accT.push(ntx(s)); }
+      else if (s.f === 'glass') { if (s.neg) out.glass = null; else glassT.push(ntx(s)); }
+      else if (s.f === 'x') { const r = voiceField('x', 'بند ' + txt(s), ctx); if (r.rows.length) out.extras = (out.extras || []).concat(r.rows); }
+    });
+    if (secT.length) {
+      const S = normName(secT.join(' '));
+      const has = (n) => { const k = normName(n); return !!k && wordIndex(S, k) >= 0; };
+      let sec = (qp.sectors || []).find((s) => has(s.name)) || null;
+      const types = sec ? sec.types : (qp.sectors || []).reduce((a, s) => a.concat(s.types), []);
+      let typ = types.find((t) => has(t.name)) || null;
+      if (!typ) { const c = types.filter((t) => firstW(t.name).length >= 3 && has(firstW(t.name)) && types.filter((u) => firstW(u.name) === firstW(t.name)).length === 1); if (c.length === 1) typ = c[0]; }
+      if (typ && !sec) sec = (qp.sectors || []).find((s) => s.types.includes(typ));
+      if (sec && !typ && sec.types.length === 1) typ = sec.types[0];
+      const col = typ ? typ.colors.find((c) => has(c.name)) || (typ.colors.length === 1 ? typ.colors[0] : null) : null;
+      if (sec) out.sel = { s: sec.id, t: typ ? typ.id : null, c: col ? col.id : null };
+      const si = S.search(/(^| )(ال)?سحاب(ه)?( |$)/);
+      if (si >= 0) {
+        const before = S.slice(0, si).trim().split(' ').pop(), after = S.slice(si).replace(/^ ?(ال)?سحاب(ه)? ?/, '');
+        if (V_NEG.test(before || '')) out.slide = { mode: 'none' };
+        else if (/نفس (ال)?سعر|بنفس/.test(after)) out.slide = { mode: 'same' };
+        else {
+          const pm = after.match(/(?:بسعر|سعر|سعره)(?: (?:مستقل|منفصل|خاص))?(?: ب)? (\d+(?:\.\d+)?)/), qm = after.match(/(\d+(?:\.\d+)?) (?:متر|م2)/);
+          if (pm || qm || /مستقل|منفصل|خاص/.test(after)) out.slide = { mode: 'sep', qty: qm ? Number(qm[1]) : '', price: pm ? Number(pm[1]) : undefined };
+          else out.slide = { mode: 'ask' };
+        }
+      }
+    }
+    if (accNeg) out.acc = [];
+    if (accT.length) {
+      const A = accT.join(' '), rows = matchItems(A, qp.accessories || [], (x) => x.name).map((r) => ({ id: r.x.id, qty: r.qty }));
+      if (rows.length || /(^| )عادي( |$)/.test(A)) out.acc = rows;
+    }
+    if (glassT.length) { const m = matchItems(glassT.join(' '), qp.glasses || [], (x) => x.name); if (m.length) out.glass = m[0].x.id; }
+    return out;
   }
 
   // ---------- الخادم ----------
@@ -1500,6 +1646,7 @@ body.voicing main{padding-bottom:200px}
     // الفواتير السريعة (مثل دفتر الفواتير الورقي): تُضاف للقواعد القديمة دون مسح شيء
     db.quickInvoices = db.quickInvoices || [];
     db.quickPricing = migrateQuickPricing(db.quickPricing);
+    if (db.settings.minAreaOn === undefined) { db.settings.minAreaOn = true; if (!(Number(db.settings.minArea) > 0)) db.settings.minArea = 1; }
     db.counters.quick = db.counters.quick || 0;
     // العملاء وسندات القبض (الحسابات)
     db.customers = db.customers || [];
@@ -1625,10 +1772,14 @@ body.voicing main{padding-bottom:200px}
         const num = (v) => (v === '' || v == null ? null : Number(v));
         const chk = (v, what) => { if (v != null && !(v >= 0)) fail('INVALID', `سعر غير صالح: ${what}`); return v; };
         const list = (arr, pre) => (arr || []).filter((x) => String(x.name || '').trim()).map((x) => ({ id: x.id || nid(pre), name: String(x.name).trim(), price: chk(num(x.price), x.name) }));
-        const out = { products: list(q.products, 'qp'), packages: (q.packages || []).filter((x) => String(x.name || '').trim()).map((x) => Object.assign(list([x], 'pk')[0], { unit: x.unit === 'قطعة' ? 'قطعة' : 'م²' })), glasses: list(q.glasses, 'qg'),
+        const nm = (x) => String((x && x.name) || '').trim();
+        const out = { v: 2,
+          sectors: (q.sectors || []).filter(nm).map((sc) => ({ id: sc.id || nid('qs'), name: nm(sc), types: (sc.types || []).filter(nm).map((t) => ({ id: t.id || nid('qt'), name: nm(t),
+            colors: (t.colors || []).filter(nm).map((c) => ({ id: c.id || nid('qc'), name: nm(c), price: chk(num(c.price), `${nm(sc)} ${nm(t)} ${nm(c)}`), slide: chk(num(c.slide), `سحاب ${nm(sc)} ${nm(t)} ${nm(c)}`) })) })) })),
+          accessories: list(q.accessories, 'ac'), glasses: list(q.glasses, 'qg'),
           extras: (q.extras || []).filter((x) => String(x.name || '').trim()).map((x) => ({ id: x.id || nid('qx'), name: String(x.name).trim(), unit: String(x.unit || 'قطعة'), price: chk(num(x.price), x.name) })) };
         db.quickPricing = out;
-        audit(u, 'تحديث أسعار الفاتورة السريعة', '', `${out.products.length} مادة، ${out.packages.length} إكسسوار، ${out.glasses.length} زجاج`);
+        audit(u, 'تحديث الأسعار', '', `${out.sectors.length} قطاع، ${out.accessories.length} إكسسوار، ${out.glasses.length} زجاج`);
         return clone(out);
       } },
       'users.list': { perm: null, run: () => clone(db.users.map((u) => ({ id: u.id, name: u.name, role: u.role, grants: u.grants }))) },
@@ -1800,8 +1951,10 @@ body.voicing main{padding-bottom:200px}
           // أسعار متر عُدّلت في هذه الفاتورة وحدها (الأسعار تتغير)
           priceOverrides: Object.fromEntries(Object.entries(src.priceOverrides || {}).filter(([, v]) => v !== '' && v != null && Number(v) >= 0).map(([k, v]) => [k, Number(v)])),
           options: opts ? { chosen: opts.chosen || null,
-            list: opts.list.map((o) => ({ key: String(o.key), label: String(o.label || ''), total: money(o.total),
-              rows: Object.fromEntries(['m', 'a', 'g'].map((k) => [k, ((o.rows || {})[k] || []).filter((r) => r && r.id).map((r) => ({ id: String(r.id), qty: r.qty === '' || r.qty == null ? '' : Number(r.qty) }))])) })) } : null,
+            list: opts.list.map((o) => ({ key: String(o.key), label: String(o.label || ''), total: money(o.total), sec: o.sec ? String(o.sec) : null,
+              slide: o.slide && ['same', 'sep'].includes(o.slide.mode) ? { mode: o.slide.mode, qty: o.slide.qty === '' || o.slide.qty == null ? '' : Number(o.slide.qty) } : null,
+              acc: (o.acc || []).filter((r) => r && r.id).map((r) => ({ id: String(r.id), qty: Number(r.qty) || 0 })), glass: o.glass ? String(o.glass) : null })) } : null,
+          pieces: Array.isArray(src.pieces) ? src.pieces.filter((x) => Number(x.w) > 0 && Number(x.h) > 0).map((x) => ({ w: Number(x.w), h: Number(x.h), qty: Math.max(1, Number(x.qty) || 1) })) : [],
           extras: Array.isArray(src.extras) ? src.extras.map((x) => ({ desc: String(x.desc || ''), qty: x.qty, unit: String(x.unit || ''), price: x.price, linked: !!x.linked })) : null, remaining: money(total - paid - (q.id ? qiReceived(q) : 0)), notes: String(src.notes || ''), updatedAt: now(), updatedBy: u.id });
         // المخزن: الفاتورة النهائية تخصم كميات بنودها المطابقة لمنتج (بالاسم أو الكود). عند التعديل تُرد الحركة السابقة أولًا.
         const prev = q.stockMoves || [];
@@ -2085,7 +2238,7 @@ body.voicing main{padding-bottom:200px}
     };
   }
 
-  return { priceItems, planBulk, parsePriceFile, priceTemplateCSV, calcDims, calcOpening, buildDocument, validateOpenings, invoiceBalance, createServer, memoryStore, localStore, can, PERMS, ROLES, round, money, productLabel, glassLabel, FAMILIES, familyOf, quickBuild, defaultQuickPricing, voiceField, arTokens, arNorm };
+  return { priceItems, planBulk, parsePriceFile, priceTemplateCSV, calcDims, calcOpening, buildDocument, validateOpenings, invoiceBalance, createServer, memoryStore, localStore, can, PERMS, ROLES, round, money, productLabel, glassLabel, FAMILIES, familyOf, quickBuild, defaultQuickPricing, qpFind, voiceField, voiceParse, arTokens, arNorm };
 });
 </script>
 <script>//---------------------------------------------------------------------
@@ -4738,7 +4891,7 @@ var qrcode = function() {
   // وضع العرض للعميل: حساب مدير مبيعات، بلا كتالوج أو أسعار أو صلاحيات أو تدقيق أو تبديل مستخدم
   const CUSTOMER = !!window.ALEMAD_CUSTOMER;
   // الأقسام بحسب عمل البائع: البيع، العملاء، المنتجات والأسعار. التقارير للمحاسبة، والإعدادات للمالك ومدير النظام
-  const NAV = [['#/home', 'الرئيسية', 'sales.view'], ['#/invoices', 'الفواتير', 'sales.view'], ['#/customers', 'العملاء', 'sales.view'], ['#/products', 'المنتجات والأسعار', 'sales.view'],
+  const NAV = [['#/home', 'الرئيسية', 'sales.view'], ['#/invoices', 'الفواتير', 'sales.view'], ['#/customers', 'العملاء', 'sales.view'], ['#/quickprices', 'المنتجات والأسعار', 'sales.view'],
     ['#/reports', 'التقارير', 'payment.record'], ['#/settings', 'الإعدادات', 'users.manage']];
   const SETTINGS_PAGES = ['settings', 'system', 'rules', 'users', 'audit'];
   const PRODUCT_PAGES = ['products', 'quickprices', 'catalog'];
@@ -4748,7 +4901,7 @@ var qrcode = function() {
     return `<nav class="tabs" aria-label="أقسام الإعدادات">${t.filter((x) => !x[2] || can(x[2])).map((x) => `<a href="${x[0]}" class="${x[0] === active ? 'on' : ''}">${x[1]}</a>`).join('')}</nav>`;
   }
   function productTabs(active) {
-    const t = [['#/products', 'المنتجات والمخزن'], ['#/quickprices', 'أسعار المتر'], ['#/catalog', 'كتالوج الفتحات']];
+    const t = [['#/quickprices', 'الأسعار'], ['#/products', 'المنتجات والمخزن'], ['#/catalog', 'كتالوج الفتحات']];
     return `<nav class="tabs" aria-label="المنتجات والأسعار">${t.map((x) => `<a href="${x[0]}" class="${x[0] === active ? 'on' : ''}">${x[1]}</a>`).join('')}</nav>`;
   }
   const MIC_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></svg>';
@@ -4889,7 +5042,7 @@ var qrcode = function() {
     if (!CAT && page !== 'users' && page !== 'catalog') { setNav(''); main.innerHTML = noAccess(); return; }
     const map = { quote: () => (sub === 'print' ? pageQuotePrint(id) : pageQuote(id)), invoices: () => pageDocs(id || 'all'), invoice: () => pageInvoice(id), catalog: pageCatalog, users: pageUsers, audit: pageAudit, settings: pageSettings, system: pageSystem, rules: pageRules, quickprices: pageQuickPrices,
       home: pageHome, customers: pageCustomers, products: pageProducts, receipt: () => pageReceipt(id, sub), reports: () => pageReports(id || 'statement', sub), quick: () => pageQuick(id) };
-    setNav('#/' + (DOC_PAGES.includes(page) ? 'invoices' : page === 'receipt' ? 'customers' : SETTINGS_PAGES.includes(page) ? 'settings' : PRODUCT_PAGES.includes(page) ? 'products' : page));
+    setNav('#/' + (DOC_PAGES.includes(page) ? 'invoices' : page === 'receipt' ? 'customers' : SETTINGS_PAGES.includes(page) ? 'settings' : PRODUCT_PAGES.includes(page) ? 'quickprices' : page));
     (map[page] || (() => pageDocs('all')))(id);
     animatePage();
   }
@@ -5973,20 +6126,20 @@ var qrcode = function() {
     return arWords(d) + ' دينار' + (f ? ' و' + arWords(f) + ' درهم' : '') + ' لا غير';
   }
 
-  // ---------- الفاتورة السريعة: خيارات بديلة للزبون، وفي كل خيار صفوف المادة والإكسسوار والزجاج بكمياتها ----------
+  // ---------- الفاتورة السريعة: القطاع (نوعه ولونه) × إجمالي الأمتار، والسحاب، والإكسسوار بالقطعة، والزجاج بالأمتار. كله بالضغط ----------
   const QI_UNITS = ['م²', 'م', 'قطعة', 'طقم', 'كغ', 'لفة'];
   let QI = null;
   const qiRow = (o) => Object.assign({ desc: '', qty: '', unit: 'قطعة', price: '', linked: false }, o || {});
   const QP = () => CAT.quickPricing || C.defaultQuickPricing();
-  const SECS = [['m', 'المادة', 'products', '+ مادة'], ['a', 'الإكسسوار', 'packages', '+ إكسسوار'], ['g', 'الزجاج', 'glasses', '+ زجاج']];
-  const secList = (qp, k) => qp[SECS.find((s) => s[0] === k)[2]] || [];
   const optKey = () => 'o' + Math.random().toString(36).slice(2, 8);
+  const QI_PRE = /^(القطاع|سحاب|المادة|الإكسسوار|الزجاج): /;
+  const clone = (x) => JSON.parse(JSON.stringify(x));
   // اقتراحات البنود الإضافية: ما استُخدم سابقًا، ثم المنتجات، ثم البنود التلقائية وإكسسوارات الكتالوج
   function qiSuggestions() {
     const m = new Map();
     (api('qinv.list', {}, { silent: true }) || []).forEach((h) => {
       const q = api('qinv.get', { id: h.id }, { silent: true }); if (!q) return;
-      (q.extras || q.lines || []).forEach((l) => { if (l.desc && !/^(المادة|الإكسسوار|الزجاج): /.test(l.desc)) m.set(l.desc, { desc: l.desc, unit: l.unit, price: l.price }); });
+      (q.extras || q.lines || []).forEach((l) => { if (l.desc && !QI_PRE.test(l.desc)) m.set(l.desc, { desc: l.desc, unit: l.unit, price: l.price }); });
     });
     (api('products.list', {}, { silent: true }) || []).forEach((x) => { if (!m.has(x.name)) m.set(x.name, { desc: x.name, unit: x.unit || 'قطعة', price: x.retail == null ? '' : x.retail }); });
     QP().extras.forEach((x) => { if (!m.has(x.name)) m.set(x.name, { desc: x.name, unit: x.unit, price: x.price }); });
@@ -5994,55 +6147,59 @@ var qrcode = function() {
     return [...m.values()];
   }
   function qiNewOpt() {
-    const qp = QP(), p = qp.products.find((x) => x.price != null) || qp.products[0];
-    return { key: optKey(), rows: { m: p ? [{ id: p.id, qty: '' }] : [], a: [], g: [] } };
+    const qp = QP(); let f = null;
+    qp.sectors.some((s) => s.types.some((t) => t.colors.some((c) => (c.price != null ? (f = { s, t, c }) : null))));
+    return { key: optKey(), sec: f ? f.c.id : null, pickS: f ? f.s.id : null, pickT: f ? f.t.id : null, slide: { mode: 'none', qty: '' }, acc: [], glass: null };
   }
-  // الخيارات المحفوظة: الصيغة الحالية (صفوف)، أو السابقة (منتج × باقة × زجاج على كل الأمتار)
+  const qiEmptyOpt = () => ({ key: optKey(), sec: null, pickS: null, pickT: null, slide: { mode: 'none', qty: '' }, acc: [], glass: null });
+  // الخيارات المحفوظة بالصيغة الحالية؛ الفواتير القديمة تُفتح ببنودها كما هي
   function qiOptsFrom(o) {
-    if (!o || !o.list || !o.list.length) return null;
-    return { chosen: o.chosen || null, list: o.list.map((x) => ({ key: x.key || optKey(),
-      rows: x.rows ? JSON.parse(JSON.stringify(x.rows)) : { m: x.productId ? [{ id: x.productId, qty: '' }] : [], a: x.packageId ? [{ id: x.packageId, qty: '' }] : [], g: x.glassId ? [{ id: x.glassId, qty: '' }] : [] } })) };
+    if (!o || !o.list || !o.list.length || !o.list.every((x) => 'sec' in x)) return null;
+    return { chosen: o.chosen || null, list: o.list.map((x) => { const f = x.sec ? C.qpFind(QP(), x.sec) : null;
+      return { key: x.key || optKey(), sec: x.sec || null, pickS: f ? f.s.id : null, pickT: f ? f.t.id : null, slide: x.slide || { mode: 'none', qty: '' }, acc: (x.acc || []).map((r) => ({ id: r.id, qty: r.qty })), glass: x.glass || null }; }) };
   }
   function pageQuick(id) {
     const today = new Date().toISOString().slice(0, 10), qp = QP();
     if (id === 'new' || id.startsWith('new-')) {
       if (!can('quote.edit')) { $('#main').innerHTML = '<div class="card empty">لا تملك صلاحية إنشاء الفواتير.</div>'; return; }
-      QI = { id: null, no: '', to: '', phone: '', date: today, kind: 'draft', area: '', paid: '', notes: '', glassNote: '', prices: {}, opts: { list: [qiNewOpt()], chosen: null }, cur: 0,
+      QI = { id: null, no: '', to: '', phone: '', date: today, kind: 'draft', area: '', pieces: [], paid: '', notes: '', glassNote: '', prices: {}, opts: { list: [qiNewOpt()], chosen: null }, cur: 0,
         extras: qp.extras.map((x) => qiRow({ desc: x.name, unit: x.unit, price: x.price == null ? '' : x.price, linked: x.unit === 'م²' })).concat([qiRow()]) };
       const from = id.startsWith('new-') ? api('qinv.get', { id: id.slice(4) }) : null;
-      if (from) Object.assign(QI, { to: from.to, phone: from.phone, area: from.area || '', glassNote: from.glassNote || '', prices: from.priceOverrides || {},
-        opts: Object.assign(qiOptsFrom(from.options) || { list: [{ key: optKey(), rows: { m: [], a: [], g: [] } }] }, { chosen: null }), extras: (from.extras || from.lines || []).map((l) => qiRow(l)) });
+      if (from) { const o = qiOptsFrom(from.options);
+        Object.assign(QI, { to: from.to, phone: from.phone, area: from.area || '', pieces: from.pieces || [], glassNote: from.glassNote || '', prices: from.priceOverrides || {},
+          opts: Object.assign(o || { list: [qiEmptyOpt()] }, { chosen: null }), extras: (o ? from.extras || from.lines.filter((l) => !QI_PRE.test(l.desc)) : from.lines).map((l) => qiRow(l)) }); }
     } else {
       const q = api('qinv.get', { id }); if (!q) return;
-      QI = Object.assign(q, { prices: q.priceOverrides || {}, opts: qiOptsFrom(q.options) || { list: [{ key: optKey(), rows: { m: [], a: [], g: [] } }], chosen: null }, cur: 0,
-        extras: (q.extras || q.lines || []).filter((l) => !/^(المادة|الإكسسوار|الزجاج): /.test(l.desc)).map((l) => qiRow(l)) });
-      const ci = QI.opts.list.findIndex((o) => o.key === QI.opts.chosen); if (ci > 0) QI.cur = ci;
+      const o = qiOptsFrom(q.options);
+      QI = Object.assign(q, { prices: q.priceOverrides || {}, pieces: q.pieces || [], opts: o || { list: [qiEmptyOpt()], chosen: null }, cur: 0,
+        extras: (o ? q.extras || q.lines.filter((l) => !QI_PRE.test(l.desc)) : q.lines).map((l) => qiRow(l)) });
+      const ci = QI.opts.list.findIndex((x) => x.key === QI.opts.chosen); if (ci > 0) QI.cur = ci;
     }
     if (!QI.extras.some((l) => !l.desc)) QI.extras.push(qiRow());
     renderQuick();
   }
   const qiEditable = () => can('quote.edit');
-  // السعر في الفاتورة: من قائمة الأسعار، وما يكتبه البائع هنا يخص هذه الفاتورة وحدها
-  function qpEff() {
-    const qp = JSON.parse(JSON.stringify(QP())), ov = QI.prices || {};
-    ['products', 'packages', 'glasses'].forEach((k) => qp[k].forEach((x) => { if (ov[x.id] !== undefined && ov[x.id] !== '') x.price = Number(ov[x.id]); }));
-    return qp;
-  }
-  const qiBuild = (o) => C.quickBuild(qpEff(), o.rows, QI.extras, QI.area, { glassNote: QI.glassNote });
+  // المقاسات: كل قطعة بالقواعد التي يحددها المالك (مثل: أقل من متر مربع يُحتسب مترًا). الرقم الأكبر من 10 يُقرأ بالسنتيمتر
+  const pieceM = (v) => { const n = Number(v) || 0; return n > 10 ? n / 100 : n; };
+  function qiRules() { const s = CAT.settings; return { minDimension: Number(s.minDimension) || 1, minDimOn: s.minDimOn !== false, minArea: s.minAreaOn ? Number(s.minArea) || 1 : 0 }; }
+  function qiPieces() { return (QI.pieces || []).map((p, i) => ({ p, i, d: pieceM(p.w) > 0 && pieceM(p.h) > 0 ? C.calcDims(pieceM(p.w), pieceM(p.h), Number(p.qty) || 1, qiRules()) : null })); }
+  function qiArea() { const ps = qiPieces().filter((x) => x.d); return ps.length ? C.round(ps.reduce((s, x) => s + x.d.billedLine, 0), 4) : Number(QI.area) || 0; }
+  const qiBuild = (o) => C.quickBuild(QP(), o, QI.extras, qiArea(), { glassNote: QI.glassNote, prices: QI.prices });
   function qiChosen() { const L = QI.opts.list; return L.length === 1 ? L[0] : L.find((o) => o.key === QI.opts.chosen) || null; }
   const qiCurOpt = () => QI.opts.list[Math.min(QI.cur, QI.opts.list.length - 1)];
   const q2 = (v) => (v == null || v === '' ? '' : String(+Number(v).toFixed(2)));
+  const qiGap = (b) => b.needQty.concat(b.missing.map((x) => 'سعر ' + x.replace(QI_PRE, '')));
   function qiDoc() {
     const L = QI.opts.list, ch = qiChosen();
     const money = (x) => `<span class="money">${fm(x)}<span>${esc(cur())}</span></span>`;
     const qty = (l) => `<span class="num">${/م/.test(l.unit) || !Number.isInteger(l.qty) ? Number(l.qty).toFixed(2) : l.qty}</span>`;
-    const meta = `<div class="doc-meta"><div><span>إلى الأخوة</span><b>${esc(QI.to || '—')}</b></div><div><span>الهاتف</span><b class="num">${esc(QI.phone || '—')}</b></div><div><span>إجمالي الأمتار</span><b class="nowrap"><bdi class="num">${Number(QI.area || 0).toFixed(2)}</bdi> م²</b></div></div>`;
+    const meta = `<div class="doc-meta"><div><span>إلى الأخوة</span><b>${esc(QI.to || '—')}</b></div><div><span>الهاتف</span><b class="num">${esc(QI.phone || '—')}</b></div><div><span>إجمالي الأمتار</span><b class="nowrap"><bdi class="num">${qiArea().toFixed(2)}</bdi> م²</b></div></div>`;
     const sig = `<div class="sig"><div>توقيع المستلم</div><div>التوقيع والختم — ${esc(CAT.settings.companyName)}</div></div>`;
     if (!ch) {
       const B = L.map(qiBuild);
       return `<div class="doc doc-summary" style="${docStyle()}">${docHeader('عرض سعر بخيارات', QI.no || 'مسودة', QI.date, '')}${meta}
         <div class="tw"><table><thead><tr><th>#</th><th>الخيار</th><th class="n">الإجمالي</th></tr></thead><tbody>
-          ${B.map((b, i) => `<tr><td class="num">${i + 1}</td><td><bdi>${esc(b.label || 'البنود الإضافية')}</bdi>${QI.glassNote ? `<div class="small muted">الزجاج: ${esc(QI.glassNote)}</div>` : ''}</td><td class="n"><b>${b.missing.length || b.needQty.length ? '<span class="muted">يُحدَّد</span>' : money(b.total)}</b></td></tr>`).join('')}
+          ${B.map((b, i) => `<tr><td class="num">${i + 1}</td><td><bdi>${esc(b.label || 'البنود الإضافية')}</bdi>${QI.glassNote ? `<div class="small muted">الزجاج: ${esc(QI.glassNote)}</div>` : ''}</td><td class="n"><b>${qiGap(b).length ? '<span class="muted">يُحدَّد</span>' : money(b.total)}</b></td></tr>`).join('')}
         </tbody></table></div>
         <p class="words"><span>للاعتماد:</span> اختر رقم الخيار، وتصدر الفاتورة النهائية بتفاصيله.</p>${sig}</div>`;
     }
@@ -6055,37 +6212,59 @@ var qrcode = function() {
       <p class="words"><span>المبلغ بالحروف:</span> ${esc(amountWords(b.total))}</p>
       ${QI.notes ? `<h4>ملاحظات</h4><div class="small" style="white-space:pre-line">${esc(QI.notes)}</div>` : ''}${printedRules()}${sig}</div>`;
   }
+  const qtId = (k) => 'qt-' + String(k).replace(/[^\w-]/g, '_');
   function renderQuick() {
     const ed = qiEditable(), ro = ed ? '' : 'disabled';
-    const qp = QP(), qe = qpEff(), sug = qiSuggestions();
-    const L = QI.opts.list, o = qiCurOpt(), b = qiBuild(o), ch = qiChosen();
+    const qp = QP(), pr = QI.prices, sug = qiSuggestions();
+    const L = QI.opts.list, o = qiCurOpt(), b = qiBuild(o), ch = qiChosen(), area = qiArea(), A2 = q2(area) || '0';
     const isCh = (x) => L.length === 1 || QI.opts.chosen === x.key;
-    const listPrice = (id) => { const x = ['products', 'packages', 'glasses'].map((k) => qp[k].find((y) => y.id === id)).find(Boolean); return x ? x.price : null; };
-    const sec = ([k, title, , addLbl]) => {
-      const list = secList(qe, k), rs = o.rows[k];
-      return `<div class="qs" data-sec="${k}"><div class="qs-h"><b>${title}</b></div>
-        ${rs.length ? `<div class="qs-rows">${rs.map((r, i) => {
-          const x = list.find((y) => y.id === r.id) || {}, unit = k === 'a' && x.unit === 'قطعة' ? 'قطعة' : 'م²', e = b.eff[k][i], auto = r.qty === '' || r.qty == null;
-          const ov = QI.prices[r.id] !== undefined && QI.prices[r.id] !== '' && Number(QI.prices[r.id]) !== Number(listPrice(r.id));
-          return `<div class="qr">
-            <select data-orow="${k}.${i}.id" aria-label="${title}" ${ro}>${list.map((y) => `<option value="${y.id}" ${y.id === r.id ? 'selected' : ''}>${esc(y.name)}</option>`).join('')}</select>
-            <label class="qr-q"><input type="number" min="0" step="0.01" inputmode="decimal" data-orow="${k}.${i}.qty" value="${esc(auto ? '' : r.qty)}" placeholder="${auto ? (unit === 'م²' ? q2(e) || '0' : 'العدد') : ''}" class="${auto && unit !== 'م²' ? 'miss' : auto ? 'auto' : ''}" aria-label="الكمية" ${ro}><span>${unit}</span></label>
-            <label class="qr-p"><input type="number" min="0" step="0.001" inputmode="decimal" data-qprice="${r.id}" value="${esc(x.price == null ? '' : x.price)}" placeholder="السعر" class="${x.price == null ? 'miss' : ov ? 'ovr' : ''}" aria-label="سعر ${unit === 'م²' ? 'المتر' : 'القطعة'}" ${ro}></label>
-            <b class="qr-t num" id="qrt-${k}-${i}">${e && x.price != null ? fm(e * x.price) : '—'}</b>
-            ${ed ? `<button class="btn sm ghost" data-odel="${k}.${i}" aria-label="حذف">✕</button>` : ''}</div>`; }).join('')}</div>` : ''}
-        ${ed && list.length > rs.length ? `<button class="btn sm qs-add" data-oadd="${k}">${addLbl}</button>` : ''}
-        ${k === 'g' && rs.length ? `<input type="text" class="qi-gnote" data-qi="glassNote" value="${esc(QI.glassNote || '')}" placeholder="ملاحظة على الزجاج، مثل: خريطة" aria-label="ملاحظة على الزجاج" ${ro}>` : ''}</div>`;
-    };
+    const P = (id, v) => (pr[id] !== undefined && pr[id] !== '' ? Number(pr[id]) : v);
+    const pf = (id, v) => (P(id, v) == null ? '—' : fm(P(id, v)));
+    const priceIn = (key, lp, lbl) => { const v = P(key, lp), ov = pr[key] !== undefined && pr[key] !== '' && Number(pr[key]) !== Number(lp);
+      return `<input type="number" min="0" step="0.001" inputmode="decimal" class="qprice ${v == null ? 'miss' : ov ? 'ovr' : ''}" data-qprice="${esc(key)}" data-lp="${lp == null ? '' : lp}" value="${v == null ? '' : v}" placeholder="السعر" aria-label="${lbl}" ${ro}>`; };
+    const pick = (attr, on, label, sub) => `<button type="button" class="pick ${on ? 'on' : ''}" ${attr} aria-pressed="${on}" ${ro}><span>${esc(label)}</span>${sub != null ? `<small class="num">${sub}</small>` : ''}</button>`;
+    const lineOf = (k) => b.lines.find((l) => l.key === k);
+    const tot = (k) => { const l = lineOf(k); return l && !l.missing ? fm(l.total) : '—'; };
+    const qline = (qtyHtml, unit, priceHtml, k) => `<div class="qline">${qtyHtml}<small>${unit}</small><i>×</i>${priceHtml}<i>=</i><b class="num" id="${qtId(k)}">${tot(k)}</b></div>`;
+    const f = o.sec ? C.qpFind(qp, o.sec) : null;
+    const sS = qp.sectors.find((s) => s.id === (o.pickS || (f && f.s.id))) || null;
+    const sT = sS ? sS.types.find((t) => t.id === (o.pickT || (f && f.t.id))) || null : null;
+    const sl = o.slide || { mode: 'none', qty: '' };
+    const secHtml = `<div class="qs" data-sec="s"><div class="qs-h"><b>القطاع</b>${can('prices.manage') ? '<a class="qs-edit" href="#/quickprices">الأسعار</a>' : ''}</div>
+      <div class="picks">${qp.sectors.map((s) => pick(`data-ps="${s.id}"`, sS && sS.id === s.id, s.name)).join('')}</div>
+      ${sS ? `<div class="picks">${sS.types.map((t) => pick(`data-pt="${t.id}"`, sT && sT.id === t.id, t.name)).join('')}</div>` : ''}
+      ${sT ? `<div class="picks">${sT.colors.map((c) => pick(`data-pcol="${c.id}"`, o.sec === c.id, c.name, pf(c.id, c.price))).join('')}</div>` : ''}
+      ${f && (lineOf('s') || sl.mode !== 'sep') ? qline(`<span class="num" id="qq-s">${q2(lineOf('s') ? lineOf('s').qty : 0) || '0'}</span>`, 'م²', priceIn(f.c.id, f.c.price, 'سعر المتر'), 's') : ''}</div>`;
+    const slideHtml = f ? `<div class="qs" data-sec="slide"><div class="qs-h"><b>سحاب</b></div>
+      <div class="picks">${[['none', 'لا يوجد'], ['same', 'نفس السعر'], ['sep', 'سعر مستقل']].map(([m, t]) => pick(`data-psl="${m}"`, (sl.mode || 'none') === m, t)).join('')}</div>
+      ${sl.mode === 'ask' ? '<div class="small neg">نفس السعر أم سعر مستقل؟</div>' : ''}
+      ${sl.mode === 'sep' ? qline(`<input type="number" min="0" step="0.01" inputmode="decimal" class="qqty ${sl.qty === '' || sl.qty == null ? 'auto' : ''}" data-oslq value="${sl.qty === '' || sl.qty == null ? '' : sl.qty}" placeholder="${A2}" aria-label="أمتار السحاب" ${ro}>`, 'م²', priceIn('slide:' + f.c.id, f.c.slide, 'سعر متر السحاب'), 'sl') : ''}</div>` : '';
+    const accHtml = `<div class="qs" data-sec="a"><div class="qs-h"><b>الإكسسوار</b></div>
+      <div class="picks">${pick('data-pa=""', !o.acc.length, 'عادي')}${qp.accessories.map((x) => pick(`data-pa="${x.id}"`, o.acc.some((r) => r.id === x.id), x.name, pf(x.id, x.price))).join('')}</div>
+      ${o.acc.map((r) => { const x = qp.accessories.find((y) => y.id === r.id); if (!x) return ''; const ok = Number(r.qty) > 0;
+        return `<div class="qline acc"><span class="ql-n">${esc(x.name)}</span><span class="qstep"><button type="button" data-pstep="${x.id}" data-d="-1" aria-label="أقل" ${ro}>−</button><input type="number" min="0" step="1" inputmode="numeric" class="qqty ${ok ? '' : 'miss'}" data-paq="${x.id}" value="${ok ? r.qty : ''}" placeholder="العدد" aria-label="عدد ${esc(x.name)}" ${ro}><button type="button" data-pstep="${x.id}" data-d="1" aria-label="أكثر" ${ro}>+</button></span><small>قطعة</small><i>×</i>${priceIn(x.id, x.price, 'سعر القطعة')}<i>=</i><b class="num" id="${qtId('a-' + x.id)}">${tot('a-' + x.id)}</b></div>`; }).join('')}</div>`;
+    const g = o.glass ? qp.glasses.find((y) => y.id === o.glass) : null;
+    const glassHtml = `<div class="qs" data-sec="g"><div class="qs-h"><b>الزجاج</b></div>
+      <div class="picks">${pick('data-pg=""', !g, 'بدون')}${qp.glasses.map((x) => pick(`data-pg="${x.id}"`, o.glass === x.id, x.name, pf(x.id, x.price))).join('')}</div>
+      ${g ? qline(`<span class="num" id="qq-g">${A2}</span>`, 'م²', priceIn(g.id, g.price, 'سعر متر الزجاج'), 'g') + `<input type="text" class="qi-gnote" data-qi="glassNote" value="${esc(QI.glassNote || '')}" placeholder="ملاحظة على الزجاج" aria-label="ملاحظة على الزجاج" ${ro}>` : ''}</div>`;
     const tabs = L.length > 1 ? `<div class="otabs" role="tablist">${L.map((x, i) => { const bx = qiBuild(x); return `<button role="tab" class="otab ${i === QI.cur ? 'on' : ''}" data-otab="${i}" aria-selected="${i === QI.cur}">
-        <span>الخيار ${i + 1}${isCh(x) ? ' <i class="ok-dot" title="المعتمد">✓</i>' : ''}</span><small class="num" id="otab-t-${i}">${bx.missing.length || bx.needQty.length ? 'يُحدَّد' : fm(bx.total)}</small></button>`; }).join('')}</div>` : '';
-    const optFoot = `<div class="ofoot"><span class="small muted">مجموع ${L.length > 1 ? 'الخيار ' + (QI.cur + 1) : 'المادة والإكسسوار والزجاج والبنود'}</span><b id="ofoot-t">${b.missing.length || b.needQty.length ? '<span class="muted">يُحدَّد</span>' : fmc(b.total)}</b>
+        <span>الخيار ${i + 1}${isCh(x) ? ' <i class="ok-dot" title="المعتمد">✓</i>' : ''}</span><small class="num" id="otab-t-${i}">${qiGap(bx).length ? 'يُحدَّد' : fm(bx.total)}</small></button>`; }).join('')}</div>` : '';
+    const optFoot = `<div class="ofoot"><b id="ofoot-t">${qiGap(b).length ? '<span class="muted">يُحدَّد</span>' : fmc(b.total)}</b>
       <span class="spacer"></span>${ed ? `<button class="btn sm" id="o-copy">+ خيار بديل</button>${L.length > 1 ? `<button class="btn sm ghost" id="o-del">حذف الخيار</button>${isCh(o) ? '<span class="badge ok">الخيار المعتمد</span>' : '<button class="btn sm primary" id="o-choose">اعتماد هذا الخيار</button>'}` : ''}` : ''}</div>`;
-    const bch = ch ? qiBuild(ch) : null, gap = bch && (bch.missing.length || bch.needQty.length);
+    const ps = qiPieces(), hasP = ps.length > 0;
+    const areaHtml = `<div class="card qi-area"><div class="qa-row"><label class="f qi-m2"><span><b>إجمالي الأمتار</b> <span class="muted">م²</span></span>
+        <input type="number" min="0" step="0.01" inputmode="decimal" id="qi-area" data-qi="area" value="${esc(hasP ? q2(area) : QI.area)}" placeholder="0.00" ${hasP ? 'readonly tabindex="-1"' : ''} ${ro}></label>
+        ${ed && !hasP ? '<button class="btn" id="pc-on">المقاسات</button>' : ''}</div>
+      ${hasP ? `<div class="pcs"><div class="pcs-r pcs-h"><span>العرض</span><span>الارتفاع</span><span>العدد</span><span>المحتسب م²</span><span></span></div>
+        ${ps.map(({ p, i, d }) => `<div class="pcs-r"><input type="number" min="0" step="0.01" inputmode="decimal" data-pw="${i}" value="${esc(p.w)}" placeholder="0.00" aria-label="العرض" ${ro}><input type="number" min="0" step="0.01" inputmode="decimal" data-ph="${i}" value="${esc(p.h)}" placeholder="0.00" aria-label="الارتفاع" ${ro}><input type="number" min="1" step="1" inputmode="numeric" data-pq="${i}" value="${esc(p.qty)}" aria-label="العدد" ${ro}>
+          <span class="pcs-a" id="pcs-a-${i}">${d ? `<b class="num">${q2(d.billedLine)}</b>${d.minApplied ? `<s class="num">${q2(d.actualLine)}</s>` : ''}` : '—'}</span>${ed ? `<button class="btn sm ghost" data-pcdel="${i}" aria-label="حذف">✕</button>` : ''}</div>`).join('')}
+        ${ed ? '<button class="btn sm" id="pc-add">+ قطعة</button>' : ''}</div>` : ''}</div>`;
+    const bch = ch ? qiBuild(ch) : null, gap = bch ? qiGap(bch) : [];
     const totalsHtml = ch ? `<div class="line"><span>الإجمالي</span><span class="big" id="qi-total">${fmc(bch.total)}</span></div>
-        <div class="small neg" id="qi-gap">${gap ? 'ناقص: ' + esc(bch.needQty.map((x) => 'عدد ' + x).concat(bch.missing.map((x) => 'سعر ' + x)).join('، ')) : ''}</div>
+        <div class="small neg" id="qi-gap">${gap.length ? 'ناقص: ' + esc(gap.join('، ')) : ''}</div>
         <label class="f" style="margin:10px 0">المدفوع<input type="number" min="0" step="0.001" inputmode="decimal" data-qi="paid" value="${esc(QI.paid)}" ${ro}></label>
-        <div class="line"><span>الباقي</span><b id="qi-rem">${fmc(qiBuild(ch).total - (Number(QI.paid) || 0))}</b></div>
-        <div class="small qi-words" id="qi-words">${esc(amountWords(qiBuild(ch).total))}</div>`
+        <div class="line"><span>الباقي</span><b id="qi-rem">${fmc(bch.total - (Number(QI.paid) || 0))}</b></div>
+        <div class="small qi-words" id="qi-words">${esc(amountWords(bch.total))}</div>`
       : `<p class="small" style="margin:0 0 8px">عرض بـ<b>${L.length}</b> خيارات. اطبعه للزبون، ثم اعتمد الخيار الذي يختاره.</p>
         <div class="line"><span>من</span><b id="qi-min">${qiRange()[0]}</b></div><div class="line"><span>إلى</span><b id="qi-max">${qiRange()[1]}</b></div>`;
     $('#main').innerHTML = `
@@ -6099,14 +6278,13 @@ var qrcode = function() {
             <label class="f">التاريخ<input type="date" data-qi="date" value="${esc(QI.date)}" dir="ltr" ${ro}></label></div>
             <div class="row qi-kind" style="margin-top:12px"><span class="small" style="font-weight:600">النوع</span>
               <span class="seg"><button data-qkind="draft" class="${QI.kind !== 'final' ? 'on' : ''}" ${ro}>مبدئية</button><button data-qkind="final" class="${QI.kind === 'final' ? 'on' : ''}" ${ro}>نهائية</button></span></div><div id="qi-stock" class="qi-stock small"></div></div>
-          <div class="card qi-area"><label class="f qi-m2"><span><b>إجمالي الأمتار</b> <span class="muted">م²</span></span><input type="number" min="0" step="0.01" inputmode="decimal" id="qi-area" data-qi="area" value="${esc(QI.area)}" placeholder="0.00" ${ro}></label></div>
-          <div class="card qopt"><h2>${L.length > 1 ? 'الخيارات للزبون' : 'المادة والإكسسوار والزجاج'}</h2>${tabs}
-            ${SECS.map(sec).join('')}${optFoot}</div>
+          ${areaHtml}
+          <div class="card qopt">${tabs}${secHtml}${slideHtml}${accHtml}${glassHtml}${optFoot}</div>
           <div class="card qi-extras"><h2>بنود إضافية</h2>
             <div class="tw"><table class="qi-t"><thead><tr><th>البيان</th><th class="n">الكمية</th><th>الوحدة</th><th class="n">السعر</th><th></th></tr></thead><tbody>
               ${QI.extras.map((l, i) => { const linked = l.unit === 'م²' && l.linked; return `<tr>
                 <td><input type="text" list="qi-items" data-ql="${i}.desc" value="${esc(l.desc)}" placeholder="بند جديد" ${ro}></td>
-                <td class="n">${linked ? `<button class="qi-link" data-qunlink="${i}" title="يتبع إجمالي الأمتار. اضغط لكتابة كمية" ${ro}><span class="num">${Number(QI.area || 0).toFixed(2)}</span></button>` : `<input type="number" min="0" step="0.01" inputmode="decimal" data-ql="${i}.qty" value="${esc(l.qty)}" ${ro}>${l.unit === 'م²' ? `<button class="qi-relink" data-qrelink="${i}" title="يتبع إجمالي الأمتار" ${ro}>⟲</button>` : ''}`}</td>
+                <td class="n">${linked ? `<button class="qi-link" data-qunlink="${i}" title="يتبع إجمالي الأمتار. اضغط لكتابة كمية" ${ro}><span class="num">${area.toFixed(2)}</span></button>` : `<input type="number" min="0" step="0.01" inputmode="decimal" data-ql="${i}.qty" value="${esc(l.qty)}" ${ro}>${l.unit === 'م²' ? `<button class="qi-relink" data-qrelink="${i}" title="يتبع إجمالي الأمتار" ${ro}>⟲</button>` : ''}`}</td>
                 <td><select data-ql="${i}.unit" ${ro}>${QI_UNITS.map((u) => `<option ${u === l.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></td>
                 <td class="n"><input type="number" min="0" step="0.001" inputmode="decimal" data-ql="${i}.price" value="${esc(l.price)}" ${ro}></td>
                 <td>${ed && l.desc ? `<button class="btn sm ghost" data-qdelrow="${i}" aria-label="حذف البند">✕</button>` : ''}</td></tr>`; }).join('')}
@@ -6127,30 +6305,27 @@ var qrcode = function() {
     bindQuick(sug);
     voiceMark();
   }
-  function qiRange() { const t = QI.opts.list.map(qiBuild).filter((b) => !b.missing.length && !b.needQty.length).map((b) => b.total); return t.length ? [fmc(Math.min(...t)), fmc(Math.max(...t))] : ['—', '—']; }
+  function qiRange() { const t = QI.opts.list.map(qiBuild).filter((b) => !qiGap(b).length).map((b) => b.total); return t.length ? [fmc(Math.min(...t)), fmc(Math.max(...t))] : ['—', '—']; }
   let QI_PRODS = null;
-  // صف جديد في قسم: الصفوف التي تأخذ «باقي الأمتار» تثبت على قيمتها، والجديد يأخذ الباقي
-  function qiAddRow(o, k, id) {
-    const b = qiBuild(o), qe = qpEff(), list = secList(qe, k);
-    o.rows[k].forEach((r, i) => { const x = list.find((y) => y.id === r.id); if ((r.qty === '' || r.qty == null) && x && !(k === 'a' && x.unit === 'قطعة')) r.qty = b.eff[k][i] || 0; });
-    const used = o.rows[k].map((r) => r.id), nx = id || (list.find((y) => !used.includes(y.id)) || {}).id;
-    if (nx) o.rows[k].push({ id: nx, qty: '' });
-  }
   function bindQuick(sug) {
     QI_PRODS = api('products.list', {}, { silent: true }) || [];
+    const qp = QP();
     // تحديث الأرقام دون إعادة رسم الحقول (فلا يضيع المؤشر أثناء الكتابة)
     const refresh = () => {
-      const o = qiCurOpt(), b = qiBuild(o), qe = qpEff(), ch = qiChosen();
-      SECS.forEach(([k]) => o.rows[k].forEach((r, i) => {
-        const x = secList(qe, k).find((y) => y.id === r.id) || {}, e = b.eff[k][i];
-        const t = $(`#qrt-${k}-${i}`); if (t) t.innerHTML = e && x.price != null ? fm(e * x.price) : '—';
-        const qi = $(`[data-orow="${k}.${i}.qty"]`); if (qi && (r.qty === '' || r.qty == null) && !(k === 'a' && x.unit === 'قطعة')) qi.placeholder = q2(e) || '0';
-      }));
-      QI.opts.list.forEach((x, i) => { const e = $('#otab-t-' + i); if (e) { const bx = qiBuild(x); e.textContent = bx.missing.length || bx.needQty.length ? 'يُحدَّد' : fm(bx.total); } });
-      const of = $('#ofoot-t'); if (of) of.innerHTML = b.missing.length || b.needQty.length ? '<span class="muted">يُحدَّد</span>' : fmc(b.total);
+      voiceCommit();
+      const o = qiCurOpt(), b = qiBuild(o), ch = qiChosen(), area = qiArea();
+      $$('.qopt [id^="qt-"]').forEach((e) => (e.textContent = '—'));
+      b.lines.forEach((l) => { const e = $('#' + qtId(l.key)); if (e) e.innerHTML = l.missing ? '—' : fm(l.total); });
+      const ls = b.lines.find((l) => l.key === 's'); if ($('#qq-s')) $('#qq-s').textContent = q2(ls ? ls.qty : 0) || '0';
+      if ($('#qq-g')) $('#qq-g').textContent = q2(area) || '0';
+      if ($('[data-oslq]')) $('[data-oslq]').placeholder = q2(area) || '0';
+      qiPieces().forEach(({ i, d }) => { const e = $('#pcs-a-' + i); if (e) e.innerHTML = d ? `<b class="num">${q2(d.billedLine)}</b>${d.minApplied ? `<s class="num">${q2(d.actualLine)}</s>` : ''}` : '—'; });
+      if ((QI.pieces || []).length && $('#qi-area')) $('#qi-area').value = q2(area);
+      QI.opts.list.forEach((x, i) => { const e = $('#otab-t-' + i); if (e) { const bx = qiBuild(x); e.innerHTML = qiGap(bx).length ? 'يُحدَّد' : fm(bx.total); } });
+      const of = $('#ofoot-t'); if (of) of.innerHTML = qiGap(b).length ? '<span class="muted">يُحدَّد</span>' : fmc(b.total);
       if ($('#qi-min')) { const r = qiRange(); $('#qi-min').innerHTML = r[0]; $('#qi-max').innerHTML = r[1]; }
-      if (ch && $('#qi-total')) { const bc = qiBuild(ch), t = bc.total; $('#qi-total').innerHTML = fmc(t); const gp = $('#qi-gap'); if (gp) gp.textContent = bc.missing.length || bc.needQty.length ? 'ناقص: ' + bc.needQty.map((x) => 'عدد ' + x).concat(bc.missing.map((x) => 'سعر ' + x)).join('، ') : ''; $('#qi-rem').innerHTML = fmc(t - (Number(QI.paid) || 0)); $('#qi-words').textContent = amountWords(t); }
-      $$('.qi-link .num').forEach((x) => (x.textContent = Number(QI.area || 0).toFixed(2)));
+      if (ch && $('#qi-total')) { const bc = qiBuild(ch), t = bc.total, gp = qiGap(bc); $('#qi-total').innerHTML = fmc(t); $('#qi-gap').textContent = gp.length ? 'ناقص: ' + gp.join('، ') : ''; $('#qi-rem').innerHTML = fmc(t - (Number(QI.paid) || 0)); $('#qi-words').textContent = amountWords(t); }
+      $$('.qi-link .num').forEach((x) => (x.textContent = area.toFixed(2)));
       $('#qi-docs').innerHTML = qiDoc();
       // بنود من المخزن: تُخصم كمياتها عند حفظ الفاتورة «نهائية»
       const st = $('#qi-stock');
@@ -6162,102 +6337,106 @@ var qrcode = function() {
         st.innerHTML = items.length ? `${QI.kind === 'final' ? 'يُخصم من المخزن عند الحفظ' : 'من المخزن'}: ${items.join('، ')}` : '';
       }
     };
+    const redo = () => { renderQuick(); voiceCommit(); };
     $$('[data-qi]').forEach((el) => (el.oninput = () => {
       QI[el.dataset.qi] = el.value;
       if (el.dataset.qi === 'to') { const c = (CUSTS || []).find((x) => x.name === el.value.trim()); const ph = $('[data-qi="phone"]'); if (c && ph && !ph.value) { ph.value = c.phone; QI.phone = c.phone; } }
       refresh();
     }));
-    $$('[data-qprice]').forEach((el) => {
-      el.oninput = () => {
-        const id = el.dataset.qprice, lp = ['products', 'packages', 'glasses'].map((k) => QP()[k].find((y) => y.id === id)).find(Boolean);
-        if (lp && el.value !== '' && Number(el.value) === Number(lp.price)) delete QI.prices[id]; else QI.prices[id] = el.value;
-        el.classList.toggle('ovr', id in QI.prices && el.value !== ''); el.classList.toggle('miss', el.value === '');
-        $$(`[data-qprice="${id}"]`).forEach((y) => { if (y !== el) y.value = el.value; });
-        refresh();
-      };
-    });
-    $$('[data-orow]').forEach((el) => {
-      const [k, i, f] = el.dataset.orow.split('.'), r = qiCurOpt().rows[k][+i];
-      if (f === 'id') el.onchange = () => { r.id = el.value; renderQuick(); };
-      else el.oninput = () => { r.qty = el.value === '' ? '' : el.value; el.classList.remove('auto', 'miss'); refresh(); };
-    });
-    $$('[data-oadd]').forEach((bt) => (bt.onclick = () => { qiAddRow(qiCurOpt(), bt.dataset.oadd); renderQuick(); }));
-    $$('[data-odel]').forEach((bt) => (bt.onclick = () => { const [k, i] = bt.dataset.odel.split('.'); qiCurOpt().rows[k].splice(+i, 1); renderQuick(); }));
-    $$('[data-otab]').forEach((bt) => (bt.onclick = () => { QI.cur = +bt.dataset.otab; renderQuick(); }));
-    if ($('#o-copy')) $('#o-copy').onclick = () => { const o = qiCurOpt(); QI.opts.list.push({ key: optKey(), rows: JSON.parse(JSON.stringify(o.rows)) }); QI.cur = QI.opts.list.length - 1; QI.opts.chosen = null; renderQuick(); };
-    if ($('#o-del')) $('#o-del').onclick = () => { const o = qiCurOpt(); QI.opts.list.splice(QI.cur, 1); if (QI.opts.chosen === o.key) QI.opts.chosen = null; QI.cur = Math.max(0, QI.cur - 1); renderQuick(); };
-    if ($('#o-choose')) $('#o-choose').onclick = () => { QI.opts.chosen = qiCurOpt().key; renderQuick(); };
-    $$('[data-qkind]').forEach((bt) => (bt.onclick = () => { QI.kind = bt.dataset.qkind; renderQuick(); }));
+    // القطاع ← النوع ← اللون، بالضغط
+    $$('[data-ps]').forEach((bt) => (bt.onclick = () => { const o = qiCurOpt(), s = qp.sectors.find((x) => x.id === bt.dataset.ps); o.pickS = s.id; o.pickT = s.types.length === 1 ? s.types[0].id : null; const t = s.types.find((x) => x.id === o.pickT); o.sec = t && t.colors.length === 1 ? t.colors[0].id : null; redo(); }));
+    $$('[data-pt]').forEach((bt) => (bt.onclick = () => { const o = qiCurOpt(), s = qp.sectors.find((x) => x.id === o.pickS) || qp.sectors.find((x) => x.types.some((t) => t.id === bt.dataset.pt)), t = s.types.find((x) => x.id === bt.dataset.pt); o.pickS = s.id; o.pickT = t.id; o.sec = t.colors.length === 1 ? t.colors[0].id : t.colors.some((c) => c.id === o.sec) ? o.sec : null; redo(); }));
+    $$('[data-pcol]').forEach((bt) => (bt.onclick = () => { qiCurOpt().sec = bt.dataset.pcol; redo(); }));
+    $$('[data-psl]').forEach((bt) => (bt.onclick = () => { const o = qiCurOpt(); o.slide = { mode: bt.dataset.psl, qty: (o.slide && o.slide.qty) || '' }; redo(); if (bt.dataset.psl === 'sep') { const p = $('[data-qprice^="slide:"]'); if (p && p.value === '') p.focus(); } }));
+    if ($('[data-oslq]')) $('[data-oslq]').oninput = (e) => { const o = qiCurOpt(); o.slide.qty = e.target.value === '' ? '' : e.target.value; e.target.classList.toggle('auto', e.target.value === ''); refresh(); };
+    $$('[data-pa]').forEach((bt) => (bt.onclick = () => {
+      const o = qiCurOpt(), id = bt.dataset.pa;
+      if (!id) o.acc = []; else if (o.acc.some((r) => r.id === id)) o.acc = o.acc.filter((r) => r.id !== id); else o.acc.push({ id, qty: '' });
+      redo(); const n = id && $(`[data-paq="${id}"]`); if (n && !n.value) n.focus();
+    }));
+    $$('[data-paq]').forEach((el) => (el.oninput = () => { const r = qiCurOpt().acc.find((x) => x.id === el.dataset.paq); r.qty = el.value; el.classList.toggle('miss', !(Number(el.value) > 0)); refresh(); }));
+    $$('[data-pstep]').forEach((bt) => (bt.onclick = () => { const r = qiCurOpt().acc.find((x) => x.id === bt.dataset.pstep); r.qty = Math.max(0, (Number(r.qty) || 0) + Number(bt.dataset.d)); const el = $(`[data-paq="${r.id}"]`); el.value = r.qty || ''; el.classList.toggle('miss', !(r.qty > 0)); refresh(); }));
+    $$('[data-pg]').forEach((bt) => (bt.onclick = () => { qiCurOpt().glass = bt.dataset.pg || null; redo(); }));
+    // السعر: من القائمة، وما يُكتب هنا يخص هذه الفاتورة وحدها
+    $$('[data-qprice]').forEach((el) => (el.oninput = () => {
+      const id = el.dataset.qprice, lp = el.dataset.lp;
+      if (el.value === '' ? lp === '' : lp !== '' && Number(el.value) === Number(lp)) delete QI.prices[id]; else QI.prices[id] = el.value;
+      el.classList.toggle('ovr', id in QI.prices && el.value !== ''); el.classList.toggle('miss', el.value === '');
+      refresh();
+    }));
+    // المقاسات
+    const pcFocus = (i) => { const n = $(`[data-pw="${i}"]`); if (n) n.focus(); };
+    if ($('#pc-on')) $('#pc-on').onclick = () => { QI.pieces = [{ w: '', h: '', qty: 1 }]; redo(); pcFocus(0); };
+    if ($('#pc-add')) $('#pc-add').onclick = () => { QI.pieces.push({ w: '', h: '', qty: 1 }); redo(); pcFocus(QI.pieces.length - 1); };
+    $$('[data-pcdel]').forEach((bt) => (bt.onclick = () => { const a = qiArea(); QI.pieces.splice(+bt.dataset.pcdel, 1); if (!QI.pieces.length) QI.area = q2(a); redo(); }));
+    [['pw', 'w'], ['ph', 'h'], ['pq', 'qty']].forEach(([at, k]) => $$(`[data-${at}]`).forEach((el) => (el.oninput = () => { QI.pieces[+el.dataset[at]][k] = el.value; refresh(); })));
+    $$('[data-otab]').forEach((bt) => (bt.onclick = () => { QI.cur = +bt.dataset.otab; redo(); }));
+    if ($('#o-copy')) $('#o-copy').onclick = () => { const n = clone(qiCurOpt()); n.key = optKey(); QI.opts.list.push(n); QI.cur = QI.opts.list.length - 1; QI.opts.chosen = null; redo(); };
+    if ($('#o-del')) $('#o-del').onclick = () => { const o = qiCurOpt(); QI.opts.list.splice(QI.cur, 1); if (QI.opts.chosen === o.key) QI.opts.chosen = null; QI.cur = Math.max(0, QI.cur - 1); redo(); };
+    if ($('#o-choose')) $('#o-choose').onclick = () => { QI.opts.chosen = qiCurOpt().key; redo(); };
+    $$('[data-qkind]').forEach((bt) => (bt.onclick = () => { QI.kind = bt.dataset.qkind; redo(); }));
     $$('[data-ql]').forEach((el) => {
       const [i, f] = el.dataset.ql.split('.'); const l = QI.extras[+i];
-      if (el.tagName === 'SELECT') { el.onchange = () => { l.unit = el.value; if (l.unit === 'م²' && l.qty === '') l.linked = true; renderQuick(); }; return; }
+      if (el.tagName === 'SELECT') { el.onchange = () => { l.unit = el.value; if (l.unit === 'م²' && l.qty === '') l.linked = true; redo(); }; return; }
       el.oninput = () => {
         l[f] = el.value;
         if (f === 'desc') {
           const it = sug.find((c) => c.desc === el.value);
           if (it && l.price === '') { l.unit = it.unit; l.price = it.price == null ? '' : it.price; l.linked = it.unit === 'م²'; }
           if (+i === QI.extras.length - 1 && el.value) QI.extras.push(qiRow());
-          if (it || +i === QI.extras.length - 2) { renderQuick(); const n = $(`[data-ql="${i}.${it ? 'qty' : 'desc'}"]`); if (n) { n.focus(); if (!it) n.setSelectionRange(n.value.length, n.value.length); } return; }
+          if (it || +i === QI.extras.length - 2) { redo(); const n = $(`[data-ql="${i}.${it ? 'qty' : 'desc'}"]`); if (n) { n.focus(); if (!it) n.setSelectionRange(n.value.length, n.value.length); } return; }
         }
         refresh();
       };
       el.onkeydown = (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const n = $(`[data-ql="${+i + 1}.desc"]`); if (n) n.focus(); };
     });
-    $$('[data-qunlink]').forEach((bt) => (bt.onclick = () => { const l = QI.extras[+bt.dataset.qunlink]; l.linked = false; l.qty = QI.area || ''; renderQuick(); }));
-    $$('[data-qrelink]').forEach((bt) => (bt.onclick = () => { const l = QI.extras[+bt.dataset.qrelink]; l.linked = true; l.qty = ''; renderQuick(); }));
-    $$('[data-qdelrow]').forEach((bt) => (bt.onclick = () => { QI.extras.splice(+bt.dataset.qdelrow, 1); if (!QI.extras.some((l) => !l.desc)) QI.extras.push(qiRow()); renderQuick(); }));
+    $$('[data-qunlink]').forEach((bt) => (bt.onclick = () => { const l = QI.extras[+bt.dataset.qunlink]; l.linked = false; l.qty = q2(qiArea()); redo(); }));
+    $$('[data-qrelink]').forEach((bt) => (bt.onclick = () => { const l = QI.extras[+bt.dataset.qrelink]; l.linked = true; l.qty = ''; redo(); }));
+    $$('[data-qdelrow]').forEach((bt) => (bt.onclick = () => { QI.extras.splice(+bt.dataset.qdelrow, 1); if (!QI.extras.some((l) => !l.desc)) QI.extras.push(qiRow()); redo(); }));
     if ($('#qi-save')) $('#qi-save').onclick = qiSave;
     refresh();
     if ($('#qi-voice')) $('#qi-voice').onclick = () => voiceStart();
     if (sessionStorage.getItem('alemad.voice.open') && qiEditable()) { sessionStorage.removeItem('alemad.voice.open'); voiceStart(); }
   }
   function qiSave() {
-    const L = QI.opts.list, B = L.map(qiBuild), ch = qiChosen(), bc = ch ? qiBuild(ch) : null;
-    const needArea = L.some((o) => ['m', 'g'].some((k) => o.rows[k].length)) || QI.extras.some((l) => l.desc && l.unit === 'م²' && l.linked);
-    if (needArea && !(Number(QI.area) > 0) && L.some((o) => SECS.some(([k]) => o.rows[k].some((r) => r.qty === '' || r.qty == null)))) { toast('اكتب إجمالي الأمتار أولًا', true); $('#qi-area').focus(); return; }
-    if (bc && bc.needQty.length) { toast('اكتب العدد: ' + bc.needQty.join('، '), true); return; }
-    if (bc && bc.missing.length) { toast('اكتب السعر: ' + bc.missing.join('، '), true); return; }
+    const L = QI.opts.list, B = L.map(qiBuild), ch = qiChosen(), bc = ch ? qiBuild(ch) : null, area = qiArea();
+    if ((L.some((o) => o.sec || o.glass) || QI.extras.some((l) => l.desc && l.unit === 'م²' && l.linked)) && !(area > 0)) { toast('اكتب إجمالي الأمتار أولًا', true); $('#qi-area').focus(); return; }
+    if (bc && qiGap(bc).length) { toast('ناقص: ' + qiGap(bc).join('، '), true); return; }
     const payload = Object.assign({}, QI, {
+      area, pieces: (QI.pieces || []).filter((p) => pieceM(p.w) > 0 && pieceM(p.h) > 0).map((p) => ({ w: pieceM(p.w), h: pieceM(p.h), qty: Number(p.qty) || 1 })),
       lines: bc ? bc.lines.map((l) => ({ desc: l.desc, qty: l.qty, unit: l.unit, price: l.price })) : [],
-      options: { chosen: ch ? ch.key : null, list: L.map((o, i) => ({ key: o.key, label: B[i].label, total: B[i].total, rows: o.rows })) },
+      options: { chosen: ch ? ch.key : null, list: L.map((o, i) => ({ key: o.key, label: B[i].label, total: B[i].total, sec: o.sec, slide: o.slide, acc: o.acc, glass: o.glass })) },
       extras: QI.extras.filter((l) => l.desc), priceOverrides: QI.prices,
     });
     const r = api('qinv.save', { invoice: payload });
     if (r) { voiceStop(); history.replaceState(null, '', '#/quick/' + r.id); toast((ch ? 'حُفظت الفاتورة ' : 'حُفظ العرض ') + r.no + ((r.stockMoves || []).length ? ' — خُصم من المخزن: ' + r.stockMoves.map((m) => `${m.name} ${m.qty}`).join('، ') : '')); pageQuick(r.id); }
   }
 
-  // ---------- التلقين الصوتي حقلًا حقلًا: يتنقل بين حقول الفاتورة ويعبّئها أمامك ----------
-  const VSTEPS = [
-    ['to', 'العميل', 'قل اسم العميل', '#qi-to'], ['phone', 'الهاتف', 'قل الرقم، أو «فاضي»', '[data-qi="phone"]'], ['date', 'التاريخ', '«اليوم» أو «أمس» أو اليوم والشهر', '[data-qi="date"]'],
-    ['kind', 'النوع', 'مبدئية أو نهائية', '.qi-kind'], ['area', 'إجمالي الأمتار', 'مثلًا: أربعين فاصلة خمسة', '#qi-area'],
-    ['m', 'المادة', 'مثلًا: PVC أبيض أربعين متر، ألمنيوم الباقي', '[data-sec="m"]'], ['a', 'الإكسسوار', 'مثلًا: عادي عشرة أبواب، روتو عشرين', '[data-sec="a"]'],
-    ['g', 'الزجاج', 'مثلًا: دبل ديكور أربعين متر، أو «بلا»', '[data-sec="g"]'], ['x', 'البنود', 'مثلًا: بند مسطح، بند تركيب بسعر 500. ثم «خلاص»', '.qi-extras'],
-    ['paid', 'المدفوع', 'المبلغ، أو «لا شيء»', '[data-qi="paid"]'],
-  ];
-  const VJUMP = [[/^(العميل|الزبون)$/, 'to'], [/^(الهاتف|هاتف|التلفون|الرقم|رقم)$/, 'phone'], [/^(التاريخ)$/, 'date'], [/^(النوع|نوع)$/, 'kind'], [/^(الامتار|المساحه|اجمالي)$/, 'area'],
-    [/^(الماده)$/, 'm'], [/^(الاكسسوار|الاكسسوارات|اكسسوار)$/, 'a'], [/^(الزجاج)$/, 'g'], [/^(البنود)$/, 'x'], [/^(المدفوع|العربون|دفع)$/, 'paid']];
-  const VOICE = { on: false, step: 0, rec: null, listening: false, msg: '' };
+  // ---------- التلقين الصوتي المتصل: تتكلم كما تتكلم عادة، والفاتورة تتعبأ أمامك أولًا بأول ----------
+  const VOICE = { on: false, rec: null, listening: false, applying: false, msg: '', text: '', mid: '', base: null, last: null, items: [] };
+  const V_OPT = /(?:^|\s)(?:ال)?خيار\s+(?:ال)?(?:بديل|ثاني|ثالث|رابع|[اأآ]خر|جديد)(?=\s|$|[،,.])/;
+  const V_SAVE = /(?:^|\s)(?:احفظ|إحفظ)(?:\s+(?:ال)?فاتور[ةه])?[\s.،!]*$/;
+  const V_SEL = { to: '#qi-to', phone: '[data-qi="phone"]', date: '[data-qi="date"]', kind: '.qi-kind', area: '.qi-area', piece: '.qi-area', sec: '[data-sec="s"]', color: '[data-sec="s"]', slide: '[data-sec="slide"]', acc: '[data-sec="a"]', glass: '[data-sec="g"]', x: '.qi-extras', paid: '[data-qi="paid"]' };
+  // تعديل يدوي أثناء التلقين يُعتمد، والكلام التالي يُبنى عليه
+  function voiceCommit() { if (!VOICE.on || VOICE.applying || !QI) return; VOICE.base = clone(QI); if (VOICE.text || VOICE.mid) { VOICE.text = ''; VOICE.mid = ''; voicePaint(); } }
   function voiceStart() {
     if (!QI || !qiEditable()) return;
-    VOICE.on = true; VOICE.step = 0; VOICE.msg = '';
+    Object.assign(VOICE, { on: true, msg: '', text: '', mid: '', base: clone(QI), last: null, items: qiSuggestions() });
     if (!$('#vbar')) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const d = document.createElement('div'); d.id = 'vbar'; d.className = 'vbar no-print'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'التلقين الصوتي');
       d.innerHTML = `${SR ? `<button class="vmic" id="vb-mic" aria-label="الميكروفون">${MIC_SVG}<i></i><i></i></button>` : ''}
-        <div class="vb-main"><div class="vb-step"><b id="vb-label"></b><span id="vb-hint"></span></div>
-          <div class="vb-heard" id="vb-heard" aria-live="polite"></div>
-          <form class="vb-type" id="vb-form"><input id="vb-text" type="text" placeholder="${SR ? 'أو اكتب الإجابة هنا' : 'اكتب الإجابة (متصفحك لا يدعم الصوت)'}" autocomplete="off" aria-label="الإجابة"></form></div>
-        <div class="vb-nav"><button class="btn sm ghost" id="vb-prev">السابق</button><button class="btn sm" id="vb-next">التالي</button><button class="btn sm ghost" id="vb-x" aria-label="إنهاء التلقين">✕</button></div>
-        <div class="vb-dots">${VSTEPS.map((s, i) => `<button data-vstep="${i}">${s[1]}</button>`).join('')}</div>`;
+        <div class="vb-main"><div class="vb-heard" id="vb-heard" aria-live="polite"></div><div class="vb-hint small muted" id="vb-hint"></div>
+          <form class="vb-type" id="vb-form"><input id="vb-text" type="text" placeholder="${SR ? 'أو اكتب هنا' : 'اكتب هنا (متصفحك لا يدعم الصوت)'}" autocomplete="off" aria-label="الكلام"></form></div>
+        <div class="vb-nav"><button class="btn sm ghost" id="vb-clear">مسح</button><button class="btn sm primary" id="vb-save">حفظ</button><button class="btn sm ghost" id="vb-x" aria-label="إنهاء التلقين">✕</button></div>`;
       document.body.appendChild(d); document.body.classList.add('voicing');
-      $('#vb-form').onsubmit = (e) => { e.preventDefault(); const v = $('#vb-text').value.trim(); $('#vb-text').value = ''; if (v) voiceHandle(v); };
-      $('#vb-prev').onclick = () => voiceGo(VOICE.step - 1);
-      $('#vb-next').onclick = () => voiceGo(VOICE.step + 1);
+      $('#vb-form').onsubmit = (e) => { e.preventDefault(); const v = $('#vb-text').value.trim(); $('#vb-text').value = ''; if (v) voiceHear(v); };
+      $('#vb-clear').onclick = () => { VOICE.text = ''; VOICE.mid = ''; voiceApply(true); };
+      $('#vb-save').onclick = () => { const b = $('#qi-save'); if (b) b.click(); };
       $('#vb-x').onclick = voiceStop;
-      $$('[data-vstep]', d).forEach((bt) => (bt.onclick = () => voiceGo(+bt.dataset.vstep)));
-      if ($('#vb-mic')) $('#vb-mic').onclick = () => (VOICE.listening ? voiceListen(false) : voiceListen(true));
+      if ($('#vb-mic')) $('#vb-mic').onclick = () => voiceListen(!VOICE.listening);
     }
-    renderQuick(); voiceGo(0);
+    renderQuick(); voicePaint();
     voiceListen(true);
   }
   function voiceStop() {
@@ -6270,12 +6449,12 @@ var qrcode = function() {
   function voiceListen(on) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!on || !SR) { VOICE.listening = false; if (VOICE.rec) { VOICE.rec.onend = null; try { VOICE.rec.abort(); } catch (e) {} VOICE.rec = null; } voicePaint(); return; }
-    const rec = new SR(); VOICE.rec = rec; VOICE.listening = true;
+    const rec = new SR(); VOICE.rec = rec; VOICE.listening = true; VOICE.msg = '';
     rec.lang = lsGet('alemad.voice.lang') || 'ar-SA'; rec.continuous = true; rec.interimResults = true;
     rec.onresult = (e) => {
       let mid = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) voiceHandle(t); else mid += t; }
-      const h = $('#vb-heard'); if (h && mid) h.textContent = mid;
+      for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) voiceHear(t); else mid += t; }
+      if (mid && VOICE.on) { VOICE.mid = mid; voiceApply(false); }
     };
     rec.onerror = (e) => {
       if (e.error === 'no-speech' || e.error === 'aborted') return;
@@ -6286,105 +6465,98 @@ var qrcode = function() {
     try { rec.start(); } catch (x) { VOICE.listening = false; }
     voicePaint();
   }
-  function voiceGo(i) {
-    if (i >= VSTEPS.length) { VOICE.msg = 'انتهت الحقول. راجع الفاتورة ثم قل «احفظ» أو اضغط حفظ.'; VOICE.step = VSTEPS.length - 1; voicePaint(); return; }
-    VOICE.step = Math.max(0, i);
-    // حقل غير موجود الآن (المدفوع قبل اعتماد خيار) يُتخطى
-    if (!$(VSTEPS[VOICE.step][3]) && VOICE.step < VSTEPS.length - 1) return voiceGo(VOICE.step + 1);
+  // جملة مكتملة: تُضاف لما قيل، والأوامر القصيرة تُنفَّذ
+  function voiceHear(t) {
+    if (!VOICE.on) return;
+    const n = C.arNorm(t).replace(/[.،,!?؟]+/g, ' ').trim();
+    VOICE.mid = '';
+    if (/^(توقف|ايقاف|وقف|انهاء التلقين)$/.test(n)) return voiceStop();
+    if (/^(امسح|مسح|امسح الكل|من جديد)$/.test(n)) { VOICE.text = ''; return voiceApply(true); }
+    VOICE.text = (VOICE.text + ' ' + t.trim()).trim();
+    voiceApply(true);
+  }
+  // يعيد بناء الفاتورة من حالتها قبل الكلام + كل ما قيل حتى الآن، فالتصحيح بالكلام يحلّ محل السابق
+  function voiceApply(final) {
+    if (!VOICE.on || !VOICE.base) return;
+    let t = (VOICE.text + (final ? '' : ' ' + VOICE.mid)).trim(), save = false;
+    if (final && V_SAVE.test(t)) { save = true; t = t.replace(V_SAVE, '').trim(); VOICE.text = t; }
+    QI = clone(VOICE.base);
+    const ctx = { qp: QP(), items: VOICE.items, customers: CUSTS || [], today: new Date().toISOString().slice(0, 10) };
+    let last = null;
+    t.split(V_OPT).forEach((part, n) => {
+      if (n > 0) { const x = clone(qiCurOpt()); x.key = optKey(); QI.opts.list.push(x); QI.cur = QI.opts.list.length - 1; QI.opts.chosen = null; last = 'sec'; }
+      if (!part.trim()) return;
+      const r = C.voiceParse(part, ctx); if (r.last) last = r.last;
+      voicePut(r);
+    });
+    VOICE.last = last;
+    VOICE.applying = true; renderQuick(); VOICE.applying = false;
     voicePaint(); voiceMark(true);
+    if (save) { const b = $('#qi-save'); if (b) b.click(); }
+  }
+  function voicePut(r) {
+    const o = qiCurOpt();
+    ['to', 'phone', 'date', 'kind'].forEach((k) => { if (r[k] !== undefined) QI[k] = r[k]; });
+    if (r.paid !== undefined) QI.paid = String(r.paid);
+    if (r.area !== undefined) QI.area = String(r.area);
+    if (r.pieces) QI.pieces = (QI.pieces || []).filter((p) => pieceM(p.w) > 0 && pieceM(p.h) > 0).concat(r.pieces);
+    if (r.sel) { o.pickS = r.sel.s; o.pickT = r.sel.t; o.sec = r.sel.c; }
+    if (r.slide) { o.slide = { mode: r.slide.mode, qty: r.slide.qty == null ? '' : r.slide.qty }; if (r.slide.price != null && o.sec) QI.prices['slide:' + o.sec] = r.slide.price; }
+    if (r.acc) o.acc = r.acc.map((x) => ({ id: x.id, qty: x.qty }));
+    if ('glass' in r) o.glass = r.glass;
+    if (r.extras) { QI.extras = QI.extras.filter((l) => l.desc); r.extras.forEach((x) => QI.extras.push(qiRow({ desc: x.desc, qty: x.qty, unit: x.unit, price: x.price, linked: x.unit === 'م²' && x.qty === '' }))); QI.extras.push(qiRow()); }
   }
   function voicePaint() {
     const d = $('#vbar'); if (!d) return;
-    const s = VSTEPS[VOICE.step];
-    $('#vb-label').textContent = s[1]; $('#vb-hint').textContent = VOICE.msg || s[2];
     const mic = $('#vb-mic'); if (mic) mic.classList.toggle('on', VOICE.listening);
-    $$('[data-vstep]', d).forEach((bt, i) => { bt.classList.toggle('on', i === VOICE.step); bt.classList.toggle('done', i < VOICE.step); });
+    const all = (VOICE.text + ' ' + VOICE.mid).trim();
+    $('#vb-heard').textContent = all;
+    $('#vb-hint').textContent = VOICE.msg || (all ? '' : 'تكلّم: العميل…، الرقم…، اليوم، إجمالي 40 فاصلة 7، PVC كومبن أبيض، روتو 40 قطعة، زجاج دبل، احفظ');
   }
   function voiceMark(scroll) {
     $$('.vfocus').forEach((x) => x.classList.remove('vfocus'));
-    if (!VOICE.on) return;
-    const el = $(VSTEPS[VOICE.step][3]); if (!el) return;
+    if (!VOICE.on || !VOICE.last) return;
+    const el = $(V_SEL[VOICE.last] || ''); if (!el) return;
     const box = el.closest('.qs, .card, label') || el; box.classList.add('vfocus');
     if (scroll) box.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
   }
-  function voiceHandle(text) {
-    if (!VOICE.on || !QI) return;
-    const h = $('#vb-heard'); if (h) h.textContent = '«' + text.trim() + '»';
-    let S = C.arNorm(text).replace(/[.،,!?؟]+/g, ' ').replace(/\s+/g, ' ').trim();
-    VOICE.msg = '';
-    if (/^(التالي|تخطي|بعده|اللي بعده)$/.test(S)) return voiceGo(VOICE.step + 1);
-    if (/^(السابق|رجوع|ارجع)$/.test(S)) return voiceGo(VOICE.step - 1);
-    if (/^(توقف|ايقاف|وقف|انهاء التلقين)$/.test(S)) return voiceStop();
-    if (/^(احفظ|حفظ|احفظ الفاتوره)$/.test(S)) { const b = $('#qi-save'); if (b) b.click(); return; }
-    if (/^(خيار جديد|خيار بديل|خيار ثاني|خيار اخر|خيار ثالث)$/.test(S)) { const o = qiCurOpt(); QI.opts.list.push({ key: optKey(), rows: JSON.parse(JSON.stringify(o.rows)) }); QI.cur = QI.opts.list.length - 1; QI.opts.chosen = null; renderQuick(); return voiceGo(VSTEPS.findIndex((x) => x[0] === 'm')); }
-    const step = VSTEPS[VOICE.step][0];
-    if (/^(خلاص|انتهينا|كفايه|تم)$/.test(S)) return step === 'x' ? voiceGo(VOICE.step + 1) : voiceGo(VSTEPS.length);
-    // البدء باسم حقل ينقل إليه: «الهاتف 091...»
-    const w = S.split(' ')[0], j = VJUMP.find(([re]) => re.test(w));
-    let raw = text.trim();
-    if (j && j[1] !== step) { VOICE.step = VSTEPS.findIndex((x) => x[0] === j[1]); raw = raw.split(/\s+/).slice(1).join(' '); voicePaint(); voiceMark(true); if (!raw) return; }
-    else if (j && j[1] === step && step !== 'x') raw = raw.split(/\s+/).slice(1).join(' ') || raw;
-    const st = VSTEPS[VOICE.step][0];
-    const r = C.voiceField(st, raw, { qp: qpEff(), items: qiSuggestions(), customers: CUSTS || [], today: new Date().toISOString().slice(0, 10) });
-    const o = qiCurOpt(), nS = C.arNorm(raw);
-    let ok = true, stay = false;
-    if (st === 'to') { if (!r.to) ok = false; else { QI.to = r.to; if (r.phone) QI.phone = r.phone; } }
-    else if (st === 'phone') { if (!('phone' in r)) ok = false; else QI.phone = r.phone; }
-    else if (st === 'date') QI.date = r.date;
-    else if (st === 'kind') { if (!r.kind) ok = false; else QI.kind = r.kind; }
-    else if (st === 'area') { if (!('area' in r)) ok = false; else QI.area = String(r.area); }
-    else if (st === 'paid') { if (!('paid' in r)) ok = false; else QI.paid = String(r.paid); }
-    else if (st === 'm' || st === 'a' || st === 'g') {
-      if (/^(بلا|بدون|لا|ما فيش|مافيش|لا يوجد)( |$)/.test(nS) && !r.rows.length) o.rows[st] = [];
-      else if (!r.rows.length) ok = false;
-      else o.rows[st] = r.rows;
-    } else if (st === 'x') {
-      if (!r.rows.length) ok = false;
-      else { r.rows.forEach((x) => { const row = qiRow({ desc: x.desc, qty: x.qty, unit: x.unit, price: x.price, linked: x.unit === 'م²' && x.qty === '' }); const k = QI.extras.findIndex((l) => !l.desc); if (k >= 0) QI.extras[k] = row; else QI.extras.push(row); }); QI.extras.push(qiRow()); stay = true; }
-    }
-    if (!ok) { VOICE.msg = 'لم أفهم، أعد ' + VSTEPS[VOICE.step][1]; voicePaint(); return; }
-    renderQuick();
-    if (st === 'to' && r.phone) return voiceGo(VSTEPS.findIndex((x) => x[0] === 'date'));
-    if (stay) { VOICE.msg = 'أُضيف. بند آخر، أو «خلاص»'; voicePaint(); voiceMark(true); return; }
-    voiceGo(VOICE.step + 1);
-  }
 
-  // ---------- أسعار الفاتورة السريعة: المنتجات، باقات الإكسسوارات، الزجاج، البنود الإضافية ----------
+  // ---------- الأسعار: القطاع ← النوع أو الشركة ← اللون (سعر المتر وسعر متر السحاب)، والإكسسوار بالقطعة، والزجاج بالمتر ----------
   let QPE = null;
   function pageQuickPrices() {
     if (!CAT) { $('#main').innerHTML = noAccess(); return; }
-    QPE = JSON.parse(JSON.stringify(QP()));
+    QPE = clone(QP());
     renderQuickPrices();
   }
+  const qpPath = (path) => path.split('.').reduce((o, k) => o[/^\d+$/.test(k) ? +k : k], QPE);
   function renderQuickPrices() {
     const mp = can('prices.manage'), dis = mp ? '' : 'disabled';
     const pv = (v) => (v == null ? '' : v);
-    const rows = (key, cols) => QPE[key].map((x, i) => `<tr>${cols.map(([f, ph, type]) => `<td><input type="${type || 'text'}" ${type === 'number' ? 'min="0" step="0.001"' : ''} data-qpe="${key}.${i}.${f}" value="${esc(pv(x[f]))}" placeholder="${esc(ph)}" ${dis}></td>`).join('')}<td>${mp ? `<button class="btn sm ghost" data-qpdel="${key}.${i}" aria-label="حذف">✕</button>` : ''}</td></tr>`).join('');
-    const unitSel = (i) => `<td><select data-qpu="${i}" ${dis}><option value="م²" ${QPE.packages[i].unit !== 'قطعة' ? 'selected' : ''}>للمتر المربع</option><option value="قطعة" ${QPE.packages[i].unit === 'قطعة' ? 'selected' : ''}>للقطعة (باب / نافذة)</option></select></td>`;
-    $('#main').innerHTML = `<div class="page-head"><h1>أسعار المتر</h1>
-        <div class="actions">${mp ? '<button class="btn primary" id="qp-save">حفظ الأسعار</button>' : ''}</div></div>
-      <div class="qp-grid">
-        <section class="card"><h2>المادة</h2>
-          <div class="tw"><table class="qp-t"><thead><tr><th>المادة</th><th>سعر المتر</th><th></th></tr></thead><tbody>${rows('products', [['name', 'PVC أبيض'], ['price', '—', 'number']])}</tbody></table></div>
-          ${mp ? '<button class="btn sm" data-qpadd="products">+ مادة</button>' : ''}</section>
-        <section class="card"><h2>الزجاج</h2>
-          <div class="tw"><table class="qp-t"><thead><tr><th>الزجاج</th><th>سعر المتر</th><th></th></tr></thead><tbody>${rows('glasses', [['name', 'زجاج دبل'], ['price', '—', 'number']])}</tbody></table></div>
-          ${mp ? '<button class="btn sm" data-qpadd="glasses">+ زجاج</button>' : ''}</section>
-      </div>
-      <section class="card"><h2>الإكسسوار</h2>
-        <div class="tw"><table class="qp-t"><thead><tr><th>الإكسسوار</th><th>السعر</th><th>يُحسب</th><th></th></tr></thead><tbody>${QPE.packages.map((x, i) => `<tr><td><input type="text" data-qpe="packages.${i}.name" value="${esc(x.name || '')}" placeholder="روتو" ${dis}></td><td><input type="number" min="0" step="0.001" data-qpe="packages.${i}.price" value="${esc(pv(x.price))}" placeholder="—" ${dis}></td>${unitSel(i)}<td>${mp ? `<button class="btn sm ghost" data-qpdel="packages.${i}" aria-label="حذف">✕</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
-        ${mp ? '<button class="btn sm" data-qpadd="packages">+ إكسسوار</button>' : ''}</section>
-      <section class="card"><h2>بنود تظهر في كل فاتورة جديدة</h2>
-        <div class="tw"><table class="qp-t"><thead><tr><th>البند</th><th>الوحدة</th><th>السعر</th><th></th></tr></thead><tbody>${rows('extras', [['name', 'مسطح'], ['unit', 'م²'], ['price', '—', 'number']])}</tbody></table></div>
-        ${mp ? '<button class="btn sm" data-qpadd="extras">+ بند</button>' : ''}</section>`;
-    $$('[data-qpu]').forEach((el) => (el.onchange = () => { QPE.packages[+el.dataset.qpu].unit = el.value; }));
-    $$('[data-qpe]').forEach((el) => (el.oninput = () => { const [k, i, f] = el.dataset.qpe.split('.'); QPE[k][+i][f] = el.value; }));
-    $$('[data-qpdel]').forEach((b) => (b.onclick = () => { const [k, i] = b.dataset.qpdel.split('.'); QPE[k].splice(+i, 1); renderQuickPrices(); }));
-    $$('[data-qpadd]').forEach((b) => (b.onclick = () => {
-      const k = b.dataset.qpadd, idn = (p) => p + '-' + Math.random().toString(36).slice(2, 7);
-      if (k === 'products' || k === 'glasses' || k === 'packages') QPE[k].push(Object.assign({ id: idn(k === 'products' ? 'qp' : k === 'packages' ? 'pk' : 'qg'), name: '', price: null }, k === 'packages' ? { unit: 'م²' } : {}));
-      else if (k === 'extras') QPE.extras.push({ id: idn('qx'), name: '', unit: 'قطعة', price: null });
+    const inp = (path, v, ph, num) => `<input type="${num ? 'number' : 'text'}" ${num ? 'min="0" step="0.001" inputmode="decimal"' : ''} data-qpv="${path}" value="${esc(pv(v))}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" ${dis}>`;
+    const del = (path) => (mp ? `<button class="btn sm ghost" data-qpx="${path}" aria-label="حذف">✕</button>` : '');
+    const sectors = QPE.sectors.map((s, si) => `<section class="card qp-sec"><div class="qp-sh">${inp(`sectors.${si}.name`, s.name, 'القطاع')}${del(`sectors.${si}`)}</div>
+      ${s.types.map((t, ti) => `<div class="qp-type"><div class="qp-th">${inp(`sectors.${si}.types.${ti}.name`, t.name, 'النوع أو الشركة')}${del(`sectors.${si}.types.${ti}`)}</div>
+        <div class="tw"><table class="qp-t"><thead><tr><th>اللون</th><th>سعر المتر</th><th>سعر متر السحاب</th><th></th></tr></thead><tbody>
+        ${t.colors.map((c, ci) => { const p = `sectors.${si}.types.${ti}.colors.${ci}`; return `<tr><td>${inp(p + '.name', c.name, 'اللون')}</td><td>${inp(p + '.price', c.price, '—', 1)}</td><td>${inp(p + '.slide', c.slide, '—', 1)}</td><td>${del(p)}</td></tr>`; }).join('')}
+        </tbody></table></div>${mp ? `<button class="btn sm" data-qpa="sectors.${si}.types.${ti}.colors">+ لون</button>` : ''}</div>`).join('')}
+      ${mp ? `<button class="btn sm" data-qpa="sectors.${si}.types">+ نوع أو شركة</button>` : ''}</section>`).join('');
+    const simple = (key, title, cols, add) => `<section class="card"><h2>${title}</h2><div class="tw"><table class="qp-t"><thead><tr>${cols.map((c) => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>
+      ${QPE[key].map((x, i) => `<tr>${cols.map(([f, , ph, num]) => `<td>${inp(`${key}.${i}.${f}`, x[f], ph, num)}</td>`).join('')}<td>${del(`${key}.${i}`)}</td></tr>`).join('')}</tbody></table></div>
+      ${mp ? `<button class="btn sm" data-qpa="${key}">${add}</button>` : ''}</section>`;
+    $('#main').innerHTML = `<div class="page-head"><h1>الأسعار</h1>
+        <div class="actions">${mp ? '<button class="btn" data-qpa="sectors">+ قطاع</button><button class="btn primary" id="qp-save">حفظ الأسعار</button>' : ''}</div></div>
+      <div class="qp-grid">${sectors}</div>
+      <div class="qp-grid">${simple('accessories', 'الإكسسوار', [['name', 'الإكسسوار', 'روتو'], ['price', 'سعر القطعة', '—', 1]], '+ إكسسوار')}${simple('glasses', 'الزجاج', [['name', 'الزجاج', 'دبل'], ['price', 'سعر المتر', '—', 1]], '+ زجاج')}</div>
+      ${simple('extras', 'بنود تظهر في كل فاتورة جديدة', [['name', 'البند', 'مسطح'], ['unit', 'الوحدة', 'م²'], ['price', 'السعر', '—', 1]], '+ بند')}`;
+    $$('[data-qpv]').forEach((el) => (el.oninput = () => { const ks = el.dataset.qpv.split('.'), f = ks.pop(); qpPath(ks.join('.'))[f] = el.value; }));
+    $$('[data-qpx]').forEach((b) => (b.onclick = () => { const ks = b.dataset.qpx.split('.'), i = +ks.pop(); qpPath(ks.join('.')).splice(i, 1); renderQuickPrices(); }));
+    $$('[data-qpa]').forEach((b) => (b.onclick = () => {
+      const path = b.dataset.qpa, idn = (p) => p + '-' + Math.random().toString(36).slice(2, 7);
+      const color = () => ({ id: idn('qc'), name: '', price: null, slide: null }), type = () => ({ id: idn('qt'), name: '', colors: [color()] });
+      const k = path.split('.').pop(), arr = qpPath(path);
+      arr.push(k === 'colors' ? color() : k === 'types' ? type() : k === 'sectors' ? { id: idn('qs'), name: '', types: [type()] } : k === 'extras' ? { id: idn('qx'), name: '', unit: 'قطعة', price: null } : { id: idn(k === 'accessories' ? 'ac' : 'qg'), name: '', price: null });
       renderQuickPrices();
+      const n = $(`[data-qpv^="${path}.${arr.length - 1}."]`); if (n) n.focus();
     }));
     if ($('#qp-save')) $('#qp-save').onclick = () => { const r = api('quickpricing.set', { quickPricing: QPE }); if (r) { CAT = api('catalog.get'); toast('حُفظت الأسعار'); pageQuickPrices(); } };
   }

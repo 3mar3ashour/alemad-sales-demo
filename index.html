@@ -45,7 +45,7 @@ a{color:var(--accent)}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .split{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
 label.f,div.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2);font-weight:600;min-width:0}
-input[type=text],input[type=number],input[type=date],input[type=tel],select,textarea{width:100%;border:1px solid var(--line-2);border-radius:var(--r-field);padding:9px 12px;min-height:42px;background:#fff;min-width:0;transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=number],input[type=date],input[type=tel],input[type=search],input[type=email],input[type=url],select,textarea{width:100%;border:1px solid var(--line-2);border-radius:var(--r-field);padding:9px 12px;min-height:42px;background:#fff;min-width:0;transition:border-color .15s,box-shadow .15s}
 input:hover,select:hover,textarea:hover{border-color:#aeb7c2}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,124,134,.16)}
 input[type=color]{width:42px;height:42px;padding:3px;border:1px solid var(--line-2);border-radius:var(--r-field);background:#fff;cursor:pointer}
@@ -463,9 +463,10 @@ details.fold[open]>summary{margin-bottom:14px}
 .qi-chips .chip:hover{border-color:var(--accent);color:var(--accent)}
 .qi-t td{padding:6px 5px;vertical-align:middle}
 .qi-t input,.qi-t select{min-height:38px;padding:5px 8px}
-.qi-t td:nth-child(2){min-width:230px}
-.qi-t td:nth-child(3) input{width:90px}.qi-t td:nth-child(5) input{width:100px}
-.qi-t td:nth-child(4) select{width:84px}
+.qi-t td:nth-child(1){min-width:230px;width:44%}
+.qi-t td:nth-child(2) input{width:100px}.qi-t td:nth-child(4) input{width:110px}
+.qi-t td:nth-child(3) select{width:96px}
+.qi-t td:nth-child(2){white-space:nowrap}
 .qi-t td:nth-child(6){font-weight:700;white-space:nowrap}
 .qi-link{border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;white-space:nowrap}
 .qi-relink{border:0;background:none;color:var(--accent);cursor:pointer;font-size:15px;padding:0 4px}
@@ -602,11 +603,6 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
 /* التلقين الصوتي */
 .voice-btn{display:inline-flex;align-items:center;gap:6px}
 .voice-btn svg{width:18px;height:18px}
-.vtop{display:flex;gap:18px;align-items:center;margin-bottom:16px}
-.vtop-t{display:grid;gap:4px;flex:1}
-.vtop-t b{font-size:17px}
-.vlang{display:flex;align-items:center;gap:8px;color:var(--muted)}
-.vlang select{width:auto;min-height:32px;padding:2px 8px}
 .vmic{position:relative;flex:none;width:76px;height:76px;border-radius:50%;border:0;cursor:pointer;background:var(--brand);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px -8px var(--brand);transition:transform .15s,background .2s}
 .vmic svg{width:32px;height:32px;position:relative;z-index:1}
 .vmic:active{transform:scale(.94)}
@@ -616,25 +612,7 @@ table.lines tfoot td{border-top:2px solid var(--line-2);background:var(--surface
 .vmic.on i + i{animation-delay:.8s}
 @keyframes vpulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){.vmic.on i{animation:none;opacity:.5}}
-.vlive{min-height:20px;color:var(--muted);font-style:italic;margin:-4px 0 10px}
-.vcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.vc{border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:grid;gap:3px;background:var(--surface-2);animation:vin .25s ease-out}
-.vc.wide{grid-column:span 2}
-.vc span{font-size:12px;color:var(--muted)}
-.vc b{font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.vc b small{font-weight:400;color:var(--muted);font-size:11px}
-.vc.empty{opacity:.55;background:transparent;border-style:dashed}
-@keyframes vin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.vdims{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
-.vdims span{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
-.vext{margin-top:10px}
-.vwarn{margin:12px 0 0;padding:10px 14px 10px 10px;padding-inline-start:28px;background:#fff7e6;border:1px solid #f1d39a;border-radius:12px;color:#7a5200;font-size:13px;display:grid;gap:3px}
-@media (max-width:600px){
-  .vcs{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .vtop{gap:12px}
-  .vmic{width:64px;height:64px}
-}
-.modal.voice .tw table.vext{min-width:0;width:100%}
+
 
 /* ===== الإطار: شريط جانبي في الحاسوب، شريط سفلي في الهاتف ===== */
 :root{--side-w:248px;--side-mini:76px;--ease:cubic-bezier(.22,1,.36,1)}
@@ -730,6 +708,80 @@ body.side-mini .nav a{justify-content:center;padding:11px 0}
 @media print{.side,.tabbar,.msheet-bg{display:none!important}.shell{margin:0!important}main{padding:0!important}}
 body.viewer .side,body.viewer .tabbar{display:none}
 body.viewer .shell{margin:0}
+
+/* ===== الفاتورة السريعة: صفوف الخيار ===== */
+.qopt h2{margin-bottom:12px}
+.qs{padding:12px 0;border-top:1px dashed var(--line)}
+.qs:first-of-type{border-top:0;padding-top:0}
+.qs-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.qs-h b{font-size:15px}
+.qs-rows{display:grid;gap:8px}
+.qr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 90px 36px;gap:8px;align-items:center}
+.qr select,.qr input{min-height:42px}
+.qr-q{position:relative;margin:0}
+.qr-q input{padding-inline-end:46px}
+.qr-q span{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);pointer-events:none}
+.qr-p{margin:0}
+.qr-t{text-align:end;font-size:14px}
+.qr input.auto::placeholder{color:var(--ink);opacity:.75}
+input.miss{border-color:#e7a5a0;background:var(--bad-soft)}
+input.ovr{border-color:var(--accent);background:var(--accent-soft)}
+.qs-add{margin-top:8px}
+.qi-gnote{margin-top:8px}
+.otabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
+.otab{flex:none;display:grid;gap:1px;text-align:start;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font:inherit;cursor:pointer;color:var(--ink-2)}
+.otab small{font-size:12px;color:var(--muted)}
+.otab.on{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:600}
+.ok-dot{font-style:normal;color:var(--ok)}
+.ofoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ofoot b{font-size:17px}
+@media (max-width:600px){
+  .qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;row-gap:6px}
+  .qr select{grid-column:1/3}
+  .qr .btn{grid-column:3;grid-row:1}
+  .qr-q{grid-column:1}
+  .qr-p{grid-column:2}
+  .qr-t{grid-column:1/-1;text-align:start;font-size:13px;color:var(--muted)}
+}
+/* ===== الفواتير: تصفية وبحث ===== */
+.docf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);text-decoration:none;font-weight:500;font-size:14px;transition:background .15s,border-color .15s}
+.chip small{font-size:11.5px;color:var(--muted);background:var(--surface-2);border-radius:999px;padding:0 7px}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip.on small{background:rgba(255,255,255,.16);color:#fff}
+.docf input[type=search]{max-width:260px;min-height:38px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
+.tag.t-quick{background:var(--accent-soft);border-color:#bfe0e2;color:var(--accent-2)}
+.tag.t-quote{background:#f3eefc;border-color:#ddd0f3;color:#5b3b8f}
+@media (max-width:600px){.docf input[type=search]{max-width:none;width:100%}}
+/* ===== التلقين حقلًا حقلًا ===== */
+.vbar{position:fixed;z-index:45;inset-inline:16px;bottom:16px;margin-inline-start:var(--side-w);max-width:860px;margin-inline-end:auto;display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 24px 50px -18px rgba(10,18,28,.45);animation:pagein .25s var(--ease)}
+body.side-mini .vbar{margin-inline-start:var(--side-mini)}
+.vbar .vmic{width:56px;height:56px}
+.vbar .vmic svg{width:24px;height:24px}
+.vb-main{min-width:0;display:grid;gap:3px}
+.vb-step{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.vb-step b{font-size:17px;color:var(--accent-2)}
+.vb-step span{font-size:13px;color:var(--muted)}
+.vb-heard{font-size:14px;min-height:20px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb-type input{min-height:36px;font-size:14px}
+.vb-nav{display:flex;gap:6px}
+.vb-dots{grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.vb-dots button{flex:none;font:inherit;font-size:11.5px;border:0;border-radius:999px;padding:3px 10px;background:var(--surface-2);color:var(--muted);cursor:pointer}
+.vb-dots button.done{color:var(--ok);background:var(--ok-soft)}
+.vb-dots button.on{background:var(--accent);color:#fff}
+body.voicing main{padding-bottom:200px}
+.vfocus{outline:3px solid var(--accent);outline-offset:4px;border-radius:14px;transition:outline-color .2s}
+@media (min-width:768px) and (max-width:1023px){.vbar{margin-inline-start:var(--side-mini)}}
+@media (max-width:767px){
+  .vbar{inset-inline:8px;margin:0;bottom:calc(80px + env(safe-area-inset-bottom));grid-template-columns:auto 1fr;padding:10px}
+  .vb-nav{grid-column:1/-1;justify-content:space-between}
+  .vbar .vmic{width:48px;height:48px}
+  body.voicing main{padding-bottom:300px}
+}
+@media print{.vbar{display:none!important}}
 </style>
 </head>
 <body>
@@ -1234,28 +1286,11 @@ body.viewer .shell{margin:0}
   // ترقية الأسعار المحفوظة بالصيغة السابقة (باقات بأسعار قطع) إلى سعر المتر
   function migrateQuickPricing(qp) {
     if (!qp) return defaultQuickPricing();
-    qp.packages = (qp.packages || []).map((k) => ({ id: k.id, name: k.name, price: 'price' in k ? k.price : null }));
+    qp.packages = (qp.packages || []).map((k) => ({ id: k.id, name: k.name, price: 'price' in k ? k.price : null, unit: k.unit === 'قطعة' ? 'قطعة' : 'م²' }));
     delete qp.slots;
     return qp;
   }
-  // خيار واحد: ثلاثة أسطر بالتصنيف (المادة، الإكسسوار، الزجاج) بالمتر المربع، ثم البنود الإضافية
-  function quickOption(qp, area, opt, extras, productId, packageId, glassId) {
-    opt = opt || {};
-    const lines = [], missing = [];
-    const add = (desc, qty, unit, price) => {
-      if (!(qty > 0)) return;
-      const miss = price == null || price === '' || isNaN(Number(price));
-      if (miss) missing.push(desc);
-      lines.push({ desc, qty, unit, price: miss ? null : Number(price), total: miss ? 0 : money(qty * Number(price)), missing: miss });
-    };
-    area = Number(area) || 0;
-    const pr = (qp.products || []).find((x) => x.id === productId); if (pr) add('المادة: ' + pr.name, area, 'م²', pr.price);
-    const pk = (qp.packages || []).find((x) => x.id === packageId); if (pk) add('الإكسسوار: ' + pk.name, area, 'م²', pk.price);
-    const gl = (qp.glasses || []).find((x) => x.id === glassId);
-    if (gl) add('الزجاج: ' + gl.name + (String(opt.glassNote || '').trim() ? ' (' + String(opt.glassNote).trim() + ')' : ''), area, 'م²', gl.price);
-    (extras || []).forEach((x) => { if (x.desc) add(x.desc, x.unit === 'م²' && x.linked ? area : Number(x.qty) || 0, x.unit || 'قطعة', x.price); });
-    return { lines, missing, total: money(lines.reduce((s, l) => s + l.total, 0)) };
-  }
+
 
   // ---------- التلقين الصوتي: جملة منطوقة ← بيانات فاتورة سريعة (لا يحفظ شيئًا ولا يخمّن سعرًا) ----------
   function arNorm(s) {
@@ -1302,6 +1337,7 @@ body.viewer .shell{margin:0}
     toks.forEach((tk, i) => {
       let w = tk.n, conn = false, val = arWordVal(w);
       if (!val && w.length > 1 && w[0] === 'و') { const v2 = arWordVal(w.slice(1)); if (v2) { val = v2; conn = true; } }
+      if (!val && w.length > 2 && (w[0] === 'ل' || w[0] === 'ب')) { const v3 = arWordVal(w.slice(1)); if (v3 && v3.t !== 'f') val = v3; } // «لأربعين»
       if (!val && w === 'و' && run) { const nx = toks[i + 1]; if (nx && (arWordVal(nx.n) || (nx.n[0] === 'و' && arWordVal(nx.n.slice(1))))) { run.o.push(tk.o); return; } }
       if (!val) { flush(); out.push({ o: tk.o, n: w }); return; }
       if (run && val.t === 'd' && run.last === 'd') flush();
@@ -1322,6 +1358,12 @@ body.viewer .shell{margin:0}
       if (nx && nx.num != null && nx.frac) { p.num += nx.num; p.n = String(p.num); p.o += ' ' + out[i].o + ' ' + nx.o; out.splice(i + 1, 1); }
       else if (nx && nx.num != null && nx.conn && nx.num >= 10 && nx.num < 100) { p.num = Math.round((p.num + nx.num / 100) * 100) / 100; p.n = String(p.num); out.splice(i + 1, 1); }
     }
+    // «أربعين فاصلة خمسة» = 40.5
+    for (let i = 1; i < out.length - 1; i++) {
+      if (!/^(فاصله|فاصل|نقطه|و فاصله)$/.test(out[i].n) || out[i - 1].num == null || out[i + 1].num == null) continue;
+      const v = Number(String(Math.trunc(out[i - 1].num)) + '.' + String(out[i + 1].num).replace('.', ''));
+      out.splice(i - 1, 3, { o: out[i - 1].o + ' ' + out[i].o + ' ' + out[i + 1].o, n: String(v), num: v }); i--;
+    }
     let pos = 0; out.forEach((t) => { t.s = pos; pos += t.n.length + 1; });
     return out;
   }
@@ -1337,101 +1379,117 @@ body.viewer .shell{margin:0}
     while (i >= 0) { const a = i === 0 || S[i - 1] === ' ', b = i + name.length === S.length || S[i + name.length] === ' '; if (a && b) return i; i = S.indexOf(name, i + 1); }
     return -1;
   }
-  function parseVoiceInvoice(text, ctx) {
-    ctx = ctx || {};
-    const qp = ctx.qp || { products: [], packages: [], glasses: [], extras: [] };
-    const toks = arTokens(text);
-    let S = toks.map((t) => t.n).join(' ');
-    const orig = (a, b) => toks.filter((t) => t.s >= a && t.s < b && t.o).map((t) => t.o).join(' ').trim();
-    const blank = (a, b) => { S = S.slice(0, a) + ' '.repeat(b - a) + S.slice(b); };
-    const R = { text: String(text || ''), to: '', phone: '', customerId: null, customerMatch: null, area: null, areaFrom: null, dims: [], productIds: [], packageIds: [], glassIds: [], extras: [], paid: null, kind: null, warnings: [] };
-    const N = '(\\d+(?:\\.\\d+)?)';
-    if (/(^|\s)(نهائي|نهائيه|النهائيه)(\s|$)/.test(S)) R.kind = 'final'; else if (/(^|\s)(مبدئي|مبدئيه|المبدئيه)(\s|$)/.test(S)) R.kind = 'draft';
-    let m = S.match(new RegExp('(?:^|\\s)(?:دفع|دافع|دفعنا|مدفوع|المدفوع|عربون|العربون|مقدم|المقدم|واصل|الواصل|استلمنا|استلمت|دفعه)\\s+(?:مبلغ\\s+)?' + N + '(?!\\s*(?:متر|في))'));
-    if (m) { R.paid = Number(m[1]); blank(m.index, m.index + m[0].length); }
-    m = S.match(/(?:^|\s)(?:هاتف|هاتفه|الهاتف|تلفون|تليفون|موبايل|جوال|رقم|رقمه|الرقم)\s+(?:هو\s+)?((?:\+?\d[\s-]?){7,15})/) || S.match(/(?:^|\s)(\+?\d{9,14})(?=\s|$)/);
-    if (m) { R.phone = m[1].replace(/[^\d+]/g, ''); blank(m.index, m.index + m[0].length); }
-    // المقاسات: عرض في ارتفاع (بالمتر، أو بالسنتيمتر إن قيل «سم» أو تجاوز الرقم 20)
-    const dimRe = new RegExp('(?:' + N + '\\s+(?:نوافذ|نافذه|شبابيك|شباك|ابواب|باب|قطع|قطعه)\\s+(?:مقاس\\s+|قياس\\s+|بمقاس\\s+)?)?' + N + '\\s*(متر|م|سم|سنتي|سانتي)?\\s+(?:في|ضرب|علي)\\s+' + N + '\\s*(متر|م|سم|سنتي|سانتي)?(?:\\s+(?:عدد|كميه|العدد|الكميه)\\s+' + N + ')?', 'g');
-    let dm; const dimSpans = [];
-    while ((dm = dimRe.exec(S))) {
-      const cm = (u, v) => /سم|سنتي|سانتي/.test(u || '') || v > 20;
-      let w = Number(dm[2]), h = Number(dm[4]); const anyCm = cm(dm[3], w) || cm(dm[5], h);
-      if (cm(dm[3], w)) w /= 100; if (cm(dm[5], h)) h /= 100;
-      const count = Number(dm[6] || dm[1] || 1);
-      R.dims.push({ w, h, count, cm: anyCm, area: Math.round(w * h * count * 100) / 100 });
-      dimSpans.push([dm.index, dm.index + dm[0].length]);
-    }
-    dimSpans.reverse().forEach(([a, b]) => blank(a, b));
-    m = S.match(new RegExp('(?:^|\\s)(?:مساحه|المساحه|بمساحه|امتار|الامتار|اجمالي الامتار|متراج|المتراج)\\s+(?:هي\\s+|حوالي\\s+)?' + N)) || S.match(new RegExp(N + '\\s+(?:متر مربع|م2|م²|مربع)(?=\\s|$)'));
-    if (m) { R.area = Number(m[1]); R.areaFrom = 'explicit'; blank(m.index, m.index + m[0].length); }
-    else if (R.dims.length) { R.area = Math.round(R.dims.reduce((s, d) => s + d.area, 0) * 100) / 100; R.areaFrom = 'dims'; }
-    if (R.area != null && R.dims.length && R.areaFrom === 'explicit') { const sd = R.dims.reduce((s, d) => s + d.area, 0); if (Math.abs(sd - R.area) > 0.01) R.warnings.push(`المساحة المذكورة ${R.area} م² تختلف عن مجموع المقاسات ${Math.round(sd * 100) / 100} م²`); }
-    if (R.dims.some((d) => d.cm)) R.warnings.push('حُوِّلت مقاسات من السنتيمتر إلى المتر');
-    // بند حر بسعر يذكره المستخدم: «بند تركيب بسعر 500»
-    const freeRe = new RegExp('(?:^|\\s)(?:بند|اضف|زيد)\\s+(.+?)\\s+(?:بسعر|سعر|سعره|ب)\\s+' + N + '(?:\\s+(?:عدد|كميه)\\s+' + N + ')?', 'g');
-    let fm2; const free = [];
-    while ((fm2 = freeRe.exec(S))) { free.push({ desc: orig(fm2.index + (fm2[0].length - fm2[0].trimStart().length) + fm2[0].trimStart().indexOf(fm2[1]), fm2.index + fm2[0].indexOf(fm2[1]) + fm2[1].length) || fm2[1], qty: Number(fm2[3] || 1), unit: 'قطعة', price: Number(fm2[2]), linked: false, source: 'said', span: [fm2.index, fm2.index + fm2[0].length] }); }
-    free.slice().reverse().forEach((f) => blank(f.span[0], f.span[1]));
-    // البنود من المخزن والبنود المعروفة: الأطول أولًا حتى لا يبتلع اسمٌ قصير اسمًا أطول
-    const items = (ctx.items || []).filter((x) => x && x.desc).map((x) => ({ x, k: arNorm(x.desc) })).sort((a, b) => b.k.length - a.k.length);
+  // مطابقة أسماء من قائمة داخل النص الموحَّد مع الكمية المذكورة بعد الاسم أو قبله (أو «الباقي»)
+  function matchItems(S, list, nameOf) {
+    const items = list.map((x) => ({ x, k: arNorm(nameOf(x)).replace(/[+\-–()،,/]/g, ' ').replace(/\s+/g, ' ').trim() })).filter((y) => y.k).sort((a, b) => b.k.length - a.k.length);
+    S = S.replace(/[+\-–()،,/]/g, ' ');
     const firstW = (k) => k.split(' ')[0];
-    const GENERIC = /^(زجاج|الزجاج|عادي|اكسسوار|الماده|ماده|مقبض|قفل|باب|نافذه|شباك|ابيض|اسود|تركيب)$/;
+    const GENERIC = /^(زجاج|الزجاج|عادي|اكسسوار|الماده|ماده|مقبض|قفل|باب|نافذه|شباك|ابيض|اسود|تركيب|بند)$/;
     const found = [];
+    const blank = (a, b) => { S = S.slice(0, a) + ' '.repeat(b - a) + S.slice(b); };
     items.forEach(({ x, k }) => {
-      let i = wordIndex(S, k), len = k.length, partial = false;
-      if (i < 0) {
-        const f = firstW(k);
-        if (f.length >= 3 && !GENERIC.test(f) && k.includes(' ') && items.filter((y) => firstW(y.k) === f).length === 1) { i = wordIndex(S, f); len = f.length; partial = true; }
+      let i = wordIndex(S, k), len = k.length;
+      if (i < 0) { const f = firstW(k); if (f.length >= 3 && !GENERIC.test(f) && items.filter((y) => firstW(y.k) === f).length === 1) { i = wordIndex(S, f); len = f.length; } }
+      // اسم عام مثل «عادي»: يُقبل إن كان الاسم كله كلمة واحدة
+      if (i < 0) return;
+      found.push({ x, i, len }); blank(i, i + len);
+    });
+    const N = '(\\d+(?:\\.\\d+)?)', U = '(?:\\s*(?:متر مربع|متر|م2|م²|مربع|باب|ابواب|بيبان|شباك|شبابيك|نافذه|نوافذ|قطعه|قطع|حبه|حبات|طقم|اطقم))?';
+    found.sort((a, b) => a.i - b.i);
+    return found.map((f, n) => {
+      const end = n + 1 < found.length ? found[n + 1].i : S.length;
+      const after = S.slice(f.i + f.len, end);
+      let qty = '', m = after.match(new RegExp('^\\s*(?:[^\\s\\d]+\\s+){0,2}?(?:ل|لـ|عدد|كميه|بـ|ب)?\\s*' + N + U));
+      if (m) qty = Number(m[1]);
+      else if (/(^|\s)(ال)?باقي(\s|$)/.test(after)) qty = '';
+      else { const before = S.slice(n ? found[n - 1].i + found[n - 1].len : 0, f.i), mb = before.match(new RegExp(N + U + '\\s*$')); if (mb) qty = Number(mb[1]); }
+      return { x: f.x, qty };
+    });
+  }
+  const SKIP_RE = /^(فاضي|فارغ|بلا|بدون|لا يوجد|لا|ما فيش|مافيش|تخطي|التالي|لا شيء|لاشي|ولا شيء|صفر)$/;
+  // التلقين حقلًا حقلًا: يفهم إجابة حقل واحد
+  function voiceField(field, text, ctx) {
+    ctx = ctx || {};
+    const raw = String(text || '').trim(), toks = arTokens(raw), S = toks.map((t) => t.n).join(' ').trim(), nums = toks.filter((t) => t.num != null).map((t) => t.num);
+    const skip = SKIP_RE.test(S);
+    const qp = ctx.qp || { products: [], packages: [], glasses: [] };
+    switch (field) {
+      case 'to': {
+        const name = raw.replace(/^(العميل|الزبون|اسمه|اسم العميل|اسم الزبون|للزبون|للعميل|الاخ|الأخ|للأخ|الاستاذ|الأستاذ)\s+/, '').replace(/[.،,]+$/, '').trim();
+        const k = arNorm(name), cs = ctx.customers || [];
+        const c = cs.find((x) => arNorm(x.name) === k) || (k ? (() => { const p = cs.filter((x) => arNorm(x.name).startsWith(k + ' ')); return p.length === 1 ? p[0] : null; })() : null);
+        return c ? { to: c.name, phone: c.phone || '', customerId: c.id } : { to: name };
       }
-      if (i < 0) return;
-      found.push({ x, i, len, partial }); blank(i, i + len);
-    });
-    found.sort((a, b) => a.i - b.i).forEach((f) => {
-      const after = S.slice(f.i + f.len), before = S.slice(0, f.i);
-      let qty = null, ma = after.match(new RegExp('^\\s*(?:عدد\\s+|كميه\\s+|العدد\\s+|الكميه\\s+)?' + N + '(?!\\s*(?:متر|في|سم))'));
-      if (ma) { qty = Number(ma[1]); const a = f.i + f.len; blank(a, a + ma[0].length); }
-      else { const mb = before.match(new RegExp(N + '\\s*(?:قطعه|قطع|حبه|حبات|طقم|اطقم)?\\s*$')); if (mb) { qty = Number(mb[1]); blank(mb.index, f.i); } }
-      const sq = f.x.unit === 'م²';
-      R.extras.push({ desc: f.x.desc, qty: qty == null ? (sq ? '' : 1) : qty, unit: f.x.unit || 'قطعة', price: f.x.price == null ? '' : f.x.price, linked: sq && qty == null, source: 'item', partial: f.partial });
-      if (f.x.price == null || f.x.price === '') R.warnings.push(`«${f.x.desc}» بلا سعر في القائمة`);
-      if (f.partial) R.warnings.push(`«${f.x.desc}» فُهم من كلمة واحدة، تأكد منه`);
-    });
-    free.forEach((f) => { delete f.span; R.extras.push(f); });
-    // المادة والإكسسوار والزجاج: الاسم المميز يكفي، والاسم المشترك (مثل «عادي») يحتاج كلمة المجموعة قبله
-    const groups = [['productIds', qp.products || [], 'ماده|الماده|نوع|قطاع|بروفايل'], ['packageIds', qp.packages || [], 'اكسسوار|الاكسسوار|اكسسوارات|اكسيسوار|باقه|مقابض|عدد'], ['glassIds', qp.glasses || [], 'زجاج|الزجاج|قزاز|ازاز']];
-    const allNames = groups.flatMap(([, l]) => l.map((x) => arNorm(x.name)));
-    groups.forEach(([key, list, kw]) => list.forEach((x) => {
-      const k = arNorm(x.name);
-      const distinct = allNames.filter((y) => y === k).length === 1;
-      let mm = S.match(new RegExp('(?:^|\\s)(?:' + kw + ')\\s+(?:\\S+\\s+)?' + reEsc(k) + '(?=\\s|$)'));
-      let i = mm ? mm.index : -1, len = mm ? mm[0].length : 0;
-      if (i < 0 && distinct) { i = wordIndex(S, k); len = k.length; }
-      if (i < 0 && distinct) { const f = firstW(k); if (f.length >= 3 && !GENERIC.test(f) && allNames.filter((y) => firstW(y) === f).length === 1) { i = wordIndex(S, f); len = f.length; } }
-      if (i < 0) return;
-      R[key].push(x.id); blank(i, i + len);
-    }));
-    // العميل: بالهاتف أولًا، ثم بالاسم المسجل، ثم الاسم كما قيل بعد «للزبون/العميل/الأخ...»
-    const custs = ctx.customers || [];
-    const d9 = (p) => String(p || '').replace(/\D/g, '').slice(-9);
-    let c = R.phone && d9(R.phone).length === 9 ? custs.find((x) => d9(x.phone) === d9(R.phone)) : null;
-    if (!c) { const byName = custs.map((x) => ({ x, k: arNorm(x.name) })).filter((y) => y.k && wordIndex(S, y.k) >= 0).sort((a, b) => b.k.length - a.k.length)[0]; if (byName) c = byName.x; }
-    const KW = /^(للزبون|الزبون|زبون|للعميل|العميل|عميل|للاخ|الاخ|للاخوه|الاخوه|للاستاذ|الاستاذ|للحاج|الحاج|للسيد|السيد|للسيده|باسم|لصالح|اسمه)$/;
-    const STOP = /^(هاتف|هاتفه|الهاتف|تلفون|تليفون|موبايل|جوال|رقم|رقمه|مساحه|بمساحه|المساحه|امتار|نافذه|نوافذ|شباك|شبابيك|باب|ابواب|مقاس|pvc|المنيوم|ماده|زجاج|اكسسوار|دفع|مدفوع|عربون|مقدم|نهائيه|مبدئيه|فاتوره|مع|عدد|كميه|في|و|بند|[،,؛;.!?؟])$/;
-    const ws = S.split(' ');
-    let said = '';
-    for (let i = 0, pos = 0; i < ws.length; pos += ws[i].length + 1, i++) {
-      if (!KW.test(ws[i])) continue;
-      let j = i + 1, p = pos + ws[i].length + 1; const a = p; let b = p, n = 0;
-      while (j < ws.length && n < 4 && ws[j] && !STOP.test(ws[j]) && !/\d/.test(ws[j])) { b = p + ws[j].length; p += ws[j].length + 1; j++; n++; }
-      if (n) { said = orig(a, b) || S.slice(a, b); if (!c) { const k = arNorm(said); const pre = custs.filter((x) => arNorm(x.name).startsWith(k + ' ') || arNorm(x.name) === k); if (pre.length === 1) { c = pre[0]; R.customerMatch = 'partial'; } } }
-      break;
+      case 'phone': {
+        // الأرقام تُقال خانة خانة: «صفر تسعة واحد...» أو مجموعات أرقام
+        const D = { صفر: 0, زيرو: 0, واحد: 1, اثنين: 2, اتنين: 2, ثلاثه: 3, تلاته: 3, اربعه: 4, خمسه: 5, سته: 6, سبعه: 7, ثمانيه: 8, تمنيه: 8, تسعه: 9 };
+        const d = raw.split(/\s+/).map((w) => { let n = arNorm(w); if (!(n in D) && n[0] === 'و') n = n.slice(1); return /\d/.test(n) ? n.replace(/[^\d]/g, '') : n in D ? String(D[n]) : ''; }).join('');
+        if (d.length >= 7) return { phone: d };
+        return skip || !d ? { phone: '' } : {};
+      }
+      case 'date': {
+        const d = new Date((ctx.today || new Date().toISOString().slice(0, 10)) + 'T12:00:00Z');
+        const off = /امس|البارح/.test(S) ? -1 : /بكره|غدا|بكرا/.test(S) ? 1 : 0;
+        if (nums.length >= 2 && !off) { const y = nums[2] ? (nums[2] < 100 ? 2000 + nums[2] : nums[2]) : d.getUTCFullYear(); const mm = String(nums[1]).padStart(2, '0'), dd = String(nums[0]).padStart(2, '0'); if (nums[0] >= 1 && nums[0] <= 31 && nums[1] >= 1 && nums[1] <= 12) return { date: `${y}-${mm}-${dd}` }; }
+        d.setUTCDate(d.getUTCDate() + off); return { date: d.toISOString().slice(0, 10) };
+      }
+      case 'kind': return /نهائي/.test(S) ? { kind: 'final' } : /مبدئي|مبدءي|اوليه|مبدئ/.test(S) ? { kind: 'draft' } : {};
+      case 'area': case 'paid': { if (skip && !nums.length) return { [field]: '' }; return nums.length ? { [field]: nums[0] } : {}; }
+      case 'm': case 'a': case 'g': {
+        const list = field === 'm' ? qp.products : field === 'a' ? qp.packages : qp.glasses;
+        return { rows: matchItems(S, list || [], (x) => x.name).map((r) => ({ id: r.x.id, qty: r.qty })) };
+      }
+      case 'x': {
+        // بنود: من القائمة المعروفة، أو بند حر «بند تركيب بسعر 500»
+        const parts = S.split(/(?:^|\s)(?=بند\s)/).map((p) => p.replace(/^بند\s+(?:جديد\s+)?/, '').trim()).filter(Boolean);
+        const rows = [];
+        parts.forEach((p) => {
+          const pm = p.match(/^(.*?)\s+(?:بسعر|سعر|سعره)\s+(\d+(?:\.\d+)?)(?:\s+(?:عدد|كميه)\s+(\d+(?:\.\d+)?))?\s*$/);
+          const body = pm ? pm[1] : p;
+          const hit = matchItems(body, ctx.items || [], (x) => x.desc);
+          if (hit.length) hit.forEach((h) => rows.push({ desc: h.x.desc, qty: h.qty, unit: h.x.unit || 'قطعة', price: pm ? Number(pm[2]) : h.x.price == null ? '' : h.x.price }));
+          else if (body && !SKIP_RE.test(body)) {
+            const qm = body.match(/^(.*?)\s+(?:عدد\s+|كميه\s+)?(\d+(?:\.\d+)?)\s*(متر مربع|متر|م2|قطعه|قطع)?$/);
+            const desc = (qm ? qm[1] : body).trim(), oi = raw.search(new RegExp(desc.split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ا/g, '[اأإآ]').replace(/ه/g, '[هة]').replace(/ي/g, '[يى]')));
+            const orig = oi >= 0 ? raw.slice(oi).split(/\s+/).slice(0, desc.split(' ').length).join(' ') : desc;
+            rows.push({ desc: orig, qty: qm ? Number(qm[2]) : (pm && pm[3] ? Number(pm[3]) : 1), unit: qm && /متر|م2/.test(qm[3] || '') ? 'م²' : 'قطعة', price: pm ? Number(pm[2]) : '' });
+          }
+        });
+        return { rows };
+      }
     }
-    if (c) { R.customerId = c.id; R.to = c.name; if (!R.phone) R.phone = c.phone || ''; R.customerMatch = R.customerMatch || 'exact'; }
-    else if (said) { R.to = said; R.customerMatch = 'new'; R.warnings.push(`«${said}» ليس من العملاء المسجلين`); }
-    if (R.customerMatch === 'partial') R.warnings.push(`اختير العميل «${c.name}» من الاسم «${said}»، تأكد منه`);
-    if ((R.productIds.length || R.glassIds.length) && R.area == null) R.warnings.push('لم تُذكر المساحة ولا المقاسات');
-    return R;
+    return {};
+  }
+  // الخيار: صفوف المادة والإكسسوار والزجاج، لكل صف كميته (الفارغة = باقي إجمالي الأمتار)
+  function quickBuild(qp, rows, extras, area, opt) {
+    opt = opt || {}; rows = rows || {}; area = Number(area) || 0;
+    const lines = [], missing = [], needQty = [], eff = { m: [], a: [], g: [] };
+    const add = (desc, qty, unit, price) => {
+      if (!(qty > 0)) return;
+      const miss = price == null || price === '' || isNaN(Number(price));
+      if (miss) missing.push(desc);
+      lines.push({ desc, qty, unit, price: miss ? null : Number(price), total: miss ? 0 : money(qty * Number(price)), missing: miss });
+    };
+    [['m', qp.products, 'المادة: '], ['a', qp.packages, 'الإكسسوار: '], ['g', qp.glasses, 'الزجاج: ']].forEach(([k, list, pre]) => {
+      const rs = rows[k] || [];
+      const item = (r) => (list || []).find((x) => x.id === r.id);
+      const unit = (x) => (k === 'a' && x && x.unit === 'قطعة' ? 'قطعة' : 'م²');
+      const given = rs.reduce((s, r) => s + (item(r) && unit(item(r)) === 'م²' && r.qty !== '' && r.qty != null ? Number(r.qty) || 0 : 0), 0);
+      let rest = round(Math.max(0, area - given), 4);
+      rs.forEach((r, i) => {
+        const x = item(r); if (!x) { eff[k][i] = null; return; }
+        let q;
+        if (r.qty !== '' && r.qty != null) q = Number(r.qty) || 0;
+        else if (unit(x) === 'م²') { q = rest; rest = 0; }
+        else { q = null; needQty.push(pre + x.name); }
+        eff[k][i] = q;
+        if (q) add(pre + x.name + (k === 'g' && String(opt.glassNote || '').trim() ? ' (' + String(opt.glassNote).trim() + ')' : ''), q, unit(x), x.price);
+      });
+    });
+    (extras || []).forEach((x) => { if (x.desc) add(x.desc, x.unit === 'م²' && x.linked ? area : Number(x.qty) || 0, x.unit || 'قطعة', x.price); });
+    const label = [['m', qp.products, ''], ['a', qp.packages, 'إكسسوار '], ['g', qp.glasses, 'زجاج ']].map(([k, list, pre]) => {
+      const n = (rows[k] || []).map((r) => ((list || []).find((x) => x.id === r.id) || {}).name).filter(Boolean); return n.length ? pre + n.join(' و') : ''; }).filter(Boolean).join(' + ');
+    return { lines, missing, needQty, eff, label, total: money(lines.reduce((s, l) => s + l.total, 0)) };
   }
 
   // ---------- الخادم ----------
@@ -1567,7 +1625,7 @@ body.viewer .shell{margin:0}
         const num = (v) => (v === '' || v == null ? null : Number(v));
         const chk = (v, what) => { if (v != null && !(v >= 0)) fail('INVALID', `سعر غير صالح: ${what}`); return v; };
         const list = (arr, pre) => (arr || []).filter((x) => String(x.name || '').trim()).map((x) => ({ id: x.id || nid(pre), name: String(x.name).trim(), price: chk(num(x.price), x.name) }));
-        const out = { products: list(q.products, 'qp'), packages: list(q.packages, 'pk'), glasses: list(q.glasses, 'qg'),
+        const out = { products: list(q.products, 'qp'), packages: (q.packages || []).filter((x) => String(x.name || '').trim()).map((x) => Object.assign(list([x], 'pk')[0], { unit: x.unit === 'قطعة' ? 'قطعة' : 'م²' })), glasses: list(q.glasses, 'qg'),
           extras: (q.extras || []).filter((x) => String(x.name || '').trim()).map((x) => ({ id: x.id || nid('qx'), name: String(x.name).trim(), unit: String(x.unit || 'قطعة'), price: chk(num(x.price), x.name) })) };
         db.quickPricing = out;
         audit(u, 'تحديث أسعار الفاتورة السريعة', '', `${out.products.length} مادة، ${out.packages.length} إكسسوار، ${out.glasses.length} زجاج`);
@@ -1741,8 +1799,9 @@ body.viewer .shell{margin:0}
           glassNote: String(src.glassNote || '').trim(),
           // أسعار متر عُدّلت في هذه الفاتورة وحدها (الأسعار تتغير)
           priceOverrides: Object.fromEntries(Object.entries(src.priceOverrides || {}).filter(([, v]) => v !== '' && v != null && Number(v) >= 0).map(([k, v]) => [k, Number(v)])),
-          options: opts ? { productIds: opts.productIds || [], packageIds: opts.packageIds || [], glassIds: opts.glassIds || [], chosen: opts.chosen || null,
-            list: opts.list.map((o) => ({ key: String(o.key), productId: o.productId || '', packageId: o.packageId || '', glassId: o.glassId || '', label: String(o.label || ''), total: money(o.total) })) } : null,
+          options: opts ? { chosen: opts.chosen || null,
+            list: opts.list.map((o) => ({ key: String(o.key), label: String(o.label || ''), total: money(o.total),
+              rows: Object.fromEntries(['m', 'a', 'g'].map((k) => [k, ((o.rows || {})[k] || []).filter((r) => r && r.id).map((r) => ({ id: String(r.id), qty: r.qty === '' || r.qty == null ? '' : Number(r.qty) }))])) })) } : null,
           extras: Array.isArray(src.extras) ? src.extras.map((x) => ({ desc: String(x.desc || ''), qty: x.qty, unit: String(x.unit || ''), price: x.price, linked: !!x.linked })) : null, remaining: money(total - paid - (q.id ? qiReceived(q) : 0)), notes: String(src.notes || ''), updatedAt: now(), updatedBy: u.id });
         // المخزن: الفاتورة النهائية تخصم كميات بنودها المطابقة لمنتج (بالاسم أو الكود). عند التعديل تُرد الحركة السابقة أولًا.
         const prev = q.stockMoves || [];
@@ -2026,7 +2085,7 @@ body.viewer .shell{margin:0}
     };
   }
 
-  return { priceItems, planBulk, parsePriceFile, priceTemplateCSV, calcDims, calcOpening, buildDocument, validateOpenings, invoiceBalance, createServer, memoryStore, localStore, can, PERMS, ROLES, round, money, productLabel, glassLabel, FAMILIES, familyOf, quickOption, defaultQuickPricing, parseVoiceInvoice, arTokens, arNorm };
+  return { priceItems, planBulk, parsePriceFile, priceTemplateCSV, calcDims, calcOpening, buildDocument, validateOpenings, invoiceBalance, createServer, memoryStore, localStore, can, PERMS, ROLES, round, money, productLabel, glassLabel, FAMILIES, familyOf, quickBuild, defaultQuickPricing, voiceField, arTokens, arNorm };
 });
 </script>
 <script>//---------------------------------------------------------------------
@@ -4678,12 +4737,19 @@ var qrcode = function() {
   // ---------- الإطار ----------
   // وضع العرض للعميل: حساب مدير مبيعات، بلا كتالوج أو أسعار أو صلاحيات أو تدقيق أو تبديل مستخدم
   const CUSTOMER = !!window.ALEMAD_CUSTOMER;
-  const NAV = [['#/home', 'الرئيسية', 'sales.view'], ['#/quick', 'فاتورة سريعة', 'sales.view'], ['#/invoices', 'الفواتير التفصيلية', 'sales.view'], ['#/quotes', 'العروض', 'sales.view'],
-    ['#/customers', 'العملاء', 'sales.view'], ['#/products', 'المنتجات والمخزن', 'sales.view'], ['#/reports', 'التقارير المحاسبية', 'sales.view'], ['#/settings', 'الإعدادات', null]];
-  const SETTINGS_PAGES = ['settings', 'system', 'rules', 'quickprices', 'catalog', 'users', 'audit'];
+  // الأقسام بحسب عمل البائع: البيع، العملاء، المنتجات والأسعار. التقارير للمحاسبة، والإعدادات للمالك ومدير النظام
+  const NAV = [['#/home', 'الرئيسية', 'sales.view'], ['#/invoices', 'الفواتير', 'sales.view'], ['#/customers', 'العملاء', 'sales.view'], ['#/products', 'المنتجات والأسعار', 'sales.view'],
+    ['#/reports', 'التقارير', 'payment.record'], ['#/settings', 'الإعدادات', 'users.manage']];
+  const SETTINGS_PAGES = ['settings', 'system', 'rules', 'users', 'audit'];
+  const PRODUCT_PAGES = ['products', 'quickprices', 'catalog'];
+  const DOC_PAGES = ['invoices', 'quick', 'quote', 'quotes', 'invoice'];
   function settingsTabs(active) {
-    const t = [['#/settings', 'إعدادات الفاتورة'], ['#/system', 'واجهة النظام'], ['#/rules', 'القواعد العامة'], ['#/quickprices', 'أسعار الفاتورة السريعة'], ['#/catalog', 'الكتالوج والأسعار'], ['#/users', 'الصلاحيات'], ['#/audit', 'سجل التدقيق', 'audit.view']];
+    const t = [['#/settings', 'شكل الفاتورة'], ['#/system', 'واجهة النظام'], ['#/rules', 'القواعد العامة'], ['#/users', 'المستخدمون والصلاحيات'], ['#/audit', 'سجل التدقيق', 'audit.view']];
     return `<nav class="tabs" aria-label="أقسام الإعدادات">${t.filter((x) => !x[2] || can(x[2])).map((x) => `<a href="${x[0]}" class="${x[0] === active ? 'on' : ''}">${x[1]}</a>`).join('')}</nav>`;
+  }
+  function productTabs(active) {
+    const t = [['#/products', 'المنتجات والمخزن'], ['#/quickprices', 'أسعار المتر'], ['#/catalog', 'كتالوج الفتحات']];
+    return `<nav class="tabs" aria-label="المنتجات والأسعار">${t.map((x) => `<a href="${x[0]}" class="${x[0] === active ? 'on' : ''}">${x[1]}</a>`).join('')}</nav>`;
   }
   const MIC_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></svg>';
   // أيقونات بأسلوب Lucide (مضمّنة فتعمل دون إنترنت)
@@ -4706,7 +4772,7 @@ var qrcode = function() {
     pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   };
   const icon = (k, sz) => `<svg class="ic" viewBox="0 0 24 24" width="${sz || 20}" height="${sz || 20}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k] || ''}</svg>`;
-  const navIcon = (href) => href.slice(2);
+  const navIcon = (href) => ({ invoices: 'quick' }[href.slice(2)] || href.slice(2));
   // الشريط الجانبي في الحاسوب، والشريط السفلي في الهاتف
   function frame() {
     const users = api('users.list', {}) || [];
@@ -4746,10 +4812,10 @@ var qrcode = function() {
     $('#nav').innerHTML = navItems().map((n) => `<a href="${n[0]}" class="${active === n[0] ? 'on' : ''}" title="${n[1]}">${icon(navIcon(n[0]))}<span class="lb">${n[1]}</span></a>`).join('');
     requestAnimationFrame(moveInd);
     // الشريط السفلي (الهاتف): الرئيسية، الفواتير، + فاتورة، العملاء، المزيد
-    const inv = ['#/quick', '#/invoices', '#/quotes'].includes(active), main = ['#/home', '#/customers'];
+    const inv = active === '#/invoices', main = ['#/home', '#/customers'];
     const more = active && !inv && !main.includes(active);
     const tb = (href, lb, ic, on) => `<a href="${href}" class="tb ${on ? 'on' : ''}"><span class="tb-i">${icon(ic, 22)}</span><span>${lb}</span></a>`;
-    $('#tabbar').innerHTML = tb('#/home', 'الرئيسية', 'home', active === '#/home') + tb('#/quick', 'الفواتير', 'quick', inv)
+    $('#tabbar').innerHTML = tb('#/home', 'الرئيسية', 'home', active === '#/home') + tb('#/invoices', 'الفواتير', 'quick', inv)
       + (can('quote.edit') ? `<a href="#/quick/new" class="tb-new" id="tb-new" aria-label="فاتورة جديدة (اضغط مطولًا للتلقين الصوتي)">${icon('plus', 28)}</a>` : '')
       + tb('#/customers', 'العملاء', 'customers', active === '#/customers')
       + `<button class="tb ${more ? 'on' : ''}" id="tb-more" aria-haspopup="dialog"><span class="tb-i">${icon('more', 22)}</span><span>المزيد</span></button>`;
@@ -4808,42 +4874,55 @@ var qrcode = function() {
     $$('.modal-bg,.pv-bg,.msheet-bg').forEach((el) => el.parentNode.removeChild(el)); // لا تبقى نافذة أو معاينة مفتوحة بعد الانتقال
     document.body.style.overflow = '';
     loadSession(); applyBrand();
-    const h = location.hash || '#/quick'; // الفاتورة السريعة أول ما يفتح
+    const h = location.hash || '#/invoices'; // الفواتير أول ما يفتح
     const [, page, id, sub] = h.split('/');
-    if (CUSTOMER && SETTINGS_PAGES.includes(page)) { location.hash = '#/invoices'; return; }
-    $('#subnav').innerHTML = SETTINGS_PAGES.includes(page) ? settingsTabs('#/' + page) : '';
+    if (page === 'quotes') { location.replace('#/invoices/quote'); return; }
+    if (page === 'quick' && !id) { location.replace('#/invoices/quick'); return; }
+    if (SETTINGS_PAGES.includes(page) && (CUSTOMER || !can('users.manage'))) { location.replace('#/invoices'); return; }
+    if (page === 'reports' && !can('payment.record')) { location.replace('#/invoices'); return; }
+    if (VOICE.on && !(page === 'quick' && id)) voiceStop();
+    $('#subnav').innerHTML = SETTINGS_PAGES.includes(page) ? settingsTabs('#/' + page) : PRODUCT_PAGES.includes(page) ? productTabs('#/' + page) : '';
     const main = $('#main');
     window.scrollTo(0, 0);
     document.body.classList.toggle('viewer', page === 'v');
     if (page === 'v') { setNav(''); pageView(h.slice(4)); return; }
     if (!CAT && page !== 'users' && page !== 'catalog') { setNav(''); main.innerHTML = noAccess(); return; }
-    const map = { quotes: pageQuotes, quote: () => (sub === 'print' ? pageQuotePrint(id) : pageQuote(id)), invoices: pageInvoices, invoice: () => pageInvoice(id), catalog: pageCatalog, users: pageUsers, audit: pageAudit, settings: pageSettings, system: pageSystem, rules: pageRules, quickprices: pageQuickPrices,
-      home: pageHome, customers: pageCustomers, products: pageProducts, receipt: () => pageReceipt(id, sub), reports: () => pageReports(id || 'statement', sub), quick: () => (id ? pageQuick(id) : pageQuickList()) };
-    setNav('#/' + (page === 'quote' ? 'quotes' : page === 'invoice' ? 'invoices' : page === 'receipt' ? 'customers' : SETTINGS_PAGES.includes(page) ? 'settings' : page));
-    (map[page] || pageQuickList)(id);
+    const map = { quote: () => (sub === 'print' ? pageQuotePrint(id) : pageQuote(id)), invoices: () => pageDocs(id || 'all'), invoice: () => pageInvoice(id), catalog: pageCatalog, users: pageUsers, audit: pageAudit, settings: pageSettings, system: pageSystem, rules: pageRules, quickprices: pageQuickPrices,
+      home: pageHome, customers: pageCustomers, products: pageProducts, receipt: () => pageReceipt(id, sub), reports: () => pageReports(id || 'statement', sub), quick: () => pageQuick(id) };
+    setNav('#/' + (DOC_PAGES.includes(page) ? 'invoices' : page === 'receipt' ? 'customers' : SETTINGS_PAGES.includes(page) ? 'settings' : PRODUCT_PAGES.includes(page) ? 'products' : page));
+    (map[page] || (() => pageDocs('all')))(id);
     animatePage();
   }
   const noAccess = () => `<div class="card empty">لا تملك صلاحية عرض المبيعات. اطلبها من مالك النظام أو مدير النظام.</div>`;
 
   // ---------- العروض ----------
-  function pageQuotes() {
-    const qs = api('quotes.list') || [], invs = api('invoices.list') || [];
-    const due = invs.reduce((s, i) => s + i.remaining, 0);
-    $('#main').innerHTML = `
-      <div class="page-head"><h1>العروض</h1><div class="actions">${can('quote.edit') ? '<a class="btn primary" href="#/quote/new">فاتورة جديدة</a>' : ''}</div></div>
-      <div class="kpis">
-        <div class="kpi"><span>العروض</span><b class="num">${qs.length}</b></div>
-        <div class="kpi"><span>مسودات</span><b class="num">${qs.filter((q) => q.status === 'draft').length}</b></div>
-        <div class="kpi"><span>الفواتير</span><b class="num">${invs.length}</b></div>
-        <div class="kpi"><span>المتبقي للتحصيل</span><b>${fmc(due)}</b></div>
-      </div>
-      <div class="card">${qs.length ? `<div class="tw"><table>
-        <thead><tr><th>الرقم</th><th>العميل</th><th>المشروع</th><th>التاريخ</th><th class="n">القطع</th><th class="n">الإجمالي</th><th>الحالة</th></tr></thead>
-        <tbody>${qs.slice().reverse().map((q) => `<tr class="click" data-href="#/quote/${q.id}">
-          <td><b>${esc(q.no)}</b> <span class="muted small">ن${q.version}</span></td><td>${esc(q.customer && q.customer.name)}</td><td>${esc(q.project)}</td>
-          <td class="num">${esc(q.date)}</td><td class="n">${fm(q.pieces).replace('.000', '')}</td><td class="n">${fmc(q.total)}</td><td>${statusBadge(q.status)}</td></tr>`).join('')}</tbody></table></div>`
-        : `<div class="empty">لا توجد عروض بعد. ابدأ بفاتورة جديدة.</div>`}</div>`;
+  // ---------- الفواتير: قائمة واحدة لكل الأنواع (سريعة، تفصيلية، عروض أسعار) ----------
+  const DOC_F = [['all', 'الكل'], ['quick', 'سريعة'], ['invoice', 'تفصيلية'], ['quote', 'عروض أسعار'], ['draft', 'مبدئية']];
+  function pageDocs(f) {
+    f = DOC_F.some((x) => x[0] === f) ? f : 'all';
+    const pay = (rem, paid) => (rem <= 0 ? '<span class="badge ok">مدفوعة</span>' : paid > 0 ? '<span class="badge warn">مدفوعة جزئيًا</span>' : '<span class="badge bad">غير مدفوعة</span>');
+    const rows = [];
+    (api('qinv.list', {}, { silent: true }) || []).forEach((q) => rows.push({ t: 'quick', no: q.no, href: '#/quick/' + q.id, copy: q.id, who: q.to, date: q.date, draft: !!q.options || q.kind !== 'final',
+      status: q.options ? `<span class="badge info">${q.options.n} خيارات</span>` : q.kind === 'final' ? pay(q.remaining, q.paid) : '<span class="badge warn">مبدئية</span>',
+      total: q.options ? `<span class="small">${fm(q.options.min)} – ${fm(q.options.max)}</span>` : fmc(q.total), rem: q.options || q.kind !== 'final' ? null : q.remaining }));
+    (api('invoices.list', {}, { silent: true }) || []).forEach((i) => rows.push({ t: 'invoice', no: i.no, href: '#/invoice/' + i.id, who: i.customer && i.customer.name, date: i.date, draft: false, status: pay(i.remaining, i.paid), total: fmc(i.grand), rem: i.remaining }));
+    (api('quotes.list', {}, { silent: true }) || []).filter((q) => q.status !== 'invoiced').forEach((q) => rows.push({ t: 'quote', no: q.no, href: '#/quote/' + q.id, who: q.customer && q.customer.name, date: q.date, draft: q.status === 'draft', status: statusBadge(q.status), total: fmc(q.total), rem: null }));
+    rows.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.no).localeCompare(String(a.no)));
+    const T = { quick: 'سريعة', invoice: 'تفصيلية', quote: 'عرض سعر' };
+    const pick = (k) => rows.filter((r) => k === 'all' || (k === 'draft' ? r.draft : r.t === k));
+    const shown = pick(f);
+    $('#main').innerHTML = `<div class="page-head"><h1>الفواتير</h1>
+        <div class="actions">${can('quote.edit') ? '<a class="btn" href="#/quote/new">فاتورة تفصيلية بالفتحات</a>' : ''}</div></div>
+      <div class="docf"><div class="chips" role="tablist">${DOC_F.map(([k, t]) => `<a role="tab" class="chip ${k === f ? 'on' : ''}" href="#/invoices/${k}" aria-selected="${k === f}">${t} <small class="num">${pick(k).length}</small></a>`).join('')}</div>
+        <input type="search" id="docs-q" placeholder="بحث بالاسم أو الرقم" aria-label="بحث في الفواتير"></div>
+      <div class="card">${shown.length ? `<div class="tw"><table id="docs-t"><thead><tr><th>الرقم</th><th>النوع</th><th>العميل</th><th>التاريخ</th><th>الحالة</th><th class="n">الإجمالي</th><th class="n">الباقي</th><th></th></tr></thead><tbody>
+        ${shown.map((r) => `<tr class="click" data-href="${r.href}" data-q="${esc((r.no + ' ' + (r.who || '')).toLowerCase())}"><td><b class="num">${esc(r.no)}</b></td><td><span class="tag t-${r.t}">${T[r.t]}</span></td><td>${esc(r.who || '—')}</td><td class="num">${esc(r.date || '')}</td>
+          <td>${r.status}</td><td class="n">${r.total}</td><td class="n">${r.rem == null ? '<span class="muted">—</span>' : fm(r.rem)}</td>
+          <td>${r.copy && can('quote.edit') ? `<button class="btn sm ghost" data-qcopy="${r.copy}" title="فاتورة جديدة بنفس البيانات">نسخ</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+        : `<div class="empty">${rows.length ? 'لا توجد فواتير بهذا التصنيف.' : 'لا توجد فواتير بعد. اضغط «فاتورة جديدة».'}</div>`}</div>`;
     bindRows();
+    $$('[data-qcopy]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); location.hash = '#/quick/new-' + b.dataset.qcopy; }));
+    const qi = $('#docs-q'); if (qi) qi.oninput = () => { const v = qi.value.trim().toLowerCase(); $$('#docs-t tbody tr').forEach((tr) => (tr.style.display = !v || tr.dataset.q.includes(v) ? '' : 'none')); };
   }
   function bindRows() { $$('tr[data-href]').forEach((tr) => (tr.onclick = () => (location.hash = tr.dataset.href))); }
 
@@ -4866,7 +4945,7 @@ var qrcode = function() {
       <div class="page-head">
         <h1>${Q.no ? esc(Q.no) : 'فاتورة جديدة'} ${Q.no ? `<span class="muted small">النسخة ${Q.version}</span>` : ''}</h1>
         ${statusBadge(Q.status)}
-        <div class="actions"><a class="btn ghost" href="#/quotes">رجوع</a></div>
+        <div class="actions"><a class="btn ghost" href="#/invoices/quote">رجوع</a></div>
         ${!Q.no && ed ? '<p class="small muted" style="width:100%;margin:0">أدخل الفتحات، ثم اعتمد العرض، ثم اضغط «إصدار الفاتورة» لإصدارها منه مباشرة.</p>' : ''}
       </div>
       <div class="split">
@@ -5894,197 +5973,183 @@ var qrcode = function() {
     return arWords(d) + ' دينار' + (f ? ' و' + arWords(f) + ' درهم' : '') + ' لا غير';
   }
 
-  // ---------- الفاتورة السريعة بخيارات: إجمالي الأمتار × سعر متر المنتج، ثم باقة الإكسسوارات، ثم الزجاج ----------
+  // ---------- الفاتورة السريعة: خيارات بديلة للزبون، وفي كل خيار صفوف المادة والإكسسوار والزجاج بكمياتها ----------
   const QI_UNITS = ['م²', 'م', 'قطعة', 'طقم', 'كغ', 'لفة'];
   let QI = null;
   const qiRow = (o) => Object.assign({ desc: '', qty: '', unit: 'قطعة', price: '', linked: false }, o || {});
   const QP = () => CAT.quickPricing || C.defaultQuickPricing();
-  // اقتراحات البنود الإضافية: ما استُخدم سابقًا، ثم إكسسوارات الكتالوج
+  const SECS = [['m', 'المادة', 'products', '+ مادة'], ['a', 'الإكسسوار', 'packages', '+ إكسسوار'], ['g', 'الزجاج', 'glasses', '+ زجاج']];
+  const secList = (qp, k) => qp[SECS.find((s) => s[0] === k)[2]] || [];
+  const optKey = () => 'o' + Math.random().toString(36).slice(2, 8);
+  // اقتراحات البنود الإضافية: ما استُخدم سابقًا، ثم المنتجات، ثم البنود التلقائية وإكسسوارات الكتالوج
   function qiSuggestions() {
     const m = new Map();
     (api('qinv.list', {}, { silent: true }) || []).forEach((h) => {
       const q = api('qinv.get', { id: h.id }, { silent: true }); if (!q) return;
-      (q.extras || q.lines || []).forEach((l) => { if (l.desc) m.set(l.desc, { desc: l.desc, unit: l.unit, price: l.price }); });
+      (q.extras || q.lines || []).forEach((l) => { if (l.desc && !/^(المادة|الإكسسوار|الزجاج): /.test(l.desc)) m.set(l.desc, { desc: l.desc, unit: l.unit, price: l.price }); });
     });
     (api('products.list', {}, { silent: true }) || []).forEach((x) => { if (!m.has(x.name)) m.set(x.name, { desc: x.name, unit: x.unit || 'قطعة', price: x.retail == null ? '' : x.retail }); });
     QP().extras.forEach((x) => { if (!m.has(x.name)) m.set(x.name, { desc: x.name, unit: x.unit, price: x.price }); });
     CAT.accessories.forEach((a) => { if (Number(a.price) > 0 && !m.has(a.name)) m.set(a.name, { desc: a.name, unit: /طقم/.test(a.unit) ? 'طقم' : 'قطعة', price: Number(a.price) }); });
     return [...m.values()];
   }
-  function pageQuickList() {
-    const list = api('qinv.list') || [];
-    $('#main').innerHTML = `<div class="page-head"><h1>الفواتير السريعة</h1><span class="muted small">إجمالي الأمتار × سعر المتر، وباقة الإكسسوارات، والزجاج. بخيارات يقارن بينها الزبون.</span>
-        <div class="actions">${can('quote.edit') ? '<a class="btn primary" href="#/quick/new">فاتورة سريعة جديدة</a>' : ''}</div></div>
-      <div class="card">${list.length ? `<div class="tw"><table><thead><tr><th>الرقم</th><th>إلى</th><th>التاريخ</th><th>الحالة</th><th class="n">الإجمالي</th><th class="n">المدفوع</th><th class="n">الباقي</th><th></th></tr></thead><tbody>
-        ${list.slice().reverse().map((q) => `<tr class="click" data-href="#/quick/${q.id}"><td><b class="num">${esc(q.no)}</b></td><td>${esc(q.to || '—')}</td><td class="num">${esc(q.date)}</td>
-          <td>${q.options ? `<span class="badge info">عرض بـ${q.options.n} خيارات</span>` : q.kind === 'final' ? '<span class="badge ok">نهائية</span>' : '<span class="badge warn">مبدئية</span>'}</td>
-          <td class="n">${q.options ? `<span class="small">${fm(q.options.min)} – ${fm(q.options.max)}</span>` : fmc(q.total)}</td><td class="n">${q.options ? '—' : fm(q.paid)}</td><td class="n">${q.options ? '—' : fm(q.remaining)}</td>
-          <td>${can('quote.edit') ? `<button class="btn sm" data-qcopy="${q.id}" title="فاتورة جديدة بنفس الخيارات والأسعار">نسخ</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
-        : '<div class="empty">لا توجد فواتير سريعة بعد. اضغط «فاتورة سريعة جديدة»: اكتب إجمالي الأمتار وعدد الإكسسوارات، وتظهر لك الخيارات بأسعارها.</div>'}</div>`;
-    bindRows();
-    $$('[data-qcopy]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); location.hash = '#/quick/new-' + b.dataset.qcopy; }));
+  function qiNewOpt() {
+    const qp = QP(), p = qp.products.find((x) => x.price != null) || qp.products[0];
+    return { key: optKey(), rows: { m: p ? [{ id: p.id, qty: '' }] : [], a: [], g: [] } };
   }
-  function qiDefaultOpt() {
-    const qp = QP();
-    const firstP = qp.products.find((p) => p.price != null) || qp.products[0];
-    return { productIds: firstP ? [firstP.id] : [], packageIds: qp.packages.map((x) => x.id), glassIds: qp.glasses.map((x) => x.id), counts: {}, chosen: null };
+  // الخيارات المحفوظة: الصيغة الحالية (صفوف)، أو السابقة (منتج × باقة × زجاج على كل الأمتار)
+  function qiOptsFrom(o) {
+    if (!o || !o.list || !o.list.length) return null;
+    return { chosen: o.chosen || null, list: o.list.map((x) => ({ key: x.key || optKey(),
+      rows: x.rows ? JSON.parse(JSON.stringify(x.rows)) : { m: x.productId ? [{ id: x.productId, qty: '' }] : [], a: x.packageId ? [{ id: x.packageId, qty: '' }] : [], g: x.glassId ? [{ id: x.glassId, qty: '' }] : [] } })) };
   }
   function pageQuick(id) {
-    const today = new Date().toISOString().slice(0, 10);
-    const qp = QP();
+    const today = new Date().toISOString().slice(0, 10), qp = QP();
     if (id === 'new' || id.startsWith('new-')) {
       if (!can('quote.edit')) { $('#main').innerHTML = '<div class="card empty">لا تملك صلاحية إنشاء الفواتير.</div>'; return; }
-      QI = { id: null, no: '', to: '', phone: '', date: today, kind: 'draft', area: '', paid: '', notes: '', glassNote: '', prices: {}, opt: qiDefaultOpt(),
+      QI = { id: null, no: '', to: '', phone: '', date: today, kind: 'draft', area: '', paid: '', notes: '', glassNote: '', prices: {}, opts: { list: [qiNewOpt()], chosen: null }, cur: 0,
         extras: qp.extras.map((x) => qiRow({ desc: x.name, unit: x.unit, price: x.price == null ? '' : x.price, linked: x.unit === 'م²' })).concat([qiRow()]) };
       const from = id.startsWith('new-') ? api('qinv.get', { id: id.slice(4) }) : null;
-      if (from) Object.assign(QI, { to: from.to, phone: from.phone, area: from.area || '', glassNote: from.glassNote || '', opt: from.options ? Object.assign({}, from.options, { chosen: null }) : QI.opt,
-        extras: (from.extras || from.lines || []).map((l) => qiRow(l)) });
+      if (from) Object.assign(QI, { to: from.to, phone: from.phone, area: from.area || '', glassNote: from.glassNote || '', prices: from.priceOverrides || {},
+        opts: Object.assign(qiOptsFrom(from.options) || { list: [{ key: optKey(), rows: { m: [], a: [], g: [] } }] }, { chosen: null }), extras: (from.extras || from.lines || []).map((l) => qiRow(l)) });
     } else {
       const q = api('qinv.get', { id }); if (!q) return;
-      QI = Object.assign(q, { prices: q.priceOverrides || {}, opt: q.options || { productIds: [], packageIds: [], glassIds: [], counts: {}, chosen: null }, extras: (q.extras || q.lines || []).map((l) => qiRow(l)) });
-      if (!QI.extras.length) QI.extras.push(qiRow());
+      QI = Object.assign(q, { prices: q.priceOverrides || {}, opts: qiOptsFrom(q.options) || { list: [{ key: optKey(), rows: { m: [], a: [], g: [] } }], chosen: null }, cur: 0,
+        extras: (q.extras || q.lines || []).filter((l) => !/^(المادة|الإكسسوار|الزجاج): /.test(l.desc)).map((l) => qiRow(l)) });
+      const ci = QI.opts.list.findIndex((o) => o.key === QI.opts.chosen); if (ci > 0) QI.cur = ci;
     }
+    if (!QI.extras.some((l) => !l.desc)) QI.extras.push(qiRow());
     renderQuick();
   }
-  const nameOf = (list, id) => (list.find((x) => x.id === id) || {}).name || '';
-  // كل التركيبات المختارة: منتج × باقة × زجاج (حتى 12 خيارًا)
-  function qiCombos() {
-    const qp = qpEff(), o = QI.opt;
-    const ps = o.productIds.length ? o.productIds : [''], ks = o.packageIds.length ? o.packageIds : [''], gs = o.glassIds.length ? o.glassIds : [''];
-    if (!o.productIds.length && !o.packageIds.length && !o.glassIds.length) return [];
-    const out = [];
-    ps.forEach((p) => ks.forEach((k) => gs.forEach((g) => {
-      if (out.length >= 12) return;
-      const r = C.quickOption(qp, QI.area, { glassNote: QI.glassNote }, QI.extras, p, k, g);
-      out.push(Object.assign(r, { key: [p, k, g].join('|'), productId: p, packageId: k, glassId: g, product: nameOf(qp.products, p), pkg: nameOf(qp.packages, k), glass: nameOf(qp.glasses, g),
-        label: [nameOf(qp.products, p), k ? 'إكسسوار ' + nameOf(qp.packages, k) : '', g ? 'زجاج ' + nameOf(qp.glasses, g) : ''].filter(Boolean).join(' + ') }));
-    })));
-    return out;
-  }
-  // الخيار المعتمد: المختار، أو الوحيد، أو البنود الإضافية وحدها إن لم توجد خيارات
-  function qiChosen(combos) {
-    if (!combos.length) return Object.assign(C.quickOption(QP(), QI.area, {}, QI.extras, '', '', ''), { key: '', label: '' });
-    if (combos.length === 1) return combos[0];
-    return combos.find((c) => c.key === QI.opt.chosen) || null;
-  }
   const qiEditable = () => can('quote.edit');
+  // السعر في الفاتورة: من قائمة الأسعار، وما يكتبه البائع هنا يخص هذه الفاتورة وحدها
   function qpEff() {
     const qp = JSON.parse(JSON.stringify(QP())), ov = QI.prices || {};
     ['products', 'packages', 'glasses'].forEach((k) => qp[k].forEach((x) => { if (ov[x.id] !== undefined && ov[x.id] !== '') x.price = Number(ov[x.id]); }));
     return qp;
   }
-  const qiRange = (combos) => { const t = combos.filter((c) => !c.missing.length).map((c) => c.total); return t.length ? [fmc(Math.min(...t)), fmc(Math.max(...t))] : ['—', '—']; };
+  const qiBuild = (o) => C.quickBuild(qpEff(), o.rows, QI.extras, QI.area, { glassNote: QI.glassNote });
+  function qiChosen() { const L = QI.opts.list; return L.length === 1 ? L[0] : L.find((o) => o.key === QI.opts.chosen) || null; }
+  const qiCurOpt = () => QI.opts.list[Math.min(QI.cur, QI.opts.list.length - 1)];
+  const q2 = (v) => (v == null || v === '' ? '' : String(+Number(v).toFixed(2)));
   function qiDoc() {
-    const combos = qiCombos(), ch = qiChosen(combos);
+    const L = QI.opts.list, ch = qiChosen();
     const money = (x) => `<span class="money">${fm(x)}<span>${esc(cur())}</span></span>`;
     const qty = (l) => `<span class="num">${/م/.test(l.unit) || !Number.isInteger(l.qty) ? Number(l.qty).toFixed(2) : l.qty}</span>`;
     const meta = `<div class="doc-meta"><div><span>إلى الأخوة</span><b>${esc(QI.to || '—')}</b></div><div><span>الهاتف</span><b class="num">${esc(QI.phone || '—')}</b></div><div><span>إجمالي الأمتار</span><b class="nowrap"><bdi class="num">${Number(QI.area || 0).toFixed(2)}</bdi> م²</b></div></div>`;
     const sig = `<div class="sig"><div>توقيع المستلم</div><div>التوقيع والختم — ${esc(CAT.settings.companyName)}</div></div>`;
     if (!ch) {
-      const done = combos.filter((c) => !c.missing.length);
+      const B = L.map(qiBuild);
       return `<div class="doc doc-summary" style="${docStyle()}">${docHeader('عرض سعر بخيارات', QI.no || 'مسودة', QI.date, '')}${meta}
-        <p class="small muted" style="margin:0 0 10px">كل خيار محسوب على إجمالي الأمتار: المادة والإكسسوار والزجاج بسعر المتر المربع${QI.extras.some((x) => x.desc) ? '، مع البنود الإضافية' : ''}.${QI.glassNote ? ' الزجاج: ' + esc(QI.glassNote) + '.' : ''}</p>
-        <div class="tw"><table><thead><tr><th>#</th><th>المادة</th><th>الإكسسوار</th><th>الزجاج</th><th class="n">الإجمالي</th></tr></thead><tbody>
-          ${(done.length ? done : combos).map((c, i) => `<tr><td class="num">${i + 1}</td><td><bdi>${esc(c.product || '—')}</bdi></td><td>${esc(c.pkg || '—')}</td><td>${esc(c.glass || '—')}</td><td class="n"><b>${c.missing.length ? '<span class="muted">يُحدَّد</span>' : money(c.total)}</b></td></tr>`).join('')}
+        <div class="tw"><table><thead><tr><th>#</th><th>الخيار</th><th class="n">الإجمالي</th></tr></thead><tbody>
+          ${B.map((b, i) => `<tr><td class="num">${i + 1}</td><td><bdi>${esc(b.label || 'البنود الإضافية')}</bdi>${QI.glassNote ? `<div class="small muted">الزجاج: ${esc(QI.glassNote)}</div>` : ''}</td><td class="n"><b>${b.missing.length || b.needQty.length ? '<span class="muted">يُحدَّد</span>' : money(b.total)}</b></td></tr>`).join('')}
         </tbody></table></div>
         <p class="words"><span>للاعتماد:</span> اختر رقم الخيار، وتصدر الفاتورة النهائية بتفاصيله.</p>${sig}</div>`;
     }
-    const total = ch.total, paid = Number(QI.paid) || 0;
+    const b = qiBuild(ch), paid = Number(QI.paid) || 0;
     return `<div class="doc doc-summary" style="${docStyle()}">${docHeader(QI.kind === 'final' ? 'فاتورة نهائية' : 'فاتورة مبدئية', QI.no || 'مسودة', QI.date, '')}${meta}
-      ${ch.label ? `<p class="small" style="margin:0 0 10px"><span class="muted">الخيار:</span> <b><bdi>${esc(ch.label)}</bdi></b></p>` : ''}
       <div class="tw"><table><thead><tr><th>#</th><th>البيان</th><th class="n">الكمية</th><th>الوحدة</th><th class="n">سعر الوحدة</th><th class="n">المجموع</th></tr></thead><tbody>
-        ${ch.lines.map((l, i) => `<tr><td class="num">${i + 1}</td><td><bdi>${esc(l.desc)}</bdi></td><td class="n">${qty(l)}</td><td>${esc(l.unit)}</td><td class="n">${l.missing ? '<span class="muted">يُحدَّد</span>' : fm(l.price)}</td><td class="n">${l.missing ? '<span class="muted">يُحدَّد</span>' : fm(l.total)}</td></tr>`).join('')}
+        ${b.lines.map((l, i) => `<tr><td class="num">${i + 1}</td><td><bdi>${esc(l.desc)}</bdi></td><td class="n">${qty(l)}</td><td>${esc(l.unit)}</td><td class="n">${l.missing ? '<span class="muted">يُحدَّد</span>' : fm(l.price)}</td><td class="n">${l.missing ? '<span class="muted">يُحدَّد</span>' : fm(l.total)}</td></tr>`).join('')}
       </tbody></table></div>
-      <div class="totals"><div class="line"><span>الإجمالي</span><b>${money(total)}</b></div><div class="line"><span>المدفوع</span><b>${money(paid)}</b></div><div class="line grand"><span>الباقي</span><b>${money(total - paid)}</b></div></div>
-      <p class="words"><span>المبلغ بالحروف:</span> ${esc(amountWords(total))}</p>
+      <div class="totals"><div class="line"><span>الإجمالي</span><b>${money(b.total)}</b></div><div class="line"><span>المدفوع</span><b>${money(paid)}</b></div><div class="line grand"><span>الباقي</span><b>${money(b.total - paid)}</b></div></div>
+      <p class="words"><span>المبلغ بالحروف:</span> ${esc(amountWords(b.total))}</p>
       ${QI.notes ? `<h4>ملاحظات</h4><div class="small" style="white-space:pre-line">${esc(QI.notes)}</div>` : ''}${printedRules()}${sig}</div>`;
   }
   function renderQuick() {
     const ed = qiEditable(), ro = ed ? '' : 'disabled';
-    const qp = QP(), sug = qiSuggestions();
-    const combos = qiCombos(), ch = qiChosen(combos);
-    const pick = (group, list, sel) => list.map((x) => `<button class="pick ${sel.includes(x.id) ? 'on' : ''}" data-pick-g="${group}" data-pick-id="${x.id}" aria-pressed="${sel.includes(x.id)}" ${ro}>${esc(x.name)}${'price' in x ? `<small>${x.price == null ? 'بلا سعر' : fm(x.price) + ' /م²'}</small>` : ''}</button>`).join('');
-    const totalsHtml = ch ? `<div class="line"><span>الإجمالي</span><span class="big" id="qi-total">${fmc(ch.total)}</span></div>
-        <label class="f" style="margin:10px 0">المدفوع (${cur()})<input type="number" min="0" step="0.001" data-qi="paid" value="${esc(QI.paid)}" ${ro}></label>
-        <div class="line"><span>الباقي</span><b id="qi-rem">${fmc(ch.total - (Number(QI.paid) || 0))}</b></div>
-        <div class="small qi-words" id="qi-words">${esc(amountWords(ch.total))}</div>`
-      : `<p class="small" style="margin:0 0 8px">عرض بـ<b>${combos.length}</b> خيارات. اطبعه للزبون، ثم اختر الخيار الذي يعتمده لتصدر الفاتورة.</p>
-        <div class="line"><span>من</span><b id="qi-min">${qiRange(combos)[0]}</b></div><div class="line"><span>إلى</span><b id="qi-max">${qiRange(combos)[1]}</b></div>`;
+    const qp = QP(), qe = qpEff(), sug = qiSuggestions();
+    const L = QI.opts.list, o = qiCurOpt(), b = qiBuild(o), ch = qiChosen();
+    const isCh = (x) => L.length === 1 || QI.opts.chosen === x.key;
+    const listPrice = (id) => { const x = ['products', 'packages', 'glasses'].map((k) => qp[k].find((y) => y.id === id)).find(Boolean); return x ? x.price : null; };
+    const sec = ([k, title, , addLbl]) => {
+      const list = secList(qe, k), rs = o.rows[k];
+      return `<div class="qs" data-sec="${k}"><div class="qs-h"><b>${title}</b></div>
+        ${rs.length ? `<div class="qs-rows">${rs.map((r, i) => {
+          const x = list.find((y) => y.id === r.id) || {}, unit = k === 'a' && x.unit === 'قطعة' ? 'قطعة' : 'م²', e = b.eff[k][i], auto = r.qty === '' || r.qty == null;
+          const ov = QI.prices[r.id] !== undefined && QI.prices[r.id] !== '' && Number(QI.prices[r.id]) !== Number(listPrice(r.id));
+          return `<div class="qr">
+            <select data-orow="${k}.${i}.id" aria-label="${title}" ${ro}>${list.map((y) => `<option value="${y.id}" ${y.id === r.id ? 'selected' : ''}>${esc(y.name)}</option>`).join('')}</select>
+            <label class="qr-q"><input type="number" min="0" step="0.01" inputmode="decimal" data-orow="${k}.${i}.qty" value="${esc(auto ? '' : r.qty)}" placeholder="${auto ? (unit === 'م²' ? q2(e) || '0' : 'العدد') : ''}" class="${auto && unit !== 'م²' ? 'miss' : auto ? 'auto' : ''}" aria-label="الكمية" ${ro}><span>${unit}</span></label>
+            <label class="qr-p"><input type="number" min="0" step="0.001" inputmode="decimal" data-qprice="${r.id}" value="${esc(x.price == null ? '' : x.price)}" placeholder="السعر" class="${x.price == null ? 'miss' : ov ? 'ovr' : ''}" aria-label="سعر ${unit === 'م²' ? 'المتر' : 'القطعة'}" ${ro}></label>
+            <b class="qr-t num" id="qrt-${k}-${i}">${e && x.price != null ? fm(e * x.price) : '—'}</b>
+            ${ed ? `<button class="btn sm ghost" data-odel="${k}.${i}" aria-label="حذف">✕</button>` : ''}</div>`; }).join('')}</div>` : ''}
+        ${ed && list.length > rs.length ? `<button class="btn sm qs-add" data-oadd="${k}">${addLbl}</button>` : ''}
+        ${k === 'g' && rs.length ? `<input type="text" class="qi-gnote" data-qi="glassNote" value="${esc(QI.glassNote || '')}" placeholder="ملاحظة على الزجاج، مثل: خريطة" aria-label="ملاحظة على الزجاج" ${ro}>` : ''}</div>`;
+    };
+    const tabs = L.length > 1 ? `<div class="otabs" role="tablist">${L.map((x, i) => { const bx = qiBuild(x); return `<button role="tab" class="otab ${i === QI.cur ? 'on' : ''}" data-otab="${i}" aria-selected="${i === QI.cur}">
+        <span>الخيار ${i + 1}${isCh(x) ? ' <i class="ok-dot" title="المعتمد">✓</i>' : ''}</span><small class="num" id="otab-t-${i}">${bx.missing.length || bx.needQty.length ? 'يُحدَّد' : fm(bx.total)}</small></button>`; }).join('')}</div>` : '';
+    const optFoot = `<div class="ofoot"><span class="small muted">مجموع ${L.length > 1 ? 'الخيار ' + (QI.cur + 1) : 'المادة والإكسسوار والزجاج والبنود'}</span><b id="ofoot-t">${b.missing.length || b.needQty.length ? '<span class="muted">يُحدَّد</span>' : fmc(b.total)}</b>
+      <span class="spacer"></span>${ed ? `<button class="btn sm" id="o-copy">+ خيار بديل</button>${L.length > 1 ? `<button class="btn sm ghost" id="o-del">حذف الخيار</button>${isCh(o) ? '<span class="badge ok">الخيار المعتمد</span>' : '<button class="btn sm primary" id="o-choose">اعتماد هذا الخيار</button>'}` : ''}` : ''}</div>`;
+    const bch = ch ? qiBuild(ch) : null, gap = bch && (bch.missing.length || bch.needQty.length);
+    const totalsHtml = ch ? `<div class="line"><span>الإجمالي</span><span class="big" id="qi-total">${fmc(bch.total)}</span></div>
+        <div class="small neg" id="qi-gap">${gap ? 'ناقص: ' + esc(bch.needQty.map((x) => 'عدد ' + x).concat(bch.missing.map((x) => 'سعر ' + x)).join('، ')) : ''}</div>
+        <label class="f" style="margin:10px 0">المدفوع<input type="number" min="0" step="0.001" inputmode="decimal" data-qi="paid" value="${esc(QI.paid)}" ${ro}></label>
+        <div class="line"><span>الباقي</span><b id="qi-rem">${fmc(qiBuild(ch).total - (Number(QI.paid) || 0))}</b></div>
+        <div class="small qi-words" id="qi-words">${esc(amountWords(qiBuild(ch).total))}</div>`
+      : `<p class="small" style="margin:0 0 8px">عرض بـ<b>${L.length}</b> خيارات. اطبعه للزبون، ثم اعتمد الخيار الذي يختاره.</p>
+        <div class="line"><span>من</span><b id="qi-min">${qiRange()[0]}</b></div><div class="line"><span>إلى</span><b id="qi-max">${qiRange()[1]}</b></div>`;
     $('#main').innerHTML = `
-      <div class="page-head no-print"><h1>${QI.no ? 'الفاتورة السريعة ' + esc(QI.no) : 'فاتورة سريعة جديدة'}</h1>
-        <div class="actions">${ed ? `<button class="btn voice-btn" id="qi-voice">${MIC_SVG} تلقين صوتي</button>` : ''}${printBtns()}<a class="btn ghost" href="#/quick">رجوع</a></div></div>
+      <div class="page-head no-print"><h1>${QI.no ? 'الفاتورة ' + esc(QI.no) : 'فاتورة سريعة جديدة'}</h1>
+        <div class="actions">${ed && !VOICE.on ? `<button class="btn voice-btn" id="qi-voice">${MIC_SVG} تلقين صوتي</button>` : ''}${printBtns()}<a class="btn ghost" href="#/invoices">رجوع</a></div></div>
       <div class="split no-print qi">
         <div>
           <div class="card"><div class="grid g4">
-            <label class="f" style="grid-column:span 2">إلى الأخوة<input type="text" id="qi-to" data-qi="to" value="${esc(QI.to)}" placeholder="اسم العميل أو اختر من العملاء" list="cust-dl" autocomplete="off" ${ro}></label>${custDatalist()}
+            <label class="f" style="grid-column:span 2">إلى الأخوة<input type="text" id="qi-to" data-qi="to" value="${esc(QI.to)}" placeholder="اسم العميل" list="cust-dl" autocomplete="off" ${ro}></label>${custDatalist()}
             <label class="f">الهاتف<input type="tel" data-qi="phone" value="${esc(QI.phone)}" ${ro}></label>
-            <label class="f">التاريخ<input type="date" data-qi="date" value="${esc(QI.date)}" ${ro}></label></div>
-            <div class="row" style="margin-top:12px"><span class="small" style="font-weight:600">النوع</span>
+            <label class="f">التاريخ<input type="date" data-qi="date" value="${esc(QI.date)}" dir="ltr" ${ro}></label></div>
+            <div class="row qi-kind" style="margin-top:12px"><span class="small" style="font-weight:600">النوع</span>
               <span class="seg"><button data-qkind="draft" class="${QI.kind !== 'final' ? 'on' : ''}" ${ro}>مبدئية</button><button data-qkind="final" class="${QI.kind === 'final' ? 'on' : ''}" ${ro}>نهائية</button></span></div><div id="qi-stock" class="qi-stock small"></div></div>
-
-          <div class="card qi-area"><div class="qi-qty">
-            <label class="f qi-m2"><span><b>إجمالي الأمتار</b> <span class="muted">(م²)</span></span><input type="number" min="0" step="0.01" inputmode="decimal" id="qi-area" data-qi="area" value="${esc(QI.area)}" placeholder="30.15" ${ro}></label>
-          </div><p class="tiny muted" style="margin:8px 0 0">المادة والإكسسوار والزجاج كلها تُحسب على إجمالي الأمتار بسعر المتر المربع.</p></div>
-
-          <div class="card"><h2>الخيارات للزبون</h2>
-            <div class="qi-pick"><span class="qi-pick-t">المادة</span><div class="picks">${pick('productIds', qp.products, QI.opt.productIds)}</div></div>
-            <div class="qi-pick"><span class="qi-pick-t">الإكسسوار</span><div class="picks">${pick('packageIds', qp.packages, QI.opt.packageIds)}</div></div>
-            <div class="qi-pick"><span class="qi-pick-t">الزجاج</span><div class="picks">${pick('glassIds', qp.glasses, QI.opt.glassIds)}
-              <input type="text" class="qi-gnote" data-qi="glassNote" value="${esc(QI.glassNote || '')}" placeholder="ملاحظة على الزجاج (اختياري)، مثل: خريطة" aria-label="ملاحظة على الزجاج" ${ro}></div></div>
-            ${(() => { const sel = [['المادة', qp.products, QI.opt.productIds], ['الإكسسوار', qp.packages, QI.opt.packageIds], ['الزجاج', qp.glasses, QI.opt.glassIds]]
-              .flatMap(([g, list, ids]) => list.filter((x) => ids.includes(x.id)).map((x) => ({ g, x })));
-              if (!sel.length) return '';
-              const changed = sel.some(({ x }) => QI.prices[x.id] !== undefined && QI.prices[x.id] !== '' && Number(QI.prices[x.id]) !== Number(x.price));
-              return `<div class="qi-prices"><div class="qi-prices-h"><b>سعر المتر في هذه الفاتورة</b><span class="tiny muted">عدّله إن تغيّر السعر. القائمة لا تتغير إلا إن حفظته فيها.</span></div>
-                <div class="qi-prices-g">${sel.map(({ g, x }) => { const v = QI.prices[x.id] !== undefined ? QI.prices[x.id] : (x.price == null ? '' : x.price); const ch = QI.prices[x.id] !== undefined && QI.prices[x.id] !== '' && Number(QI.prices[x.id]) !== Number(x.price);
-                  return `<label class="f ${ch ? 'changed' : ''}"><span><span class="muted">${g}:</span> ${esc(x.name)}</span><input type="number" min="0" step="0.001" data-qprice="${x.id}" value="${esc(v)}" placeholder="يُحدَّد" ${ro}>${ch ? `<small>في القائمة: ${x.price == null ? '—' : fm(x.price)}</small>` : ''}</label>`; }).join('')}</div>
-                ${changed && can('prices.manage') ? '<button class="btn sm" id="qp-commit">حفظ هذه الأسعار في القائمة</button>' : ''}</div>`; })()}
-            ${combos.length ? `<div class="tw"><table class="qi-opts"><thead><tr><th></th><th>#</th><th>الخيار</th><th class="n">الإجمالي</th></tr></thead><tbody>
-              ${combos.map((c, i) => `<tr class="${ch && ch.key === c.key ? 'on' : ''}" data-qchoose="${esc(c.key)}"><td><input type="radio" name="qi-choice" aria-label="اختيار ${i + 1}" ${ch && ch.key === c.key ? 'checked' : ''} ${ro}></td>
-                <td class="num">${i + 1}</td><td><bdi>${esc(c.label)}</bdi><div class="tiny qi-miss" id="qi-om-${i}">${c.missing.length ? 'بلا سعر: ' + esc(c.missing.join('، ')) : ''}</div></td>
-                <td class="n"><b id="qi-ot-${i}">${c.missing.length ? '<span class="muted">يُحدَّد</span>' : fmc(c.total)}</b></td></tr>`).join('')}</tbody></table></div>
-              ${combos.length > 1 ? `<p class="tiny muted" style="margin:8px 0 0">${ch ? 'الخيار المحدد يصبح الفاتورة. ألغِ التحديد لطباعة العرض بكل الخيارات.' : 'اطبع «عرض بخيارات» للزبون، ثم حدد الخيار الذي يعتمده.'}</p>` : ''}
-              ${ch && combos.length > 1 && ed ? '<button class="btn sm ghost" id="qi-unchoose">إلغاء تحديد الخيار</button>' : ''}`
-            : '<p class="small muted">لم يُحدَّد منتج أو إكسسوار أو زجاج: الفاتورة تتكون من البنود الإضافية وحدها.</p>'}
-            ${can('prices.manage') ? '<a class="tiny" href="#/quickprices">تعديل الأسعار والباقات</a>' : ''}
-          </div>
-
-          <div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">بنود إضافية</h2><span class="spacer"></span><span class="tiny muted">تُضاف لكل خيار، مثل المسطح أو التركيب.</span></div>
-            <div class="tw"><table class="qi-t"><thead><tr><th>#</th><th>البيان</th><th class="n">الكمية</th><th>الوحدة</th><th class="n">سعر الوحدة</th><th></th></tr></thead><tbody>
+          <div class="card qi-area"><label class="f qi-m2"><span><b>إجمالي الأمتار</b> <span class="muted">م²</span></span><input type="number" min="0" step="0.01" inputmode="decimal" id="qi-area" data-qi="area" value="${esc(QI.area)}" placeholder="0.00" ${ro}></label></div>
+          <div class="card qopt"><h2>${L.length > 1 ? 'الخيارات للزبون' : 'المادة والإكسسوار والزجاج'}</h2>${tabs}
+            ${SECS.map(sec).join('')}${optFoot}</div>
+          <div class="card qi-extras"><h2>بنود إضافية</h2>
+            <div class="tw"><table class="qi-t"><thead><tr><th>البيان</th><th class="n">الكمية</th><th>الوحدة</th><th class="n">السعر</th><th></th></tr></thead><tbody>
               ${QI.extras.map((l, i) => { const linked = l.unit === 'م²' && l.linked; return `<tr>
-                <td class="muted">${i + 1}</td>
-                <td><input type="text" list="qi-items" data-ql="${i}.desc" value="${esc(l.desc)}" placeholder="بيان البند" ${ro}></td>
-                <td class="n">${linked ? `<button class="qi-link" data-qunlink="${i}" title="يأخذ إجمالي الأمتار. اضغط لكتابة كمية أخرى" ${ro}><span class="num">${Number(QI.area || 0).toFixed(2)}</span> ⟲</button>` : `<input type="number" min="0" step="0.01" data-ql="${i}.qty" value="${esc(l.qty)}" ${ro}>${l.unit === 'م²' ? `<button class="qi-relink" data-qrelink="${i}" title="ربط بإجمالي الأمتار" ${ro}>⟲</button>` : ''}`}</td>
+                <td><input type="text" list="qi-items" data-ql="${i}.desc" value="${esc(l.desc)}" placeholder="بند جديد" ${ro}></td>
+                <td class="n">${linked ? `<button class="qi-link" data-qunlink="${i}" title="يتبع إجمالي الأمتار. اضغط لكتابة كمية" ${ro}><span class="num">${Number(QI.area || 0).toFixed(2)}</span></button>` : `<input type="number" min="0" step="0.01" inputmode="decimal" data-ql="${i}.qty" value="${esc(l.qty)}" ${ro}>${l.unit === 'م²' ? `<button class="qi-relink" data-qrelink="${i}" title="يتبع إجمالي الأمتار" ${ro}>⟲</button>` : ''}`}</td>
                 <td><select data-ql="${i}.unit" ${ro}>${QI_UNITS.map((u) => `<option ${u === l.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></td>
-                <td class="n"><input type="number" min="0" step="0.001" data-ql="${i}.price" value="${esc(l.price)}" ${ro}></td>
-                <td>${ed ? `<button class="btn sm ghost" data-qdelrow="${i}" aria-label="حذف البند">✕</button>` : ''}</td></tr>`; }).join('')}
+                <td class="n"><input type="number" min="0" step="0.001" inputmode="decimal" data-ql="${i}.price" value="${esc(l.price)}" ${ro}></td>
+                <td>${ed && l.desc ? `<button class="btn sm ghost" data-qdelrow="${i}" aria-label="حذف البند">✕</button>` : ''}</td></tr>`; }).join('')}
             </tbody></table></div>
-            <datalist id="qi-items">${sug.map((c) => `<option value="${esc(c.desc)}">${esc(c.unit)} — ${c.price == null ? '' : c.price}</option>`).join('')}</datalist>
-            ${ed ? '<button class="btn sm" id="qi-addrow" style="margin-top:10px">+ بند</button>' : ''}
+            <datalist id="qi-items">${sug.map((c) => `<option value="${esc(c.desc)}">${esc(c.unit)}${c.price == null || c.price === '' ? '' : ' — ' + c.price}</option>`).join('')}</datalist>
           </div>
-          <details class="card fold"><summary><h2>ملاحظات</h2></summary><textarea data-qi="notes" ${ro}>${esc(QI.notes || '')}</textarea></details>
+          <details class="card fold" ${QI.notes ? 'open' : ''}><summary><h2>ملاحظات</h2></summary><textarea data-qi="notes" ${ro}>${esc(QI.notes || '')}</textarea></details>
         </div>
-        <aside><div class="card calc"><h2>${ch && ch.label ? 'الخيار المحدد' : 'الحساب'}</h2>${ch && ch.label ? `<p class="small" style="margin:-6px 0 8px"><bdi>${esc(ch.label)}</bdi></p>` : ''}
+        <aside><div class="card calc"><h2>${ch && L.length > 1 ? 'الخيار ' + (L.indexOf(ch) + 1) : 'الحساب'}</h2>
           ${totalsHtml}
           <div class="grid" style="margin-top:12px">
             ${ed ? `<button class="btn primary big" id="qi-save">${ch ? 'حفظ الفاتورة' : 'حفظ العرض بالخيارات'}</button>` : ''}
-            ${QI.id && ed ? `<a class="btn" href="#/quick/new-${QI.id}">نسخ إلى فاتورة جديدة</a>` : ''}
-            <a class="btn ghost" href="#/quote/new">تحتاج تفصيلًا؟ فاتورة تفصيلية</a>
+            ${QI.id && ed ? `<a class="btn ghost" href="#/quick/new-${QI.id}">نسخ إلى فاتورة جديدة</a>` : ''}
           </div></div></aside>
       </div>
       <div class="docs print-only" data-show="summary" id="qi-docs">${qiDoc()}</div>`;
     bindDocs({ kind: 'invoice', name: (ch ? 'فاتورة ' : 'عرض بخيارات ') + (QI.no || 'سريعة') });
     bindQuick(sug);
+    voiceMark();
   }
+  function qiRange() { const t = QI.opts.list.map(qiBuild).filter((b) => !b.missing.length && !b.needQty.length).map((b) => b.total); return t.length ? [fmc(Math.min(...t)), fmc(Math.max(...t))] : ['—', '—']; }
   let QI_PRODS = null;
+  // صف جديد في قسم: الصفوف التي تأخذ «باقي الأمتار» تثبت على قيمتها، والجديد يأخذ الباقي
+  function qiAddRow(o, k, id) {
+    const b = qiBuild(o), qe = qpEff(), list = secList(qe, k);
+    o.rows[k].forEach((r, i) => { const x = list.find((y) => y.id === r.id); if ((r.qty === '' || r.qty == null) && x && !(k === 'a' && x.unit === 'قطعة')) r.qty = b.eff[k][i] || 0; });
+    const used = o.rows[k].map((r) => r.id), nx = id || (list.find((y) => !used.includes(y.id)) || {}).id;
+    if (nx) o.rows[k].push({ id: nx, qty: '' });
+  }
   function bindQuick(sug) {
     QI_PRODS = api('products.list', {}, { silent: true }) || [];
     // تحديث الأرقام دون إعادة رسم الحقول (فلا يضيع المؤشر أثناء الكتابة)
     const refresh = () => {
-      const combos = qiCombos(), ch = qiChosen(combos);
-      combos.forEach((c, i) => { const e = $('#qi-ot-' + i); if (e) e.innerHTML = c.missing.length ? '<span class="muted">يُحدَّد</span>' : fmc(c.total); const m = $('#qi-om-' + i); if (m) m.textContent = c.missing.length ? 'بلا سعر: ' + c.missing.join('، ') : ''; });
-      if ($('#qi-min') && combos.length) { const r = qiRange(combos); $('#qi-min').innerHTML = r[0]; $('#qi-max').innerHTML = r[1]; }
-      if (ch && $('#qi-total')) { $('#qi-total').innerHTML = fmc(ch.total); $('#qi-rem').innerHTML = fmc(ch.total - (Number(QI.paid) || 0)); $('#qi-words').textContent = amountWords(ch.total); }
+      const o = qiCurOpt(), b = qiBuild(o), qe = qpEff(), ch = qiChosen();
+      SECS.forEach(([k]) => o.rows[k].forEach((r, i) => {
+        const x = secList(qe, k).find((y) => y.id === r.id) || {}, e = b.eff[k][i];
+        const t = $(`#qrt-${k}-${i}`); if (t) t.innerHTML = e && x.price != null ? fm(e * x.price) : '—';
+        const qi = $(`[data-orow="${k}.${i}.qty"]`); if (qi && (r.qty === '' || r.qty == null) && !(k === 'a' && x.unit === 'قطعة')) qi.placeholder = q2(e) || '0';
+      }));
+      QI.opts.list.forEach((x, i) => { const e = $('#otab-t-' + i); if (e) { const bx = qiBuild(x); e.textContent = bx.missing.length || bx.needQty.length ? 'يُحدَّد' : fm(bx.total); } });
+      const of = $('#ofoot-t'); if (of) of.innerHTML = b.missing.length || b.needQty.length ? '<span class="muted">يُحدَّد</span>' : fmc(b.total);
+      if ($('#qi-min')) { const r = qiRange(); $('#qi-min').innerHTML = r[0]; $('#qi-max').innerHTML = r[1]; }
+      if (ch && $('#qi-total')) { const bc = qiBuild(ch), t = bc.total; $('#qi-total').innerHTML = fmc(t); const gp = $('#qi-gap'); if (gp) gp.textContent = bc.missing.length || bc.needQty.length ? 'ناقص: ' + bc.needQty.map((x) => 'عدد ' + x).concat(bc.missing.map((x) => 'سعر ' + x)).join('، ') : ''; $('#qi-rem').innerHTML = fmc(t - (Number(QI.paid) || 0)); $('#qi-words').textContent = amountWords(t); }
       $$('.qi-link .num').forEach((x) => (x.textContent = Number(QI.area || 0).toFixed(2)));
       $('#qi-docs').innerHTML = qiDoc();
       // بنود من المخزن: تُخصم كمياتها عند حفظ الفاتورة «نهائية»
@@ -6092,9 +6157,9 @@ var qrcode = function() {
       if (st) {
         const prods = QI_PRODS || [], before = {}; (QI.stockMoves || []).forEach((m) => { before[m.productId] = m.qty; });
         const need = {};
-        (ch ? ch.lines : []).forEach((l) => { const k = String(l.desc || '').trim(), x = prods.find((y) => y.name.trim() === k || (y.code && y.code.toLowerCase() === k.toLowerCase())); if (x && Number(l.qty) > 0) need[x.id] = (need[x.id] || 0) + Number(l.qty); });
+        (ch ? qiBuild(ch).lines : []).forEach((l) => { const k = String(l.desc || '').trim(), x = prods.find((y) => y.name.trim() === k || (y.code && y.code.toLowerCase() === k.toLowerCase())); if (x && Number(l.qty) > 0) need[x.id] = (need[x.id] || 0) + Number(l.qty); });
         const items = Object.entries(need).map(([id, q]) => { const x = prods.find((y) => y.id === id), avail = x.qty + (before[id] || 0); return `<span class="${avail + 1e-9 < q ? 'neg' : ''}"><b>${esc(x.name)}</b> <bdi class="num">${+q.toFixed(3)}</bdi> من <bdi class="num">${+avail.toFixed(3)}</bdi> ${esc(x.unit || '')}</span>`; });
-        st.innerHTML = items.length ? `${QI.kind === 'final' ? 'يُخصم من المخزن عند الحفظ' : 'من المخزن (يُخصم حين تصبح الفاتورة نهائية)'}: ${items.join('، ')}` : '';
+        st.innerHTML = items.length ? `${QI.kind === 'final' ? 'يُخصم من المخزن عند الحفظ' : 'من المخزن'}: ${items.join('، ')}` : '';
       }
     };
     $$('[data-qi]').forEach((el) => (el.oninput = () => {
@@ -6103,149 +6168,185 @@ var qrcode = function() {
       refresh();
     }));
     $$('[data-qprice]').forEach((el) => {
-      el.oninput = () => { QI.prices[el.dataset.qprice] = el.value; refresh(); };
-      el.onchange = () => renderQuick(); // يُظهر «في القائمة» وزر الحفظ بعد انتهاء الكتابة
+      el.oninput = () => {
+        const id = el.dataset.qprice, lp = ['products', 'packages', 'glasses'].map((k) => QP()[k].find((y) => y.id === id)).find(Boolean);
+        if (lp && el.value !== '' && Number(el.value) === Number(lp.price)) delete QI.prices[id]; else QI.prices[id] = el.value;
+        el.classList.toggle('ovr', id in QI.prices && el.value !== ''); el.classList.toggle('miss', el.value === '');
+        $$(`[data-qprice="${id}"]`).forEach((y) => { if (y !== el) y.value = el.value; });
+        refresh();
+      };
     });
-    if ($('#qp-commit')) $('#qp-commit').onclick = () => {
-      const qp = JSON.parse(JSON.stringify(QP()));
-      ['products', 'packages', 'glasses'].forEach((k) => qp[k].forEach((x) => { const v = QI.prices[x.id]; if (v !== undefined && v !== '') x.price = Number(v); }));
-      if (api('quickpricing.set', { quickPricing: qp })) { CAT = api('catalog.get'); QI.prices = {}; toast('حُفظت الأسعار الجديدة في القائمة'); renderQuick(); }
-    };
-    $$('[data-qkind]').forEach((b) => (b.onclick = () => { QI.kind = b.dataset.qkind; renderQuick(); }));
-    $$('[data-pick-g]').forEach((b) => (b.onclick = () => {
-      const arr = QI.opt[b.dataset.pickG], id = b.dataset.pickId, i = arr.indexOf(id);
-      if (i >= 0) arr.splice(i, 1); else arr.push(id);
-      renderQuick();
-    }));
-    $$('[data-qchoose]').forEach((tr) => (tr.onclick = () => { if (!qiEditable()) return; QI.opt.chosen = tr.dataset.qchoose; renderQuick(); }));
-    if ($('#qi-unchoose')) $('#qi-unchoose').onclick = () => { QI.opt.chosen = null; renderQuick(); };
+    $$('[data-orow]').forEach((el) => {
+      const [k, i, f] = el.dataset.orow.split('.'), r = qiCurOpt().rows[k][+i];
+      if (f === 'id') el.onchange = () => { r.id = el.value; renderQuick(); };
+      else el.oninput = () => { r.qty = el.value === '' ? '' : el.value; el.classList.remove('auto', 'miss'); refresh(); };
+    });
+    $$('[data-oadd]').forEach((bt) => (bt.onclick = () => { qiAddRow(qiCurOpt(), bt.dataset.oadd); renderQuick(); }));
+    $$('[data-odel]').forEach((bt) => (bt.onclick = () => { const [k, i] = bt.dataset.odel.split('.'); qiCurOpt().rows[k].splice(+i, 1); renderQuick(); }));
+    $$('[data-otab]').forEach((bt) => (bt.onclick = () => { QI.cur = +bt.dataset.otab; renderQuick(); }));
+    if ($('#o-copy')) $('#o-copy').onclick = () => { const o = qiCurOpt(); QI.opts.list.push({ key: optKey(), rows: JSON.parse(JSON.stringify(o.rows)) }); QI.cur = QI.opts.list.length - 1; QI.opts.chosen = null; renderQuick(); };
+    if ($('#o-del')) $('#o-del').onclick = () => { const o = qiCurOpt(); QI.opts.list.splice(QI.cur, 1); if (QI.opts.chosen === o.key) QI.opts.chosen = null; QI.cur = Math.max(0, QI.cur - 1); renderQuick(); };
+    if ($('#o-choose')) $('#o-choose').onclick = () => { QI.opts.chosen = qiCurOpt().key; renderQuick(); };
+    $$('[data-qkind]').forEach((bt) => (bt.onclick = () => { QI.kind = bt.dataset.qkind; renderQuick(); }));
     $$('[data-ql]').forEach((el) => {
       const [i, f] = el.dataset.ql.split('.'); const l = QI.extras[+i];
       if (el.tagName === 'SELECT') { el.onchange = () => { l.unit = el.value; if (l.unit === 'م²' && l.qty === '') l.linked = true; renderQuick(); }; return; }
       el.oninput = () => {
         l[f] = el.value;
-        if (f === 'desc') { const it = sug.find((c) => c.desc === el.value); if (it && l.price === '') { l.unit = it.unit; l.price = it.price == null ? '' : it.price; l.linked = it.unit === 'م²'; renderQuick(); const n = $(`[data-ql="${i}.desc"]`); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } return; } }
+        if (f === 'desc') {
+          const it = sug.find((c) => c.desc === el.value);
+          if (it && l.price === '') { l.unit = it.unit; l.price = it.price == null ? '' : it.price; l.linked = it.unit === 'م²'; }
+          if (+i === QI.extras.length - 1 && el.value) QI.extras.push(qiRow());
+          if (it || +i === QI.extras.length - 2) { renderQuick(); const n = $(`[data-ql="${i}.${it ? 'qty' : 'desc'}"]`); if (n) { n.focus(); if (!it) n.setSelectionRange(n.value.length, n.value.length); } return; }
+        }
         refresh();
       };
-      el.onkeydown = (e) => {
-        if (e.key !== 'Enter') return; e.preventDefault();
-        if (+i === QI.extras.length - 1) { QI.extras.push(qiRow()); renderQuick(); }
-        const n = $(`[data-ql="${+i + 1}.${f}"]`) || $(`[data-ql="${+i + 1}.desc"]`); if (n) n.focus();
-      };
+      el.onkeydown = (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const n = $(`[data-ql="${+i + 1}.desc"]`); if (n) n.focus(); };
     });
-    $$('[data-qunlink]').forEach((b) => (b.onclick = () => { const l = QI.extras[+b.dataset.qunlink]; l.linked = false; l.qty = QI.area || ''; renderQuick(); }));
-    $$('[data-qrelink]').forEach((b) => (b.onclick = () => { const l = QI.extras[+b.dataset.qrelink]; l.linked = true; l.qty = ''; renderQuick(); }));
-    $$('[data-qdelrow]').forEach((b) => (b.onclick = () => { QI.extras.splice(+b.dataset.qdelrow, 1); if (!QI.extras.length) QI.extras.push(qiRow()); renderQuick(); }));
-    if ($('#qi-addrow')) $('#qi-addrow').onclick = () => { QI.extras.push(qiRow()); renderQuick(); const n = $(`[data-ql="${QI.extras.length - 1}.desc"]`); if (n) n.focus(); };
-    if ($('#qi-save')) $('#qi-save').onclick = () => {
-      const combos = qiCombos(), ch = qiChosen(combos);
-      const needArea = combos.some((c) => c.productId || c.glassId) || QI.extras.some((l) => l.desc && l.unit === 'م²' && l.linked);
-      if (needArea && !(Number(QI.area) > 0)) { toast('اكتب إجمالي الأمتار أولًا', true); $('#qi-area').focus(); return; }
-      if (ch && ch.missing.length) { toast('بنود بلا سعر في الخيار المحدد: ' + ch.missing.join('، ') + '. حدد أسعارها أولًا.', true); return; }
-      const payload = Object.assign({}, QI, {
-        lines: ch ? ch.lines.map((l) => ({ desc: l.desc, qty: l.qty, unit: l.unit, price: l.price })) : [],
-        options: combos.length ? Object.assign({}, QI.opt, { chosen: ch ? ch.key : null, list: combos.map((c) => ({ key: c.key, productId: c.productId, packageId: c.packageId, glassId: c.glassId, label: c.label, total: c.total })) }) : null,
-        extras: QI.extras, priceOverrides: QI.prices,
-      });
-      const r = api('qinv.save', { invoice: payload });
-      if (r) { history.replaceState(null, '', '#/quick/' + r.id); toast((ch ? 'حُفظت الفاتورة ' : 'حُفظ العرض ') + r.no + ((r.stockMoves || []).length ? ' — خُصم من المخزن: ' + r.stockMoves.map((m) => `${m.name} ${m.qty}`).join('، ') : '')); pageQuick(r.id); }
-    };
+    $$('[data-qunlink]').forEach((bt) => (bt.onclick = () => { const l = QI.extras[+bt.dataset.qunlink]; l.linked = false; l.qty = QI.area || ''; renderQuick(); }));
+    $$('[data-qrelink]').forEach((bt) => (bt.onclick = () => { const l = QI.extras[+bt.dataset.qrelink]; l.linked = true; l.qty = ''; renderQuick(); }));
+    $$('[data-qdelrow]').forEach((bt) => (bt.onclick = () => { QI.extras.splice(+bt.dataset.qdelrow, 1); if (!QI.extras.some((l) => !l.desc)) QI.extras.push(qiRow()); renderQuick(); }));
+    if ($('#qi-save')) $('#qi-save').onclick = qiSave;
     refresh();
-    if ($('#qi-voice')) $('#qi-voice').onclick = voiceModal;
-    if (sessionStorage.getItem('alemad.voice.open') && $('#qi-voice')) { sessionStorage.removeItem('alemad.voice.open'); voiceModal(); }
+    if ($('#qi-voice')) $('#qi-voice').onclick = () => voiceStart();
+    if (sessionStorage.getItem('alemad.voice.open') && qiEditable()) { sessionStorage.removeItem('alemad.voice.open'); voiceStart(); }
+  }
+  function qiSave() {
+    const L = QI.opts.list, B = L.map(qiBuild), ch = qiChosen(), bc = ch ? qiBuild(ch) : null;
+    const needArea = L.some((o) => ['m', 'g'].some((k) => o.rows[k].length)) || QI.extras.some((l) => l.desc && l.unit === 'م²' && l.linked);
+    if (needArea && !(Number(QI.area) > 0) && L.some((o) => SECS.some(([k]) => o.rows[k].some((r) => r.qty === '' || r.qty == null)))) { toast('اكتب إجمالي الأمتار أولًا', true); $('#qi-area').focus(); return; }
+    if (bc && bc.needQty.length) { toast('اكتب العدد: ' + bc.needQty.join('، '), true); return; }
+    if (bc && bc.missing.length) { toast('اكتب السعر: ' + bc.missing.join('، '), true); return; }
+    const payload = Object.assign({}, QI, {
+      lines: bc ? bc.lines.map((l) => ({ desc: l.desc, qty: l.qty, unit: l.unit, price: l.price })) : [],
+      options: { chosen: ch ? ch.key : null, list: L.map((o, i) => ({ key: o.key, label: B[i].label, total: B[i].total, rows: o.rows })) },
+      extras: QI.extras.filter((l) => l.desc), priceOverrides: QI.prices,
+    });
+    const r = api('qinv.save', { invoice: payload });
+    if (r) { voiceStop(); history.replaceState(null, '', '#/quick/' + r.id); toast((ch ? 'حُفظت الفاتورة ' : 'حُفظ العرض ') + r.no + ((r.stockMoves || []).length ? ' — خُصم من المخزن: ' + r.stockMoves.map((m) => `${m.name} ${m.qty}`).join('، ') : '')); pageQuick(r.id); }
   }
 
-  // ---------- التلقين الصوتي داخل الفاتورة السريعة: يفهم الجملة ويعرضها للمراجعة، ولا يحفظ إلا بعد «اعتماد» ثم «حفظ» ----------
-  const VOICE_LANGS = [['ar-LY', 'ليبيا'], ['ar-SA', 'الفصحى / السعودية'], ['ar-EG', 'مصر'], ['ar-TN', 'تونس'], ['ar-DZ', 'الجزائر']];
-  function voiceParse(text) {
-    return C.parseVoiceInvoice(text, { qp: qpEff(), items: qiSuggestions(), customers: CUSTS || api('customers.list', {}, { silent: true }) || [] });
+  // ---------- التلقين الصوتي حقلًا حقلًا: يتنقل بين حقول الفاتورة ويعبّئها أمامك ----------
+  const VSTEPS = [
+    ['to', 'العميل', 'قل اسم العميل', '#qi-to'], ['phone', 'الهاتف', 'قل الرقم، أو «فاضي»', '[data-qi="phone"]'], ['date', 'التاريخ', '«اليوم» أو «أمس» أو اليوم والشهر', '[data-qi="date"]'],
+    ['kind', 'النوع', 'مبدئية أو نهائية', '.qi-kind'], ['area', 'إجمالي الأمتار', 'مثلًا: أربعين فاصلة خمسة', '#qi-area'],
+    ['m', 'المادة', 'مثلًا: PVC أبيض أربعين متر، ألمنيوم الباقي', '[data-sec="m"]'], ['a', 'الإكسسوار', 'مثلًا: عادي عشرة أبواب، روتو عشرين', '[data-sec="a"]'],
+    ['g', 'الزجاج', 'مثلًا: دبل ديكور أربعين متر، أو «بلا»', '[data-sec="g"]'], ['x', 'البنود', 'مثلًا: بند مسطح، بند تركيب بسعر 500. ثم «خلاص»', '.qi-extras'],
+    ['paid', 'المدفوع', 'المبلغ، أو «لا شيء»', '[data-qi="paid"]'],
+  ];
+  const VJUMP = [[/^(العميل|الزبون)$/, 'to'], [/^(الهاتف|هاتف|التلفون|الرقم|رقم)$/, 'phone'], [/^(التاريخ)$/, 'date'], [/^(النوع|نوع)$/, 'kind'], [/^(الامتار|المساحه|اجمالي)$/, 'area'],
+    [/^(الماده)$/, 'm'], [/^(الاكسسوار|الاكسسوارات|اكسسوار)$/, 'a'], [/^(الزجاج)$/, 'g'], [/^(البنود)$/, 'x'], [/^(المدفوع|العربون|دفع)$/, 'paid']];
+  const VOICE = { on: false, step: 0, rec: null, listening: false, msg: '' };
+  function voiceStart() {
+    if (!QI || !qiEditable()) return;
+    VOICE.on = true; VOICE.step = 0; VOICE.msg = '';
+    if (!$('#vbar')) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const d = document.createElement('div'); d.id = 'vbar'; d.className = 'vbar no-print'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'التلقين الصوتي');
+      d.innerHTML = `${SR ? `<button class="vmic" id="vb-mic" aria-label="الميكروفون">${MIC_SVG}<i></i><i></i></button>` : ''}
+        <div class="vb-main"><div class="vb-step"><b id="vb-label"></b><span id="vb-hint"></span></div>
+          <div class="vb-heard" id="vb-heard" aria-live="polite"></div>
+          <form class="vb-type" id="vb-form"><input id="vb-text" type="text" placeholder="${SR ? 'أو اكتب الإجابة هنا' : 'اكتب الإجابة (متصفحك لا يدعم الصوت)'}" autocomplete="off" aria-label="الإجابة"></form></div>
+        <div class="vb-nav"><button class="btn sm ghost" id="vb-prev">السابق</button><button class="btn sm" id="vb-next">التالي</button><button class="btn sm ghost" id="vb-x" aria-label="إنهاء التلقين">✕</button></div>
+        <div class="vb-dots">${VSTEPS.map((s, i) => `<button data-vstep="${i}">${s[1]}</button>`).join('')}</div>`;
+      document.body.appendChild(d); document.body.classList.add('voicing');
+      $('#vb-form').onsubmit = (e) => { e.preventDefault(); const v = $('#vb-text').value.trim(); $('#vb-text').value = ''; if (v) voiceHandle(v); };
+      $('#vb-prev').onclick = () => voiceGo(VOICE.step - 1);
+      $('#vb-next').onclick = () => voiceGo(VOICE.step + 1);
+      $('#vb-x').onclick = voiceStop;
+      $$('[data-vstep]', d).forEach((bt) => (bt.onclick = () => voiceGo(+bt.dataset.vstep)));
+      if ($('#vb-mic')) $('#vb-mic').onclick = () => (VOICE.listening ? voiceListen(false) : voiceListen(true));
+    }
+    renderQuick(); voiceGo(0);
+    voiceListen(true);
   }
-  function voiceCards(r) {
-    const qp = QP(), none = '<span class="muted">—</span>';
-    const names = (list, ids) => ids.map((id) => esc(nameOf(list, id))).join('، ');
-    const cm = { exact: ['مسجّل', 'ok'], partial: ['تطابق جزئي', 'warn'], new: ['عميل جديد', 'info'] }[r.customerMatch];
-    const card = (t, v, cls) => `<div class="vc ${cls || ''} ${v === none ? 'empty' : ''}"><span>${t}</span><b>${v}</b></div>`;
-    return `<div class="vcs">
-      ${card('العميل', r.to ? `${esc(r.to)} ${cm ? `<span class="badge ${cm[1]}">${cm[0]}</span>` : ''}` : none, 'wide')}
-      ${card('الهاتف', r.phone ? `<bdi class="num">${esc(r.phone)}</bdi>` : none)}
-      ${card('إجمالي الأمتار', r.area != null ? `<bdi class="num">${r.area}</bdi> م²${r.areaFrom === 'dims' ? '<small>من المقاسات</small>' : ''}` : none)}
-      ${card('المادة', r.productIds.length ? names(qp.products, r.productIds) : none)}
-      ${card('الإكسسوار', r.packageIds.length ? names(qp.packages, r.packageIds) : none)}
-      ${card('الزجاج', r.glassIds.length ? names(qp.glasses, r.glassIds) : none)}
-      ${card('المدفوع', r.paid != null ? fmc(r.paid) : none)}
-      ${card('النوع', r.kind ? (r.kind === 'final' ? 'نهائية' : 'مبدئية') : none)}</div>
-      ${r.dims.length ? `<div class="vdims">${r.dims.map((d) => `<span><bdi class="num">${d.w} × ${d.h}</bdi> م${d.count > 1 ? ` × <bdi class="num">${d.count}</bdi>` : ''} = <bdi class="num">${d.area}</bdi> م²</span>`).join('')}</div>` : ''}
-      ${r.extras.length ? `<div class="tw"><table class="vext"><thead><tr><th>البند</th><th class="n">الكمية</th><th>الوحدة</th><th class="n">السعر</th></tr></thead><tbody>
-        ${r.extras.map((e) => `<tr><td>${esc(e.desc)}</td><td class="n">${e.linked ? '<span class="muted small">إجمالي الأمتار</span>' : `<bdi class="num">${e.qty}</bdi>`}</td><td>${esc(e.unit)}</td><td class="n">${e.price === '' ? '<span class="neg small">يُحدَّد</span>' : fm(e.price)}</td></tr>`).join('')}</tbody></table></div>` : ''}
-      ${r.warnings.length ? `<ul class="vwarn">${r.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}`;
+  function voiceStop() {
+    VOICE.on = false; voiceListen(false);
+    const d = $('#vbar'); if (d) d.parentNode.removeChild(d);
+    document.body.classList.remove('voicing');
+    $$('.vfocus').forEach((x) => x.classList.remove('vfocus'));
+    if (QI && $('#qi-save') && location.hash.startsWith('#/quick/')) renderQuick();
   }
-  function qiApplyVoice(r) {
-    if (r.to) QI.to = r.to;
-    if (r.phone) QI.phone = r.phone;
-    if (r.area != null) QI.area = String(r.area);
-    if (r.productIds.length) QI.opt.productIds = r.productIds.slice();
-    if (r.packageIds.length) QI.opt.packageIds = r.packageIds.slice();
-    if (r.glassIds.length) QI.opt.glassIds = r.glassIds.slice();
-    if (r.productIds.length || r.packageIds.length || r.glassIds.length) QI.opt.chosen = null;
-    r.extras.forEach((e) => {
-      const ex = QI.extras.find((l) => l.desc === e.desc);
-      if (ex) { if (e.qty !== '') { ex.qty = e.qty; ex.linked = false; } if (ex.price === '' && e.price !== '') ex.price = e.price; return; }
-      const row = qiRow({ desc: e.desc, qty: e.qty, unit: e.unit, price: e.price, linked: e.linked }), k = QI.extras.findIndex((l) => !l.desc);
-      if (k >= 0) QI.extras[k] = row; else QI.extras.push(row);
-    });
-    if (!QI.extras.some((l) => !l.desc)) QI.extras.push(qiRow());
-    if (r.paid != null) QI.paid = String(r.paid);
-    if (r.kind) QI.kind = r.kind;
-    renderQuick();
-  }
-  function voiceModal() {
+  function voiceListen(on) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let lang = localStorage.getItem('alemad.voice.lang') || 'ar-LY';
-    const m = modal('تلقين الفاتورة بالصوت', `
-      <div class="vtop">
-        ${SR ? `<button class="vmic" id="v-mic" aria-label="ابدأ التلقين">${MIC_SVG}<i></i><i></i></button>` : ''}
-        <div class="vtop-t"><b id="v-state">${SR ? 'اضغط الميكروفون وتكلّم' : 'متصفحك لا يدعم التعرف على الصوت'}</b>
-          <span class="small muted">${SR ? 'قل مثلًا: «للزبون أحمد علي، نافذة PVC مترين في متر ونص عدد اثنين، مقبض روتو أربعة، دفع مئتين، نهائية»' : 'استخدم Chrome أو Safari أو Edge، أو اكتب الجملة بالأسفل (أو بميكروفون لوحة المفاتيح في الهاتف).'}</span>
-          ${SR ? `<label class="vlang small">اللهجة <select id="v-lang">${VOICE_LANGS.map(([k, t]) => `<option value="${k}" ${k === lang ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}</div>
-      </div>
-      <label class="f">ما قيل (تقدر تعدّله أو تكتبه)<textarea id="v-text" rows="3" placeholder="للزبون … نافذة … مترين في متر ونص … دفع …"></textarea></label>
-      <div class="vlive small" id="v-live" aria-live="polite"></div>
-      <div id="v-out" class="vout"></div>`,
-      '<button class="btn primary" id="v-apply" disabled>اعتماد في الفاتورة</button>', 'md voice');
-    const ta = $('#v-text', m.bg), out = $('#v-out', m.bg), ap = $('#v-apply', m.bg), live = $('#v-live', m.bg), st = $('#v-state', m.bg), mic = $('#v-mic', m.bg);
-    let R = null, rec = null, on = false;
-    const update = () => {
-      const t = ta.value.trim();
-      R = t ? voiceParse(t) : null;
-      const any = R && (R.to || R.phone || R.area != null || R.productIds.length || R.packageIds.length || R.glassIds.length || R.extras.length || R.paid != null || R.kind);
-      out.innerHTML = R ? (any ? voiceCards(R) : '<p class="small muted">لم أفهم بيانات فاتورة من هذه الجملة بعد.</p>') : '';
-      ap.disabled = !any;
+    if (!on || !SR) { VOICE.listening = false; if (VOICE.rec) { VOICE.rec.onend = null; try { VOICE.rec.abort(); } catch (e) {} VOICE.rec = null; } voicePaint(); return; }
+    const rec = new SR(); VOICE.rec = rec; VOICE.listening = true;
+    rec.lang = lsGet('alemad.voice.lang') || 'ar-SA'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = (e) => {
+      let mid = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) voiceHandle(t); else mid += t; }
+      const h = $('#vb-heard'); if (h && mid) h.textContent = mid;
     };
-    ta.oninput = update;
-    const setOn = (v, msg) => { on = v; if (mic) { mic.classList.toggle('on', v); mic.setAttribute('aria-label', v ? 'إيقاف التلقين' : 'ابدأ التلقين'); } st.textContent = msg || (v ? 'أسمعك… تكلّم الآن' : 'اضغط الميكروفون وتكلّم'); };
-    const start = () => {
-      rec = new SR(); rec.lang = lang; rec.continuous = true; rec.interimResults = true;
-      rec.onresult = (e) => {
-        let fin = '', mid = '';
-        for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t + ' '; else mid += t; }
-        if (fin) { ta.value = (ta.value.trim() + ' ' + fin).trim(); update(); }
-        live.textContent = mid;
-      };
-      rec.onerror = (e) => {
-        if (e.error === 'language-not-supported' && lang !== 'ar-SA') { lang = 'ar-SA'; const s = $('#v-lang', m.bg); if (s) s.value = lang; toast('هذه اللهجة غير مدعومة في متصفحك، استُخدمت الفصحى'); try { rec.onend = null; rec.abort(); } catch (x) {} start(); return; }
-        const msg = { 'not-allowed': 'لم يُسمح باستخدام الميكروفون. اسمح به من إعدادات المتصفح ثم أعد المحاولة.', 'service-not-allowed': 'لم يُسمح باستخدام الميكروفون في هذه الصفحة.', 'no-speech': 'لم أسمع كلامًا، اضغط وأعد المحاولة.', 'audio-capture': 'لا يوجد ميكروفون متصل.', network: 'التعرف على الصوت يحتاج اتصالًا بالإنترنت.' }[e.error];
-        setOn(false, msg || 'توقف التلقين: ' + e.error);
-      };
-      rec.onend = () => { live.textContent = ''; if (on) setOn(false, ta.value.trim() ? 'راجع ما فُهم ثم اضغط «اعتماد»' : undefined); };
-      try { rec.start(); setOn(true); } catch (x) { setOn(false, 'تعذّر تشغيل الميكروفون'); }
+    rec.onerror = (e) => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      VOICE.listening = false; VOICE.msg = { 'not-allowed': 'اسمح للمتصفح باستخدام الميكروفون ثم اضغط عليه', 'service-not-allowed': 'الميكروفون غير مسموح في هذه الصفحة', 'audio-capture': 'لا يوجد ميكروفون', network: 'التعرف على الصوت يحتاج إنترنت', 'language-not-supported': 'اللغة غير مدعومة في هذا المتصفح' }[e.error] || 'توقف الميكروفون';
+      voicePaint();
     };
-    const stop = () => { on = false; if (rec) try { rec.stop(); } catch (x) {} setOn(false, ta.value.trim() ? 'راجع ما فُهم ثم اضغط «اعتماد»' : undefined); };
-    if (mic) mic.onclick = () => (on ? stop() : start());
-    const ls = $('#v-lang', m.bg); if (ls) ls.onchange = () => { lang = ls.value; localStorage.setItem('alemad.voice.lang', lang); if (on) { stop(); start(); } };
-    const close0 = m.close; m.close = () => { on = false; if (rec) try { rec.abort(); } catch (x) {} close0(); };
-    $$('[data-mx]', m.bg).forEach((b) => (b.onclick = m.close));
-    ap.onclick = () => { if (!R) return; const r = R; m.close(); qiApplyVoice(r); toast('أُدخلت البيانات في الفاتورة. راجعها ثم احفظ.'); };
-    if (SR) start(); else ta.focus();
+    rec.onend = () => { if (VOICE.on && VOICE.listening && VOICE.rec === rec) { try { rec.start(); } catch (x) { VOICE.listening = false; voicePaint(); } } };
+    try { rec.start(); } catch (x) { VOICE.listening = false; }
+    voicePaint();
+  }
+  function voiceGo(i) {
+    if (i >= VSTEPS.length) { VOICE.msg = 'انتهت الحقول. راجع الفاتورة ثم قل «احفظ» أو اضغط حفظ.'; VOICE.step = VSTEPS.length - 1; voicePaint(); return; }
+    VOICE.step = Math.max(0, i);
+    // حقل غير موجود الآن (المدفوع قبل اعتماد خيار) يُتخطى
+    if (!$(VSTEPS[VOICE.step][3]) && VOICE.step < VSTEPS.length - 1) return voiceGo(VOICE.step + 1);
+    voicePaint(); voiceMark(true);
+  }
+  function voicePaint() {
+    const d = $('#vbar'); if (!d) return;
+    const s = VSTEPS[VOICE.step];
+    $('#vb-label').textContent = s[1]; $('#vb-hint').textContent = VOICE.msg || s[2];
+    const mic = $('#vb-mic'); if (mic) mic.classList.toggle('on', VOICE.listening);
+    $$('[data-vstep]', d).forEach((bt, i) => { bt.classList.toggle('on', i === VOICE.step); bt.classList.toggle('done', i < VOICE.step); });
+  }
+  function voiceMark(scroll) {
+    $$('.vfocus').forEach((x) => x.classList.remove('vfocus'));
+    if (!VOICE.on) return;
+    const el = $(VSTEPS[VOICE.step][3]); if (!el) return;
+    const box = el.closest('.qs, .card, label') || el; box.classList.add('vfocus');
+    if (scroll) box.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
+  }
+  function voiceHandle(text) {
+    if (!VOICE.on || !QI) return;
+    const h = $('#vb-heard'); if (h) h.textContent = '«' + text.trim() + '»';
+    let S = C.arNorm(text).replace(/[.،,!?؟]+/g, ' ').replace(/\s+/g, ' ').trim();
+    VOICE.msg = '';
+    if (/^(التالي|تخطي|بعده|اللي بعده)$/.test(S)) return voiceGo(VOICE.step + 1);
+    if (/^(السابق|رجوع|ارجع)$/.test(S)) return voiceGo(VOICE.step - 1);
+    if (/^(توقف|ايقاف|وقف|انهاء التلقين)$/.test(S)) return voiceStop();
+    if (/^(احفظ|حفظ|احفظ الفاتوره)$/.test(S)) { const b = $('#qi-save'); if (b) b.click(); return; }
+    if (/^(خيار جديد|خيار بديل|خيار ثاني|خيار اخر|خيار ثالث)$/.test(S)) { const o = qiCurOpt(); QI.opts.list.push({ key: optKey(), rows: JSON.parse(JSON.stringify(o.rows)) }); QI.cur = QI.opts.list.length - 1; QI.opts.chosen = null; renderQuick(); return voiceGo(VSTEPS.findIndex((x) => x[0] === 'm')); }
+    const step = VSTEPS[VOICE.step][0];
+    if (/^(خلاص|انتهينا|كفايه|تم)$/.test(S)) return step === 'x' ? voiceGo(VOICE.step + 1) : voiceGo(VSTEPS.length);
+    // البدء باسم حقل ينقل إليه: «الهاتف 091...»
+    const w = S.split(' ')[0], j = VJUMP.find(([re]) => re.test(w));
+    let raw = text.trim();
+    if (j && j[1] !== step) { VOICE.step = VSTEPS.findIndex((x) => x[0] === j[1]); raw = raw.split(/\s+/).slice(1).join(' '); voicePaint(); voiceMark(true); if (!raw) return; }
+    else if (j && j[1] === step && step !== 'x') raw = raw.split(/\s+/).slice(1).join(' ') || raw;
+    const st = VSTEPS[VOICE.step][0];
+    const r = C.voiceField(st, raw, { qp: qpEff(), items: qiSuggestions(), customers: CUSTS || [], today: new Date().toISOString().slice(0, 10) });
+    const o = qiCurOpt(), nS = C.arNorm(raw);
+    let ok = true, stay = false;
+    if (st === 'to') { if (!r.to) ok = false; else { QI.to = r.to; if (r.phone) QI.phone = r.phone; } }
+    else if (st === 'phone') { if (!('phone' in r)) ok = false; else QI.phone = r.phone; }
+    else if (st === 'date') QI.date = r.date;
+    else if (st === 'kind') { if (!r.kind) ok = false; else QI.kind = r.kind; }
+    else if (st === 'area') { if (!('area' in r)) ok = false; else QI.area = String(r.area); }
+    else if (st === 'paid') { if (!('paid' in r)) ok = false; else QI.paid = String(r.paid); }
+    else if (st === 'm' || st === 'a' || st === 'g') {
+      if (/^(بلا|بدون|لا|ما فيش|مافيش|لا يوجد)( |$)/.test(nS) && !r.rows.length) o.rows[st] = [];
+      else if (!r.rows.length) ok = false;
+      else o.rows[st] = r.rows;
+    } else if (st === 'x') {
+      if (!r.rows.length) ok = false;
+      else { r.rows.forEach((x) => { const row = qiRow({ desc: x.desc, qty: x.qty, unit: x.unit, price: x.price, linked: x.unit === 'م²' && x.qty === '' }); const k = QI.extras.findIndex((l) => !l.desc); if (k >= 0) QI.extras[k] = row; else QI.extras.push(row); }); QI.extras.push(qiRow()); stay = true; }
+    }
+    if (!ok) { VOICE.msg = 'لم أفهم، أعد ' + VSTEPS[VOICE.step][1]; voicePaint(); return; }
+    renderQuick();
+    if (st === 'to' && r.phone) return voiceGo(VSTEPS.findIndex((x) => x[0] === 'date'));
+    if (stay) { VOICE.msg = 'أُضيف. بند آخر، أو «خلاص»'; voicePaint(); voiceMark(true); return; }
+    voiceGo(VOICE.step + 1);
   }
 
   // ---------- أسعار الفاتورة السريعة: المنتجات، باقات الإكسسوارات، الزجاج، البنود الإضافية ----------
@@ -6259,32 +6360,33 @@ var qrcode = function() {
     const mp = can('prices.manage'), dis = mp ? '' : 'disabled';
     const pv = (v) => (v == null ? '' : v);
     const rows = (key, cols) => QPE[key].map((x, i) => `<tr>${cols.map(([f, ph, type]) => `<td><input type="${type || 'text'}" ${type === 'number' ? 'min="0" step="0.001"' : ''} data-qpe="${key}.${i}.${f}" value="${esc(pv(x[f]))}" placeholder="${esc(ph)}" ${dis}></td>`).join('')}<td>${mp ? `<button class="btn sm ghost" data-qpdel="${key}.${i}" aria-label="حذف">✕</button>` : ''}</td></tr>`).join('');
-    $('#main').innerHTML = `<div class="page-head"><h1>أسعار الفاتورة السريعة</h1><span class="muted small">هذه الأسعار تبني خيارات الفاتورة السريعة: المادة والإكسسوار والزجاج كلها بسعر المتر المربع.</span>
+    const unitSel = (i) => `<td><select data-qpu="${i}" ${dis}><option value="م²" ${QPE.packages[i].unit !== 'قطعة' ? 'selected' : ''}>للمتر المربع</option><option value="قطعة" ${QPE.packages[i].unit === 'قطعة' ? 'selected' : ''}>للقطعة (باب / نافذة)</option></select></td>`;
+    $('#main').innerHTML = `<div class="page-head"><h1>أسعار المتر</h1>
         <div class="actions">${mp ? '<button class="btn primary" id="qp-save">حفظ الأسعار</button>' : ''}</div></div>
-      ${!mp ? '<div class="demo-banner">عرض فقط: تعديل الأسعار لمن يملك صلاحية «تحديد الأسعار».</div>' : ''}
       <div class="qp-grid">
-        <section class="card"><h2>المادة <span class="muted small">(سعر المتر المربع)</span></h2>
-          <div class="tw"><table class="qp-t"><thead><tr><th>المادة</th><th>سعر م²</th><th></th></tr></thead><tbody>${rows('products', [['name', 'PVC أبيض كومبن'], ['price', '—', 'number']])}</tbody></table></div>
+        <section class="card"><h2>المادة</h2>
+          <div class="tw"><table class="qp-t"><thead><tr><th>المادة</th><th>سعر المتر</th><th></th></tr></thead><tbody>${rows('products', [['name', 'PVC أبيض'], ['price', '—', 'number']])}</tbody></table></div>
           ${mp ? '<button class="btn sm" data-qpadd="products">+ مادة</button>' : ''}</section>
-        <section class="card"><h2>الزجاج <span class="muted small">(سعر المتر المربع)</span></h2>
-          <div class="tw"><table class="qp-t"><thead><tr><th>الزجاج</th><th>سعر م²</th><th></th></tr></thead><tbody>${rows('glasses', [['name', 'زجاج دبل'], ['price', '—', 'number']])}</tbody></table></div>
+        <section class="card"><h2>الزجاج</h2>
+          <div class="tw"><table class="qp-t"><thead><tr><th>الزجاج</th><th>سعر المتر</th><th></th></tr></thead><tbody>${rows('glasses', [['name', 'زجاج دبل'], ['price', '—', 'number']])}</tbody></table></div>
           ${mp ? '<button class="btn sm" data-qpadd="glasses">+ زجاج</button>' : ''}</section>
       </div>
-      <section class="card"><h2>الإكسسوار <span class="muted small">(سعر المتر المربع لكل باقة)</span></h2>
-        <div class="tw"><table class="qp-t"><thead><tr><th>الباقة</th><th>سعر م²</th><th></th></tr></thead><tbody>${rows('packages', [['name', 'روتو'], ['price', '—', 'number']])}</tbody></table></div>
-        ${mp ? '<button class="btn sm" data-qpadd="packages">+ باقة</button>' : ''}</section>
-      <section class="card"><h2>بنود إضافية تلقائية</h2><p class="small muted" style="margin-top:0">تظهر في كل فاتورة سريعة جديدة، مثل المسطح أو التركيب. يمكن حذفها من الفاتورة.</p>
-        <div class="tw"><table class="qp-t"><thead><tr><th>البند</th><th>الوحدة</th><th>السعر</th><th></th></tr></thead><tbody>${rows('extras', [['name', 'مسطح + زجاج حليبي'], ['unit', 'م²'], ['price', '—', 'number']])}</tbody></table></div>
+      <section class="card"><h2>الإكسسوار</h2>
+        <div class="tw"><table class="qp-t"><thead><tr><th>الإكسسوار</th><th>السعر</th><th>يُحسب</th><th></th></tr></thead><tbody>${QPE.packages.map((x, i) => `<tr><td><input type="text" data-qpe="packages.${i}.name" value="${esc(x.name || '')}" placeholder="روتو" ${dis}></td><td><input type="number" min="0" step="0.001" data-qpe="packages.${i}.price" value="${esc(pv(x.price))}" placeholder="—" ${dis}></td>${unitSel(i)}<td>${mp ? `<button class="btn sm ghost" data-qpdel="packages.${i}" aria-label="حذف">✕</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+        ${mp ? '<button class="btn sm" data-qpadd="packages">+ إكسسوار</button>' : ''}</section>
+      <section class="card"><h2>بنود تظهر في كل فاتورة جديدة</h2>
+        <div class="tw"><table class="qp-t"><thead><tr><th>البند</th><th>الوحدة</th><th>السعر</th><th></th></tr></thead><tbody>${rows('extras', [['name', 'مسطح'], ['unit', 'م²'], ['price', '—', 'number']])}</tbody></table></div>
         ${mp ? '<button class="btn sm" data-qpadd="extras">+ بند</button>' : ''}</section>`;
+    $$('[data-qpu]').forEach((el) => (el.onchange = () => { QPE.packages[+el.dataset.qpu].unit = el.value; }));
     $$('[data-qpe]').forEach((el) => (el.oninput = () => { const [k, i, f] = el.dataset.qpe.split('.'); QPE[k][+i][f] = el.value; }));
     $$('[data-qpdel]').forEach((b) => (b.onclick = () => { const [k, i] = b.dataset.qpdel.split('.'); QPE[k].splice(+i, 1); renderQuickPrices(); }));
     $$('[data-qpadd]').forEach((b) => (b.onclick = () => {
       const k = b.dataset.qpadd, idn = (p) => p + '-' + Math.random().toString(36).slice(2, 7);
-      if (k === 'products' || k === 'glasses' || k === 'packages') QPE[k].push({ id: idn(k === 'products' ? 'qp' : k === 'packages' ? 'pk' : 'qg'), name: '', price: null });
+      if (k === 'products' || k === 'glasses' || k === 'packages') QPE[k].push(Object.assign({ id: idn(k === 'products' ? 'qp' : k === 'packages' ? 'pk' : 'qg'), name: '', price: null }, k === 'packages' ? { unit: 'م²' } : {}));
       else if (k === 'extras') QPE.extras.push({ id: idn('qx'), name: '', unit: 'قطعة', price: null });
       renderQuickPrices();
     }));
-    if ($('#qp-save')) $('#qp-save').onclick = () => { const r = api('quickpricing.set', { quickPricing: QPE }); if (r) { CAT = api('catalog.get'); toast('حُفظت أسعار الفاتورة السريعة'); pageQuickPrices(); } };
+    if ($('#qp-save')) $('#qp-save').onclick = () => { const r = api('quickpricing.set', { quickPricing: QPE }); if (r) { CAT = api('catalog.get'); toast('حُفظت الأسعار'); pageQuickPrices(); } };
   }
 
   // ---------- القواعد العامة: يحددها المالك وتنطبق على الحساب، والمكتوبة منها تُطبع في الفاتورة إن أراد ----------
@@ -6350,7 +6452,10 @@ var qrcode = function() {
     const b = $('#brand'); if (!b) return;
     b.innerHTML = `${st.sysLogo ? `<img class="brand-logo" src="${st.sysLogo}" alt="">` : `<div class="brand-mark">${esc((st.sysName || 'العماد').trim().replace(/^ال/, '').charAt(0) || 'ع')}</div>`}<div>${esc(st.sysName || 'العماد')}<small>${esc(st.sysTagline || 'منظومة المبيعات وإدارة الفواتير')}</small></div>`;
     const tn = $('#top-new'); if (tn) tn.classList.toggle('hidden', !can('quote.edit'));
-    const tv = $('#top-voice'); if (tv) { tv.classList.toggle('hidden', !can('quote.edit')); tv.onclick = () => { sessionStorage.setItem('alemad.voice.open', '1'); if (location.hash === '#/quick/new') route(); }; }
+    const tv = $('#top-voice'); if (tv) { tv.classList.toggle('hidden', !can('quote.edit')); tv.onclick = (e) => {
+      // داخل فاتورة مفتوحة: يبدأ التلقين عليها دون أن يفتح فاتورة جديدة
+      if (/^#\/quick\/./.test(location.hash) && QI && $('#qi-save')) { e.preventDefault(); if (!VOICE.on) voiceStart(); return; }
+      sessionStorage.setItem('alemad.voice.open', '1'); if (location.hash === '#/quick/new') route(); }; }
   }
   function readImage(file, maxPx, cb) {
     const rd = new FileReader();
@@ -6498,7 +6603,7 @@ var qrcode = function() {
     const list = api('products.list') || []; PRODS = list;
     const mc = can('catalog.manage'), pm = can('prices.manage');
     const money = (v) => (v == null ? '<span class="muted">—</span>' : fmc(v));
-    $('#main').innerHTML = `<div class="page-head"><h1>إدارة المنتجات والمخزن</h1>
+    $('#main').innerHTML = `<div class="page-head"><h1>المنتجات والمخزن</h1>
         <div class="actions"><button class="btn" id="pr-tpl">تحميل نموذج إكسل</button>${list.length ? '<button class="btn" id="pr-exp">تصدير إلى إكسل</button>' : ''}${mc ? '<label class="btn" for="pr-file">استيراد من إكسل</label><input type="file" id="pr-file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" class="hidden"><button class="btn primary" id="pr-new">+ إضافة منتج جديد</button>' : ''}</div></div>
       <div class="kpis k4">
         <div class="kpi"><span>الأصناف</span><b class="num">${list.length}</b></div>
@@ -6729,7 +6834,7 @@ var qrcode = function() {
     const ed = can('quote.edit'), rc = can('payment.record');
     const kpi = (t, v, ic, tone) => `<div class="kpi hk ${tone}"><i aria-hidden="true">${ic}</i><span>${t}</span><b>${v}</b></div>`;
     $('#main').innerHTML = `<div class="page-head"><h1>الرئيسية والإحصائيات</h1>
-        <div class="actions">${rc ? '<button class="btn" id="h-rv">سند قبض</button>' : ''}${ed ? '<button class="btn" id="h-cu">إضافة عميل</button><a class="btn primary" href="#/quick/new">فاتورة سريعة جديدة</a>' : ''}</div></div>
+        <div class="actions">${rc ? '<button class="btn" id="h-rv">سند قبض</button>' : ''}${ed ? '<button class="btn" id="h-cu">إضافة عميل</button>' : ''}</div></div>
       <div class="kpis k4">
         ${kpi('مبيعات اليوم', fmc(d.today), icon('clock'), 't1')}${kpi('مبيعات الشهر الحالي', fmc(d.month), icon('cal'), 't2')}
         ${kpi('إجمالي الفواتير الصادرة', `<span class="num">${d.invoices}</span>`, icon('invoices'), 't3')}${kpi('عدد العملاء المسجلين', `<span class="num">${d.customers}</span>`, icon('customers'), 't4')}
@@ -6890,16 +6995,6 @@ var qrcode = function() {
   }
 
   // ---------- الفواتير ----------
-  function pageInvoices() {
-    const invs = api('invoices.list') || [];
-    $('#main').innerHTML = `<div class="page-head"><h1>الفواتير</h1><div class="actions">${can('quote.edit') ? '<a class="btn primary" href="#/quote/new">فاتورة جديدة</a>' : ''}</div></div>
-      <div class="card">${invs.length ? `<div class="tw"><table><thead><tr><th>الرقم</th><th>العميل</th><th>المشروع</th><th>التاريخ</th><th class="n">الإجمالي</th><th class="n">المدفوع</th><th class="n">المتبقي</th><th>الحالة</th></tr></thead>
-      <tbody>${invs.slice().reverse().map((i) => `<tr class="click" data-href="#/invoice/${i.id}"><td><b>${esc(i.no)}</b></td><td>${esc(i.customer && i.customer.name)}</td><td>${esc(i.project)}</td><td class="num">${esc(i.date)}</td>
-        <td class="n">${fmc(i.grand)}</td><td class="n">${fm(i.paid)}</td><td class="n">${fm(i.remaining)}</td>
-        <td>${i.remaining <= 0 ? '<span class="badge ok">مدفوعة</span>' : i.paid > 0 ? '<span class="badge warn">مدفوعة جزئيًا</span>' : '<span class="badge bad">غير مدفوعة</span>'}</td></tr>`).join('')}</tbody></table></div>`
-      : '<div class="empty">لا توجد فواتير. تصدر الفاتورة من عرض معتمد.</div>'}</div>`;
-    bindRows();
-  }
   function pageInvoice(id) {
     const inv = api('invoice.get', { id }); if (!inv) return;
     const b = inv.balance;
@@ -6998,7 +7093,7 @@ var qrcode = function() {
     const companiesP = CAT.companies.filter((c) => c.kind === 'profiles');
     const anyDemo = CAT.prices.some((p) => p.demo) || CAT.accessories.some((a) => a.demo) || CAT.settings.shutterPriceDemo;
     $('#main').innerHTML = `
-      <div class="page-head"><h1>الكتالوج والأسعار</h1><div class="actions">${mp ? '<button class="btn primary" id="pm-open">تحديث الأسعار</button>' : ''}${can('users.manage') ? '<button class="btn danger" id="reset">إعادة بيانات التجربة</button>' : ''}</div></div>
+      <div class="page-head"><h1>كتالوج الفتحات</h1><div class="actions">${mp ? '<button class="btn primary" id="pm-open">تحديث الأسعار</button>' : ''}${can('users.manage') ? '<button class="btn danger" id="reset">إعادة بيانات التجربة</button>' : ''}</div></div>
       ${anyDemo ? '<div class="demo-banner">الأسعار المعلّمة «تجريبي» افتراضية للتجربة فقط. يحددها المالك هنا، وتختفي العلامة عند حفظ السعر.</div>' : ''}
       ${!mc && !mp ? '<div class="demo-banner">عرض فقط: التعديل لمن يملك صلاحية الكتالوج أو الأسعار.</div>' : ''}
       <div class="card"><h2>الإعدادات العامة</h2>

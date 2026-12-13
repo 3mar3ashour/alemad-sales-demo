@@ -6163,7 +6163,7 @@ var qrcode = function() {
     if (id === 'new' || id.startsWith('new-')) {
       if (!can('quote.edit')) { $('#main').innerHTML = '<div class="card empty">لا تملك صلاحية إنشاء الفواتير.</div>'; return; }
       QI = { id: null, no: '', to: '', phone: '', date: today, kind: 'draft', area: '', pieces: [], paid: '', notes: '', glassNote: '', prices: {}, opts: { list: [qiNewOpt()], chosen: null }, cur: 0,
-        extras: qp.extras.map((x) => qiRow({ desc: x.name, unit: x.unit, price: x.price == null ? '' : x.price, linked: x.unit === 'م²' })).concat([qiRow()]) };
+        extras: [qiRow()] };
       const from = id.startsWith('new-') ? api('qinv.get', { id: id.slice(4) }) : null;
       if (from) { const o = qiOptsFrom(from.options);
         Object.assign(QI, { to: from.to, phone: from.phone, area: from.area || '', pieces: from.pieces || [], glassNote: from.glassNote || '', prices: from.priceOverrides || {},
@@ -6188,6 +6188,7 @@ var qrcode = function() {
   function qiChosen() { const L = QI.opts.list; return L.length === 1 ? L[0] : L.find((o) => o.key === QI.opts.chosen) || null; }
   const qiCurOpt = () => QI.opts.list[Math.min(QI.cur, QI.opts.list.length - 1)];
   const q2 = (v) => (v == null || v === '' ? '' : String(+Number(v).toFixed(2)));
+  const oSum = (b) => C.round(b.lines.filter((l) => !/^x\d/.test(l.key)).reduce((t, l) => t + l.total, 0), 3);
   const qiGap = (b) => b.needQty.concat(b.missing.map((x) => 'سعر ' + x.replace(QI_PRE, '')));
   function qiDoc() {
     const L = QI.opts.list, ch = qiChosen();
@@ -6248,8 +6249,8 @@ var qrcode = function() {
       <div class="picks">${pick('data-pg=""', !g, 'بدون')}${qp.glasses.map((x) => pick(`data-pg="${x.id}"`, o.glass === x.id, x.name, pf(x.id, x.price))).join('')}</div>
       ${g ? qline(`<span class="num" id="qq-g">${A2}</span>`, 'م²', priceIn(g.id, g.price, 'سعر متر الزجاج'), 'g') + `<input type="text" class="qi-gnote" data-qi="glassNote" value="${esc(QI.glassNote || '')}" placeholder="ملاحظة على الزجاج" aria-label="ملاحظة على الزجاج" ${ro}>` : ''}</div>`;
     const tabs = L.length > 1 ? `<div class="otabs" role="tablist">${L.map((x, i) => { const bx = qiBuild(x); return `<button role="tab" class="otab ${i === QI.cur ? 'on' : ''}" data-otab="${i}" aria-selected="${i === QI.cur}">
-        <span>الخيار ${i + 1}${isCh(x) ? ' <i class="ok-dot" title="المعتمد">✓</i>' : ''}</span><small class="num" id="otab-t-${i}">${qiGap(bx).length ? 'يُحدَّد' : fm(bx.total)}</small></button>`; }).join('')}</div>` : '';
-    const optFoot = `<div class="ofoot"><b id="ofoot-t">${qiGap(b).length ? '<span class="muted">يُحدَّد</span>' : fmc(b.total)}</b>
+        <span>الخيار ${i + 1}${isCh(x) ? ' <i class="ok-dot" title="المعتمد">✓</i>' : ''}</span><small class="num" id="otab-t-${i}">${qiGap(bx).length ? 'يُحدَّد' : fm(oSum(bx))}</small></button>`; }).join('')}</div>` : '';
+    const optFoot = `<div class="ofoot"><b id="ofoot-t">${qiGap(b).length ? '<span class="muted">يُحدَّد</span>' : fmc(oSum(b))}</b>
       <span class="spacer"></span>${ed ? `<button class="btn sm" id="o-copy">+ خيار بديل</button>${L.length > 1 ? `<button class="btn sm ghost" id="o-del">حذف الخيار</button>${isCh(o) ? '<span class="badge ok">الخيار المعتمد</span>' : '<button class="btn sm primary" id="o-choose">اعتماد هذا الخيار</button>'}` : ''}` : ''}</div>`;
     const ps = qiPieces(), hasP = ps.length > 0;
     const areaHtml = `<div class="card qi-area"><div class="qa-row"><label class="f qi-m2"><span><b>إجمالي الأمتار</b> <span class="muted">م²</span></span>
@@ -6321,8 +6322,8 @@ var qrcode = function() {
       if ($('[data-oslq]')) $('[data-oslq]').placeholder = q2(area) || '0';
       qiPieces().forEach(({ i, d }) => { const e = $('#pcs-a-' + i); if (e) e.innerHTML = d ? `<b class="num">${q2(d.billedLine)}</b>${d.minApplied ? `<s class="num">${q2(d.actualLine)}</s>` : ''}` : '—'; });
       if ((QI.pieces || []).length && $('#qi-area')) $('#qi-area').value = q2(area);
-      QI.opts.list.forEach((x, i) => { const e = $('#otab-t-' + i); if (e) { const bx = qiBuild(x); e.innerHTML = qiGap(bx).length ? 'يُحدَّد' : fm(bx.total); } });
-      const of = $('#ofoot-t'); if (of) of.innerHTML = qiGap(b).length ? '<span class="muted">يُحدَّد</span>' : fmc(b.total);
+      QI.opts.list.forEach((x, i) => { const e = $('#otab-t-' + i); if (e) { const bx = qiBuild(x); e.innerHTML = qiGap(bx).length ? 'يُحدَّد' : fm(oSum(bx)); } });
+      const of = $('#ofoot-t'); if (of) of.innerHTML = qiGap(b).length ? '<span class="muted">يُحدَّد</span>' : fmc(oSum(b));
       if ($('#qi-min')) { const r = qiRange(); $('#qi-min').innerHTML = r[0]; $('#qi-max').innerHTML = r[1]; }
       if (ch && $('#qi-total')) { const bc = qiBuild(ch), t = bc.total, gp = qiGap(bc); $('#qi-total').innerHTML = fmc(t); $('#qi-gap').textContent = gp.length ? 'ناقص: ' + gp.join('، ') : ''; $('#qi-rem').innerHTML = fmc(t - (Number(QI.paid) || 0)); $('#qi-words').textContent = amountWords(t); }
       $$('.qi-link .num').forEach((x) => (x.textContent = area.toFixed(2)));

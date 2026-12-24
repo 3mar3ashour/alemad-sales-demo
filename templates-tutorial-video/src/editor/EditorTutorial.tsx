@@ -59,11 +59,11 @@ const Outro: React.FC = () => {
   );
 };
 
-// voiceover lengths in seconds (public/vo2/NN.mp3)
-const VO = [13.87, 6.92, 12.04, 13.79, 18.36, 13.71, 11.55, 13.32, 17.08, 13.79, 12.88, 12.04, 13.71, 6.53];
+// voiceover lengths in seconds (public/vo3/NN.mp3)
+const VO = [13.40, 6.77, 11.00, 13.56, 18.36, 13.01, 11.00, 12.93, 16.59, 13.24, 13.01, 11.96, 13.32, 6.53];
 const SCENES = VO.map((sec, i) => ({
   id: i === 0 ? "Intro" : i === 13 ? "Outro" : `Step${i}`,
-  vo: `vo2/${String(i).padStart(2, "0")}.mp3`,
+  vo: `vo3/${String(i).padStart(2, "0")}.mp3`,
   dur: fr(sec) + (i === 13 ? 45 : 12),
 }));
 export const EDITOR_TOTAL = SCENES.reduce((a, s) => a + s.dur, 0);
@@ -88,7 +88,7 @@ export const EditorTutorial: React.FC = () => {
             <Fade dur={dur}>
               {i === 0 ? <Intro /> : i === 13 ? <Outro /> : <StepScene spec={STEPS[i - 1]} total={STEPS.length} />}
             </Fade>
-            <Sequence from={VO_DELAY}><Audio src={staticFile(vo)} /></Sequence>
+            <Sequence from={VO_DELAY}><Audio src={staticFile(vo)} volume={0.88} /></Sequence>
           </Series.Sequence>
         ))}
       </Series>
